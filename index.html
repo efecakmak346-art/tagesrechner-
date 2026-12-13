@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tagesrechner</title>
-<meta name="claude:search" content="Persönlicher Kalorien- und Nährstoff-Tagesrechner für einen Läufer, der für einen Marathon trainiert und abnimmt: Essen per Text, Spracheingabe, Foto oder Barcode-Foto eintragen, Suche in rund 80.000 Supermarkt-Produkten, Garmin-Aktivitäten passen das Tagesziel an und 260 Grundnahrungsmitteln, Portionen wie 1 Ei oder 1 Handvoll statt Abwiegen, Kalorienring mit Kohlenhydraten, Protein und Fett, Mahlzeiten-Abschnitte, Tagesziel nach Trainingsplan, Tipps, Gewichtsverlauf, Serien und Abzeichen mit Konfetti. Speichert auf allen Geräten.">
+<meta name="claude:search" content="Kalorien- und Nährstoff-Tagesrechner als Rollenspiel: Essen per Text, Spracheingabe, Foto oder Barcode-Foto eintragen, Suche in rund 80.000 Supermarkt-Produkten, Garmin-Aktivitäten passen das Tagesziel an und 260 Grundnahrungsmitteln, Portionen wie 1 Ei oder 1 Handvoll statt Abwiegen, Kalorienring mit Kohlenhydraten, Protein und Fett, Mahlzeiten-Abschnitte, Tagesziel nach Trainingsplan, Tipps, Gewichtsverlauf, Serien und Abzeichen mit Konfetti. Speichert auf allen Geräten.">
 <style>
 /* Layout: schmale Handy-Spalte, oben Datum und Woche, in der Mitte der Tag, unten drei Tabs. Alle Farben kommen aus diesen Tokens. */
 :root{
@@ -323,7 +323,7 @@ body.px .meal .em,body.px .planhead .em{image-rendering:auto}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}12%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-70px)}}
 
 /* Stats */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.stats>*{min-width:0}
 .stat2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .stat2 .sl{font-family:var(--font-d);font-size:.82rem}.stat2 .sl span{color:var(--muted);font-size:.74rem;font-family:var(--font-b)}
 .stat2 .sv{font-family:var(--font-d);font-size:1.05rem;margin:3px 0 5px;white-space:nowrap}
@@ -559,10 +559,15 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
 .coach .cl.good{border-left-color:#5fd38a}
 .coach .cl.warn{border-left-color:#f2c14e}
 
+/* ===== KI-Schlüssel-Formular (Web-App ohne Claude) ===== */
+#noai select,#noai input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+#noai ol{line-height:1.4}
+#noai .form2{display:grid;gap:8px;margin-top:6px}
+
 /*GAME-CSS-END*/
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;600;700&display=swap">
+
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171311">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -571,7 +576,7 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="icons/icon-192.png">
-<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});setTimeout(function(){try{var c=navigator.connection;if(navigator.onLine&&!(c&&(c.saveData||/2g/.test(c.effectiveType||"")))&&c&&c.type!=="cellular")fetch("products.json").catch(function(){})}catch(e){}},8000)})}</script>
 </head>
 <body>
 
@@ -626,7 +631,7 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
   <section class="card">
     <h2>Tipps für den Rest des Tages</h2>
     <div id="tiplist"></div>
-    <button class="btn sec" id="askai" style="margin-top:12px">Claude fragen (persönliche Tipps)</button>
+    <button class="btn sec" id="askai" style="margin-top:12px">KI fragen (persönliche Tipps)</button>
     <div class="ai hide" id="aitext"></div>
   </section>
 </div>
@@ -647,18 +652,24 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
   </section>
   <section class="card" id="wcard">
     <h2>Gewicht und Anpassung</h2>
-    <div class="small muted" style="margin:4px 0 8px">Einmal pro Woche eintragen (mittwochs morgens). Aus dem Trend wird dein Kalorienziel angepasst.</div>
+    <div class="small muted" id="wnote" style="margin:4px 0 8px">Einmal pro Woche eintragen (mittwochs morgens). Aus dem Trend wird dein Kalorienziel angepasst.</div>
     <form id="wform" class="row">
       <input type="date" id="wdate" style="flex:1;min-width:130px" required aria-label="Datum">
-      <input type="number" id="wval" step="0.1" min="40" max="200" inputmode="decimal" placeholder="kg" style="flex:1;min-width:90px" required aria-label="Gewicht in kg">
+      <input type="number" id="wval" step="0.1" min="30" max="250" inputmode="decimal" placeholder="kg" style="flex:1;min-width:90px" required aria-label="Gewicht in kg">
       <button class="btn" type="submit">Speichern</button>
     </form>
     <div class="svgbox" id="wchart" style="margin-top:8px"></div>
     <div class="banner neutral" id="wfeed"></div>
-    <div class="row" style="margin-top:12px"><span class="small">Kalorien-Anpassung</span>
+    <div class="row" style="margin-top:12px"><span class="small" id="offl">Kalorien-Anpassung</span>
       <button class="chip" id="offm" aria-label="50 kcal weniger">−50</button><b id="offv">0</b><button class="chip" id="offp" aria-label="50 kcal mehr">+50</button>
-      <span class="small muted">kcal pro Tag, wirkt auf alle Tagesziele</span></div>
+      <span class="small muted" id="offh">kcal pro Tag, wirkt auf alle Tagesziele</span></div>
     <div class="row small" id="wlist" style="margin-top:10px"></div>
+  </section>
+  <section class="card" id="datacard">
+    <h2>Meine Daten</h2>
+    <div class="small muted" style="margin:4px 0 8px">Alles liegt nur auf diesem Gerät. Sichere es ab und zu, damit nichts verloren geht, wenn du den Browser zurücksetzt oder das Handy wechselst.</div>
+    <div class="row"><button class="btn sec" id="dexp" type="button">Sicherung speichern</button><button class="btn sec hide" id="profbtn" type="button">Profil ändern</button><label class="btn sec" style="cursor:pointer">Sicherung laden<input type="file" id="dimp" accept="application/json,.json" class="hide"></label></div>
+    <div class="small" id="dmsg" style="margin-top:6px"></div>
   </section>
   <section class="card" id="fbcard">
     <h2>Feedback</h2>
@@ -694,8 +705,6 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
     <div class="row" style="margin-top:8px">
       <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span class="em s em-camera"></span>Foto
         <input type="file" id="file" accept="image/*" multiple class="hide"></label>
-      <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h3v14h-3z"/></svg>Barcode
-        <input type="file" id="bcfile" accept="image/*" capture="environment" class="hide"></label>
       <button class="btn grow" id="analyze">Schätzen lassen</button>
     </div>
     <div class="thumbs" id="thumbs"></div>
@@ -704,6 +713,11 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
   </div>
   <div class="small muted hide" id="noai">Die Schätzung per Text oder Foto ist hier gerade nicht verfügbar. Nutze unten die Suche.</div>
 
+  <div class="row" style="margin:0 0 10px">
+    <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h3v14h-3z"/></svg>Barcode scannen
+      <input type="file" id="bcfile" accept="image/*" capture="environment" class="hide"></label>
+    <button class="btn sec" type="button" id="selfadd">Selbst eintragen</button>
+  </div>
   <div id="scanbox" class="scan hide" aria-live="polite"></div>
   <div class="lbl">Suchen</div>
   <input type="text" id="q" placeholder="Lebensmittel, Marke oder Barcode-Nummer" aria-label="Lebensmittel, Marke oder Barcode-Nummer suchen" autocomplete="off">
@@ -771,6 +785,82 @@ var REDUCED=false;try{REDUCED=window.matchMedia("(prefers-reduced-motion: reduce
 var S={log:{},weights:[{d:START_D,w:START_W}],offset:0,override:{},done:{},fx:{},badges:null};
 try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw&&typeof raw==="object"){for(var k in raw)S[k]=raw[k]}}catch(e){}
 if(!S.weights||!S.weights.length)S.weights=[{d:START_D,w:START_W}];
+
+// ---------- Profil (für Nutzer ohne Plan des Entwicklers) ----------
+// Ohne Profil bleibt alles wie bisher. Mit Profil: eigenes Tagesziel, eigenes Startgewicht, kein Marathon-Plan.
+function PROF(){var g=S.game;return(g&&typeof g==="object"&&g.prof&&typeof g.prof==="object"&&g.prof.on)?g.prof:null}
+function applyProf(){var p=PROF();if(!p)return;
+  if(typeof p.d0==="string"&&/^\d{4}-\d\d-\d\d$/.test(p.d0)&&p.d0!==START_D){var old=START_D;START_D=p.d0;S.weights=S.weights.filter(function(x){return x.d!==old})}
+  if(typeof p.w0==="number"&&p.w0>0)START_W=p.w0;
+  if(!S.weights.some(function(x){return x.d===START_D}))S.weights.unshift({d:START_D,w:START_W});
+  if(p.pmin>0){PMIN=p.pmin;PMAX=p.pmin+30}
+  ND_FROM="9999-12-31";
+}
+var promptedProf=false;
+function profGate(){ // true = Erststart-Dialog ist nötig oder offen
+  if(PROF()||(S.game&&S.game.prof))return false;
+  if(Object.keys(S.log).length||S.weights.length>1||G().chosen)return false;
+  if(DB&&!dbReady())return true;
+  if(!promptedProf){promptedProf=true;setTimeout(function(){if(!PROF())openProfile(true)},500)}
+  return true;
+}
+function openProfile(first){
+  var old=$("profscrim");if(old)old.remove();
+  var p=PROF()||{},sc=h("div",{class:"scrim",id:"profscrim"}),sh=h("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Dein Profil",tabindex:"-1"});
+  var kc=h("input",{type:"number",id:"pf-kc",inputmode:"numeric",min:"1200",max:"6000",placeholder:"z. B. 2200",value:p.kcal?String(p.kcal):""});
+  var wt=h("input",{type:"number",id:"pf-w",inputmode:"decimal",step:"0.1",min:"30",max:"250",placeholder:"z. B. 72,5",value:p.w0?String(p.w0):""});
+  var pr=h("input",{type:"number",id:"pf-p",inputmode:"numeric",min:"30",max:"300",placeholder:"z. B. 110",value:p.pmin?String(p.pmin):""});
+  var msg=h("div",{class:"small",style:"margin-top:8px;color:var(--bad,#c0392b)"});
+  if(!first){wt.disabled=true;wt.title="Das Startgewicht bleibt unverändert."}
+  wt.addEventListener("blur",function(){var w=parseFloat(String(wt.value).replace(",","."));if(w>0&&!pr.value)pr.value=String(Math.round(w*1.6))});
+  var rows=[
+    h("h2",{text:first?"Willkommen!":"Dein Profil"}),
+    first?h("div",{class:"small",style:"margin:6px 0 10px;line-height:1.5"},
+      h("b",{text:"So funktioniert's: "}),"Dein Tagesziel (kcal) sind die Lebenspunkte des Tagesgegners. Jede Mahlzeit, die du einträgst, macht Schaden. Landest du am Tagesende bei 85–105 % des Ziels, gibt es Beute (XP und Gold). Isst du viel zu wenig, flieht der Boss. Isst du deutlich zu viel, wird er wütend. Mit Beute kaufst du Ausrüstung und schaltest Relikte (Vitamine und Mineralstoffe) frei."):h("div",{class:"small muted",style:"margin:6px 0 10px",text:"Hier änderst du dein Tagesziel und dein Protein-Ziel."}),
+    h("div",{class:"form2"},
+      h("div",{class:"full"},h("label",{for:"pf-kc",text:"Dein Tagesziel (kcal pro Tag) *"}),kc),
+      h("div",{class:"full"},h("label",{for:"pf-w",text:"Dein Gewicht heute (kg) *"}),wt),
+      h("div",{class:"full"},h("label",{for:"pf-p",text:"Mindest-Protein pro Tag (g) *"}),pr)),
+    h("div",{class:"small muted",style:"margin-top:8px",text:"Nicht sicher? Ein grober Richtwert für den Tagesbedarf ist Körpergewicht × 30 bis 33 kcal, fürs Protein 1,4 bis 1,8 g pro kg. Das ist keine Ernährungsberatung. Du kannst alles später ändern. Deine Daten bleiben auf diesem Gerät."}),
+    msg
+  ];
+  rows.forEach(function(r){sh.appendChild(r)});
+  sh.appendChild(h("div",{class:"row",style:"margin-top:12px"},
+    h("button",{class:"btn grow",type:"button",text:first?"Los geht's":"Speichern",onclick:function(){
+      var k=parseInt(kc.value,10),w=parseFloat(String(wt.value).replace(",",".")),pm=parseInt(pr.value,10);
+      if(!(k>=1200&&k<=6000)){msg.textContent="Bitte ein Tagesziel zwischen 1200 und 6000 kcal eintragen.";kc.focus();return}
+      if(first&&!(w>=30&&w<=250)){msg.textContent="Bitte dein Gewicht in kg eintragen (30 bis 250).";wt.focus();return}
+      if(!(pm>=30&&pm<=300)){msg.textContent="Bitte dein Mindest-Protein in g eintragen (30 bis 300).";pr.focus();return}
+      var g=(S.game&&typeof S.game==="object")?S.game:(S.game={});
+      var prof=PROF()||{on:1,d0:TODAY,w0:Math.round(w*10)/10};
+      prof.kcal=k;prof.pmin=pm;g.prof=prof;
+      S.offset=k-KCAL.std;
+      applyProf();persistSettings();buildPresets();
+      sc.remove();document.body.style.overflow="";render();
+    }}),
+    first?null:h("button",{class:"btn sec",type:"button",text:"Abbrechen",onclick:function(){sc.remove();document.body.style.overflow=""}})));
+  sc.appendChild(sh);document.body.appendChild(sc);document.body.style.overflow="hidden";
+  setTimeout(function(){try{(first?kc:kc).focus()}catch(e){}},50);
+}
+// ---------- Datensicherung ----------
+function exportData(){
+  var o={app:"tagesrechner",v:1,at:new Date().toISOString(),log:S.log,weights:S.weights,offset:S.offset,override:S.override,done:S.done,fx:S.fx,badges:S.badges,game:S.game};
+  var txt=JSON.stringify(o),name="tagesrechner-sicherung-"+TODAY+".json";
+  try{var b=new Blob([txt],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Sicherung gespeichert (Downloads).")}
+  catch(e){try{navigator.clipboard.writeText(txt).then(function(){toast("Sicherung in die Zwischenablage kopiert.")})}catch(e2){toast("Sichern hat nicht geklappt.")}}
+}
+function importData(o){
+  if(!o||typeof o!=="object"||o.app!=="tagesrechner")throw new Error("Das ist keine Tagesrechner-Sicherung.");
+  ["log","override","done","fx"].forEach(function(k){if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))S[k]=o[k]});
+  if(Array.isArray(o.weights))S.weights=o.weights.filter(function(x){return x&&typeof x.d==="string"&&typeof x.w==="number"});
+  if(typeof o.offset==="number")S.offset=o.offset;
+  if(Array.isArray(o.badges))S.badges=o.badges;
+  if(o.game&&typeof o.game==="object")S.game=o.game;
+  if(!S.weights.length)S.weights=[{d:START_D,w:START_W}];
+  GMC=null;applyProf();lsSave();
+  Object.keys(S.log).forEach(function(ds){persistDay(ds)});S.weights.forEach(function(x){persistWeight(x.d)});persistSettings();render();
+}
+applyProf();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
 ["log","override","done","fx"].forEach(function(k){if(!S[k]||typeof S[k]!=="object")S[k]={}});
 function lsSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var TODAY=iso(new Date()),date=TODAY,tab="diary",addSlot="fruehstueck",editId=null;
@@ -826,7 +916,7 @@ function onSettings(snap){
   snap.docs.forEach(function(d){var v=d.data();if(!v||v.k!=="main")return;
     if(typeof v.offset==="number"&&!dirty.settings)S.offset=v.offset;
     if(Array.isArray(v.badges)&&!dirty.settings)S.badges=v.badges.slice();
-    if(v.game&&typeof v.game==="object"&&!dirty.settings)S.game=copy(v.game)});
+    if(v.game&&typeof v.game==="object"&&!dirty.settings)S.game=copy(v.game);applyProf()});
   if(!fc){loaded.settings=true;DBSEEN.settings=snap.docs.length;after(true)}
 }
 var DBSEEN={};
@@ -971,6 +1061,7 @@ function renderGarmin(){
 }
 // ---------- Plan nach Datum ----------
 function planFor(ds){
+  if(PROF())return{type:"std",km:0,title:"Dein Tag",sub:"",nd:false,kind:"rest"};
   var dow=parse(ds).getDay(),wk=null;
   for(var i=0;i<WEEKS.length;i++){var s=WEEKS[i][0];if(ds>=s&&ds<addDays(s,7)){wk=WEEKS[i][1];break}}
   var P={type:"std",km:0,title:"",sub:"",nd:ds>=ND_FROM,kind:"rest"};
@@ -1133,7 +1224,7 @@ function renderDiary(){
   var box=$("meals");box.textContent="";
   SLOTKEYS.forEach(function(s){
     var list=entries(date).filter(function(e){return e.slot===s}),sum=slotKcal(date,s);
-    var plan=PLAN_SLOT[s]?Math.round(PLAN_SLOT[s]*T.kcal/PLAN_SUM/10)*10:0;
+    var plan=(PLAN_SLOT[s]&&!PROF())?Math.round(PLAN_SLOT[s]*T.kcal/PLAN_SUM/10)*10:0;
     var card=h("section",{class:"card meal","aria-label":SLOTS[s][0]},
       h("div",{class:"mh"},em(SLOTS[s][1]),h("div",{class:"mt"},h("b",{text:SLOTS[s][0]}),h("small",{text:plan?"Plan ca. "+fmt(plan,0)+" kcal":"zählt zum Tag"})),
         list.length?h("span",{class:"mk",text:fmt(sum,0)+" kcal"}):null,
@@ -1232,24 +1323,27 @@ function wTrend(){
 }
 function renderWeight(){
   var ws=S.weights.slice().sort(function(a,b){return a.d<b.d?-1:1});
-  $("offv").textContent=(S.offset>0?"+":"")+S.offset;
-  var t0=parse(START_D).getTime(),t1=parse(MARA).getTime(),day=86400000,W=640,H=210,pl=40,pr=10,pt=10,pb=24,ymin=85,ymax=92;
-  var vals=ws.map(function(x){return x.w});ymin=Math.min(ymin,Math.floor(Math.min.apply(null,vals)));ymax=Math.max(ymax,Math.ceil(Math.max.apply(null,vals)));
+  var PF=!!PROF();$("profbtn").classList.toggle("hide",!PF);
+  $("offv").textContent=PF?String(KCAL.std+S.offset):(S.offset>0?"+":"")+S.offset;
+  if(PF){$("offl").textContent="Tagesziel";$("offh").textContent="kcal pro Tag (Standardtag)";$("wnote").textContent="Einmal pro Woche eintragen, möglichst immer zur gleichen Zeit (zum Beispiel morgens nach dem Aufstehen)."}
+  var t0=parse(START_D).getTime(),t1=PF?Math.max(parse(TODAY).getTime()+28*86400000,t0+56*86400000):parse(MARA).getTime(),day=86400000,W=640,H=210,pl=40,pr=10,pt=10,pb=24,ymin=PF?1e9:85,ymax=PF?-1e9:92;
+  var vals=ws.map(function(x){return x.w});ymin=Math.min(ymin,Math.floor(Math.min.apply(null,vals))-(PF?2:0));ymax=Math.max(ymax,Math.ceil(Math.max.apply(null,vals))+(PF?2:0));
   function X(t){return pl+(t-t0)/(t1-t0)*(W-pl-pr)}function Y(v){return pt+(ymax-v)/(ymax-ymin)*(H-pt-pb)}
   function band(t,f){var wk=Math.min((t-t0)/(7*day),(parse(END_D)-t0)/(7*day));return START_W-f*Math.max(wk,0)}
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gewichtsverlauf mit Zielband">';
   for(var v=Math.ceil(ymin);v<=ymax;v++)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11">'+v+'</text>';
-  var a=[],b=[];for(var t=t0;t<=t1;t+=7*day){a.push(X(t)+","+Y(band(t,.25)));b.push(X(t)+","+Y(band(t,.5)))}
-  s+='<polygon points="'+a.join(" ")+" "+b.reverse().join(" ")+'" fill="var(--ok)" opacity=".2"/>';
+  if(!PF){var a=[],b=[];for(var t=t0;t<=t1;t+=7*day){a.push(X(t)+","+Y(band(t,.25)));b.push(X(t)+","+Y(band(t,.5)))}
+  s+='<polygon points="'+a.join(" ")+" "+b.reverse().join(" ")+'" fill="var(--ok)" opacity=".2"/>'}
   var pts=ws.map(function(x){return X(parse(x.d).getTime())+","+Y(x.w)});
   if(pts.length>1)s+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
   ws.forEach(function(x,i){var cx=X(parse(x.d).getTime()),cy=Y(x.w);s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(i===ws.length-1?6:4)+'" fill="var(--accent)"/>';
     if(i===ws.length-1)s+='<text x="'+Math.min(cx,W-34)+'" y="'+(cy-11)+'" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">'+x.w.toLocaleString("de-DE",{minimumFractionDigits:1})+'</text>'});
   s+='</svg>';$("wchart").innerHTML=s; // nur eigene Zahlen
   var sl=wTrend(),f=$("wfeed"),msg,cls="neutral";
-  if(sl==null)msg="Trag mittwochs dein Gewicht ein. Nach ca. 2 Wochen bekommst du hier eine Einschätzung. Grünes Band = Zielbereich (0,25–0,5 kg pro Woche).";
+  if(PF){if(sl==null)msg="Trag einmal pro Woche dein Gewicht ein. Nach ca. 2 Wochen siehst du hier deinen Trend.";else{var tp=sl.toLocaleString("de-DE",{maximumFractionDigits:2,minimumFractionDigits:2});msg="Trend "+(sl>0?"+":"")+tp+" kg pro Woche. Schwankungen von ein paar hundert Gramm sind normal (Wasser, Salz, Verdauung). Passe dein Tagesziel oben an, wenn der Trend nicht zu deinem Ziel passt.";cls="neutral"}}
+  else if(sl==null)msg="Trag mittwochs dein Gewicht ein. Nach ca. 2 Wochen bekommst du hier eine Einschätzung. Grünes Band = Zielbereich (0,25–0,5 kg pro Woche).";
   else{var tx=sl.toLocaleString("de-DE",{maximumFractionDigits:2,minimumFractionDigits:2});
-    if(sl<-.6){msg="Trend "+tx+" kg/Woche: zu schnell. Vorschlag: +150 kcal pro Tag (mehr Kartoffeln/Reis/Haferflocken).";cls="mid"}
+    if(PF){}else if(sl<-.6){msg="Trend "+tx+" kg/Woche: zu schnell. Vorschlag: +150 kcal pro Tag (mehr Kartoffeln/Reis/Haferflocken).";cls="mid"}
     else if(sl<=-.2){msg="Trend "+tx+" kg/Woche: passt zum Plan. Nichts ändern.";cls="ok"}
     else if(sl<.1){msg="Trend "+tx+" kg/Woche: langsamer als geplant. Erst 2 Wochen abwarten, dann −100 bis −150 kcal pro Tag.";cls="mid"}
     else{msg="Trend +"+tx+" kg/Woche: Gewicht steigt. Mengen prüfen, Wasser/Glykogen schwanken aber. Nach 2 Wochen neu bewerten.";cls="mid"}}
@@ -1335,7 +1429,7 @@ function renderResults(){
   if(/^\d{8,13}$/.test(q)){handleCode(q);return}
   if(!PRODS&&!PFAIL)loadProds().then(function(){if(PRODS&&$("q").value.trim()===q)renderResults()});
   var res=searchAll(q);
-  if(!res.length){box.appendChild(h("div",{class:"small muted",text:PRODS||PFAIL?"Nichts gefunden. Probier ein anderes Wort, die Schätzung per Text oder Foto, oder scanne den Barcode.":"Nichts gefunden. Die Produktdatenbank lädt noch …"}));return}
+  if(!res.length){box.appendChild(h("div",{class:"small muted",text:PRODS||PFAIL?"Nichts gefunden. Probier ein anderes Wort, scanne den Barcode oder trag das Lebensmittel mit „Selbst eintragen“ ein.":"Nichts gefunden. Die Produktdatenbank lädt noch …"}));return}
   res.forEach(function(r){box.appendChild(resultRow(r))});
 }
 // ---------- Barcode ----------
@@ -1351,7 +1445,7 @@ function handleCode(raw){
     if(r){box.appendChild(resultRow(r));box.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:"Die Werte stammen aus einer Nutzer-Datenbank und können falsch sein. Vergleich sie bei Bedarf mit der Packung."}));return}
     pendingCode=code;
     box.appendChild(h("div",{style:"font-weight:700;margin-top:4px",text:"Dieses Produkt ist nicht in meiner Datenbank."}));
-    box.appendChild(h("div",{class:"small muted",text:"Fotografiere die Nährwerttabelle auf der Packung. Claude liest sie ab, du prüfst die Zahlen, und beim nächsten Scan ist das Produkt gespeichert."}));
+    box.appendChild(h("div",{class:"small muted",text:"Fotografiere die Nährwerttabelle auf der Packung. Die KI liest sie ab, du prüfst die Zahlen, und beim nächsten Scan ist das Produkt gespeichert."}));
     box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn",text:"Nährwerttabelle fotografieren",onclick:function(){$("lblfile").click()}}),h("button",{class:"btn sec",text:"Selbst eintippen",onclick:function(){showProductForm({bc:code})}})));
   });
 }
@@ -1359,8 +1453,11 @@ function loadZX(){
   if(window.ZXing)return Promise.resolve(window.ZXing);
   return new Promise(function(res){var s=document.createElement("script"),done=false;
     function fin(v){if(!done){done=true;res(v)}}
-    s.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";s.onload=function(){fin(window.ZXing||null)};s.onerror=function(){fin(null)};
-    document.head.appendChild(s);setTimeout(function(){fin(null)},15000)});
+    function load(src,cdn){var t=document.createElement("script");t.src=src;
+      if(cdn){t.integrity="sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB";t.crossOrigin="anonymous"}
+      t.onload=function(){fin(window.ZXing||null)};t.onerror=function(){cdn?fin(null):load("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js",true)};
+      document.head.appendChild(t)}
+    load("lib/zxing.min.js",false);setTimeout(function(){fin(null)},15000)});
 }
 function toImage(file){
   return new Promise(function(res,rej){var img=new Image(),url=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(url);res(img)};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Bild nicht lesbar"))};img.src=url});
@@ -1412,11 +1509,11 @@ function manualBarcode(msg){
 // ---------- eigene Produkte (Nährwerttabelle) ----------
 function readLabel(f){
   if(!SAMPLE||!CAN_IMG){showProductForm({bc:pendingCode,msg:"Die automatische Auswertung ist hier gerade nicht verfügbar. Tipp die Werte von der Packung ein."});return}
-  var box=showScan();box.appendChild(h("div",{class:"small muted",text:"Claude liest die Nährwerttabelle …"}));
+  var box=showScan();box.appendChild(h("div",{class:"small muted",text:aiName()+" liest die Nährwerttabelle …"}));
   shrink(f).then(function(b){
     return SAMPLE.json('Lies die Nährwerttabelle auf dem Foto. Es zählen nur Angaben pro 100 g (nicht pro Portion). Wenn nur kJ angegeben sind, rechne in kcal um (kJ geteilt durch 4,184). Antworte NUR mit JSON: {"name":"Produktname falls lesbar, sonst leer","kcal":0,"prot":0,"carb":0,"fat":0,"fiber":0,"serving_g":0,"hinweis":"1 Satz, falls etwas unsicher oder unlesbar ist"}. prot = Eiweiß, carb = Kohlenhydrate, fat = Fett, fiber = Ballaststoffe, serving_g = Portionsgröße in Gramm, falls angegeben. Unlesbares als 0.',{images:[b],modelTier:"default"});
   }).then(function(r){
-    showProductForm({bc:pendingCode,name:String(r&&r.name||"").slice(0,70),kcal:num(r&&r.kcal),prot:num(r&&r.prot),carb:num(r&&r.carb),fat:num(r&&r.fat),fiber:num(r&&r.fiber),sg:num(r&&r.serving_g),msg:"Claude hat die Werte so gelesen. Prüfe sie mit der Packung, bevor du speicherst."+(r&&r.hinweis?" "+String(r.hinweis).slice(0,160):"")});
+    showProductForm({bc:pendingCode,name:String(r&&r.name||"").slice(0,70),kcal:num(r&&r.kcal),prot:num(r&&r.prot),carb:num(r&&r.carb),fat:num(r&&r.fat),fiber:num(r&&r.fiber),sg:num(r&&r.serving_g),msg:aiName()+" hat die Werte so gelesen. Prüfe sie mit der Packung, bevor du speicherst."+(r&&r.hinweis?" "+String(r.hinweis).slice(0,160):"")});
   }).catch(function(){showProductForm({bc:pendingCode,msg:"Das Lesen hat nicht geklappt. Tipp die Werte von der Packung ein."})});
 }
 function addMyProduct(p){MYP.push(p);saveMyp();if(DB&&dbReady())writeProd(p.id);else if(DB)dirtyProd[p.id]=1}
@@ -1460,7 +1557,8 @@ function showProductForm(init){
   }})));
 }
 function buildPresets(){
-  var box=$("presets");PRESETS.forEach(function(p){
+  var box=$("presets");box.textContent="";PRESETS.forEach(function(p){
+    if(PROF()&&/^(Plan:|Mein )/.test(p[0]))return;
     box.appendChild(h("button",{class:"chip",text:p[0],onclick:function(){
       var n=NK.map(function(){return 0}),parts=[];
       p[2].forEach(function(it){var f=FM[it[0]];if(!f)return;f.v.forEach(function(x,i){n[i]+=x*it[1]/100});parts.push(f.n.split(" (")[0]+" "+fmt(it[1],0)+" g")});
@@ -1485,7 +1583,7 @@ var SAMPLE=null,CAN_IMG=false;
 function initAI(){
   function off(){$("aibox").classList.add("hide");$("noai").classList.remove("hide")}
   try{
-    if(!(window.claude&&claude.use))throw 0;
+    if(!(window.claude&&claude.use)){if(typeof aiStandalone==="function"){aiStandalone();return}throw 0}
     claude.use("sample").then(function(s){
       if(!s){off();return}
       SAMPLE=s;
@@ -1512,14 +1610,16 @@ function qClean(r){
   return qs.filter(function(q){return q&&q.frage&&Array.isArray(q.optionen)&&q.optionen.length}).slice(0,3).map(function(q){
     return{frage:String(q.frage).slice(0,140),wirkt:String(q.wirkt_auf||"").slice(0,50),opt:q.optionen.slice(0,4).map(function(o){return String(o).slice(0,45)})}});
 }
-function analyze(){QR={round:0,qs:[],ans:[],busy:false};runEstimate(false)}
-function refine(){QR.round++;runEstimate(true)}
+function btn_enable(){var b=$("analyze");if(b)b.disabled=false}
+function analyze(){QR={round:0,qs:[],ans:[],busy:false,gen:(QR.gen||0)+1};runEstimate(false)}
+function refine(){if(QR.busy)return;runEstimate(true)}
 function runEstimate(isRefine){
   var text=cleanSpeech($("txt").value).trim();
   if(!SAMPLE){$("aistat").textContent="Die Schätzung ist gerade nicht verfügbar.";return}
   if(!text&&!photos.length){$("aistat").textContent="Schreib kurz, was du gegessen hast, sprich es ein oder mach ein Foto.";return}
   if(listening&&DICT)DICT.stop();
-  var btn=$("analyze");btn.disabled=true;QR.busy=true;$("aistat").textContent=isRefine?"Claude verfeinert die Schätzung …":"Claude schätzt …";if(!isRefine)$("airesult").textContent="";
+  if(isRefine)QR.round++;
+  var gen=QR.gen=(QR.gen||0)+1,btn=$("analyze");btn.disabled=true;QR.busy=true;if(isRefine)renderPending("");$("aistat").textContent=isRefine?aiName()+" verfeinert die Schätzung …":aiName()+" schätzt …";if(!isRefine)$("airesult").textContent="";
   var keys=NK.map(function(k){return k+" ("+NL[k][1]+")"}).join(", ");
   var prompt="Du bist Ernährungs-Assistent. Schätze die Nährwerte der Mahlzeit, die der Nutzer gegessen hat (Text und/oder Foto). Der Text kann aus Spracheingabe stammen: ignoriere Füllwörter, Versprecher und Selbstkorrekturen (gilt die letzte Angabe) und Hintergrundgeräusche-Fehlerkennungen. "+
    "Der Nutzer wiegt nicht ab: schätze Portionsgrößen realistisch Pi mal Daumen (Teller ca. 26 cm, Handfläche, Esslöffel). "+
@@ -1537,15 +1637,17 @@ function runEstimate(isRefine){
   }
   var opts={modelTier:"default"};if(photos.length&&CAN_IMG)opts.images=photos.map(function(p){return p.blob});
   SAMPLE.json(prompt,opts).then(function(r){
+    if(gen!==QR.gen)return;
     var items=(r&&r.items)||[];
     pending=items.filter(function(i){return i&&i.name}).map(function(i){return{name:String(i.name).slice(0,60),desc:String(i.portion||"").slice(0,80),n:NK.map(function(k){return num(i[k])}),mult:1,src:"ai"}});
     QR.qs=QR.round>=QMAX?[]:qClean(r);QR.ans=[];
     $("aistat").textContent=pending.length?"Prüfe die Schätzung."+(QR.qs.length?" Mit ein paar Antworten wird sie genauer.":" Ändere sie mit − / + und füge sie dann hinzu.")+(r.confidence?" Sicherheit: "+String(r.confidence).slice(0,10)+(QR.round?" (Runde "+(QR.round+1)+")":"")+".":""):"Ich konnte nichts erkennen. Beschreib es genauer oder nutze die Suche.";
     renderPending(r&&r.hinweis?String(r.hinweis).slice(0,240):"");
   }).catch(function(e){
-    var c=e&&e.code;$("aistat").textContent=c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
+    if(gen!==QR.gen)return;
+    var c=e&&e.code;$("aistat").textContent=c==="bad_key"?"Der KI-Schlüssel wird nicht akzeptiert oder ist abgelaufen. Prüfe ihn beim Anbieter und trag ihn neu ein (Link unten).":c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
     if(isRefine)QR.round=Math.max(0,QR.round-1);
-  }).then(function(){btn.disabled=false;QR.busy=false;if(isRefine)renderPending("")});
+  }).then(function(){if(gen!==QR.gen)return;btn.disabled=false;QR.busy=false;if(isRefine)renderPending("")});
 }
 function renderQuestions(box){
   if(!QR.qs.length||QR.round>=QMAX)return;
@@ -1572,22 +1674,22 @@ function renderPending(hint){
   var tot=pending.reduce(function(a,e){return a+e.n[0]*e.mult},0),pp=pending.reduce(function(a,e){return a+e.n[1]*e.mult},0);
   if(hint)box.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:hint}));
   renderQuestions(box);
-  box.appendChild(h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn grow",text:"Hinzufügen ("+fmt(tot,0)+" kcal, "+fmt(pp,0)+" g Protein)",onclick:function(){
+  box.appendChild(h("div",{class:"row",style:"margin-top:10px"},nz(h("button",{class:"btn grow",disabled:QR.busy?"disabled":null,text:"Hinzufügen ("+fmt(tot,0)+" kcal, "+fmt(pp,0)+" g Protein)",onclick:function(){
     pending.forEach(function(e){pushEntry({name:e.name,desc:e.desc,n:e.n,mult:e.mult,src:"ai"})});
-    pending=[];QR={round:0,qs:[],ans:[],busy:false};photos.forEach(function(p){URL.revokeObjectURL(p.url)});photos=[];renderThumbs();$("txt").value="";$("airesult").textContent="";$("aistat").textContent="";
+    pending=[];QR={round:0,qs:[],ans:[],busy:false,gen:(QR.gen||0)+1};btn_enable();photos.forEach(function(p){URL.revokeObjectURL(p.url)});photos=[];renderThumbs();$("txt").value="";$("airesult").textContent="";$("aistat").textContent="";
     commitDay(date);closeScrim("addscrim");
-  }})));
+  }}))));
 }
 function askAI(){
-  if(!SAMPLE){$("aitext").classList.remove("hide");$("aitext").textContent="Claude ist hier gerade nicht verfügbar.";return}
+  if(!SAMPLE){$("aitext").classList.remove("hide");$("aitext").textContent="Dafür brauchst du die KI-Einstellung: Tippe bei einer Mahlzeit auf + und trag dort deinen KI-Schlüssel ein.";return}
   var T=targets(date),tt=totals(date),done=isDone(date),box=$("aitext");
   var eaten={};NK.forEach(function(k,i){eaten[k]=Math.round(tt[i]*10)/10});
   var ctx={datum:date,tagestyp:TYPES[T.type],training:T.P.title,laufkm:T.P.km,tag_vorbei:done,
     ziel:{kcal:Math.round(T.kcal),protein:PMIN+"-"+PMAX,kh_min:T.carb,ballast_min:30},gegessen:eaten,
     mahlzeiten:entries(date).map(function(e){return e.name+" ("+e.desc+")"}),
     gewicht_start:START_W,gewicht_aktuell:S.weights[S.weights.length-1].w,kcal_anpassung:S.offset};
-  var btn=$("askai");btn.disabled=true;box.classList.remove("hide");box.textContent="Claude denkt nach …";
-  var prompt="Du bist Sport-Ernährungsberater für einen 21-jährigen Läufer (180 cm), der für einen Marathon am 6.2.2027 trainiert und mit kleinem Defizit (ca. 300 kcal) 2–4 kg abnehmen will. Er wiegt nicht gern ab. "+
+  var btn=$("askai");btn.disabled=true;box.classList.remove("hide");box.textContent=aiName()+" denkt nach …";
+  var prompt=(PROF()?"Du bist Ernährungsberater für eine Person, die ihre Kalorien und Nährstoffe im Blick behalten will. Das Ziel ergibt sich aus dem Tagesziel in den Zahlen. ":"Du bist Sport-Ernährungsberater für einen Läufer, der für einen Marathon am 6.2.2027 trainiert und mit kleinem Defizit (ca. 300 kcal) abnehmen will. Er wiegt nicht gern ab. ")+
    "Hier sind seine Zahlen (Nährwerte als Summe bisher): "+JSON.stringify(ctx)+". "+
    "Gib auf Deutsch, einfach und ohne Fachjargon, höchstens 6 kurze Tipps für den Rest des Tages (oder Rückblick, wenn der Tag vorbei ist). Berücksichtige das Training des Tages, Protein, Kohlenhydrate, Calcium/Zink/Selen-Obergrenzen und Vitamin D. "+
    "Nenne konkrete günstige Supermarkt-Lebensmittel mit Pi-mal-Daumen-Mengen. Keine Diagnosen, keine Produktwerbung, Unsicherheit ehrlich nennen.";
@@ -1604,13 +1706,16 @@ function cleanSpeech(t){
   t=t.replace(/\s+([,.;!?])/g,"$1").replace(/([,;])\s*([,;.])/g,"$2").replace(/^[\s,;.]+/,"").replace(/[ \t]{2,}/g," ");
   return t;
 }
+function dictAttach(d){
+  DICT=d;$("mic").classList.remove("hide");
+  d.onPartial(function(x){$("txt").value=dictBase+cleanSpeech(x&&x.text||"")});
+  d.onFinal(function(x){var c=cleanSpeech(x&&x.text||"");dictBase+=(c?c+" ":"");$("txt").value=dictBase});
+  d.onState(function(x){listening=!!(x&&x.state==="listening");$("mic").classList.toggle("on",listening);$("mic").setAttribute("aria-label",listening?"Aufnahme beenden":"Spracheingabe")});
+}
 function initDict(){
-  if(!(window.claude&&claude.use))return;
+  if(!(window.claude&&claude.use)){if(typeof voiceStandalone==="function")voiceStandalone();return}
   claude.use("dictation").then(function(d){
-    if(!d)return;DICT=d;$("mic").classList.remove("hide");
-    d.onPartial(function(x){$("txt").value=dictBase+cleanSpeech(x&&x.text||"")});
-    d.onFinal(function(x){var c=cleanSpeech(x&&x.text||"");dictBase+=(c?c+" ":"");$("txt").value=dictBase});
-    d.onState(function(x){listening=!!(x&&x.state==="listening");$("mic").classList.toggle("on",listening);$("mic").setAttribute("aria-label",listening?"Aufnahme beenden":"Spracheingabe")});
+    if(!d)return;dictAttach(d);
   }).catch(function(){});
 }
 function micClick(){
@@ -1642,6 +1747,10 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("edit
 $("edm").onclick=function(){editMult(-.25)};$("edp").onclick=function(){editMult(.25)};
 $("eddel").onclick=function(){S.log[date]=entries(date).filter(function(x){return x.id!==editId});if(!S.log[date].length)delete S.log[date];commitDay(date);closeScrim("editscrim")};
 var qt=0;$("q").oninput=function(){clearTimeout(qt);qt=setTimeout(renderResults,120)};
+$("dexp").onclick=exportData;
+$("profbtn").onclick=function(){openProfile(false)};
+$("dimp").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{importData(JSON.parse(String(r.result)));$("dmsg").textContent="Sicherung geladen."}catch(e){$("dmsg").textContent="Das hat nicht geklappt: "+(e&&e.message||"Datei nicht lesbar")}};r.onerror=function(){$("dmsg").textContent="Datei nicht lesbar."};r.readAsText(f)};
+$("selfadd").onclick=function(){showProductForm({})};
 $("bcfile").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(f)scanFile(f)};
 $("lblfile").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(f)readLabel(f)};
 $("mic").onclick=micClick;
@@ -1651,8 +1760,8 @@ $("file").onchange=function(ev){
   ev.target.value="";
 };
 $("analyze").onclick=analyze;$("askai").onclick=askAI;
-$("offm").onclick=function(){S.offset=Math.max(-400,S.offset-50);persistSettings();render()};
-$("offp").onclick=function(){S.offset=Math.min(400,S.offset+50);persistSettings();render()};
+$("offm").onclick=function(){S.offset=Math.max(PROF()?-1500:-400,S.offset-50);persistSettings();render()};
+$("offp").onclick=function(){S.offset=Math.min(PROF()?1500:400,S.offset+50);persistSettings();render()};
 $("wdate").value=TODAY;
 $("wform").onsubmit=function(e){e.preventDefault();var d=$("wdate").value,w=parseFloat($("wval").value);if(!d||isNaN(w))return;
   S.weights=S.weights.filter(function(x){return x.d!==d});S.weights.push({d:d,w:w});S.weights.sort(function(a,b){return a.d<b.d?-1:1});$("wval").value="";persistWeight(d);var fresh=checkBadges();render();if(fresh.length)celebrate("Neues Abzeichen: "+fresh[0].t,fresh[0].icon)};
@@ -1764,12 +1873,12 @@ var ITEM={};ITEMS.forEach(function(i){ITEM[i.id]=i});
 var DEFAULT_EQ={head:"h0",body:"b0",legs:"l0",feet:"f0",back:"k0"};
 
 // ---------- Gespeicherte Spiel-Entscheidungen ----------
-function G(){var g=S.game&&typeof S.game==="object"?S.game:{};return{cls:CLASSES[g.cls]?g.cls:"krieger",chosen:!!CLASSES[g.cls],bought:g.bought||[],equip:g.equip||{},focus:g.focus||[],bless:g.bless||{}}}
-function gmut(fn){var g=(S.game&&typeof S.game==="object")?S.game:(S.game={});g.bought=g.bought||[];g.equip=g.equip||{};g.focus=g.focus||[];g.bless=g.bless||{};if(!CLASSES[g.cls])g.cls="krieger";fn(g);persistSettings();render()}
+function G(){var g=S.game&&typeof S.game==="object"?S.game:{};var okc=typeof g.cls==="string"&&Object.prototype.hasOwnProperty.call(CLASSES,g.cls);return{cls:okc?g.cls:"krieger",chosen:okc,bought:Array.isArray(g.bought)?g.bought:[],equip:(g.equip&&typeof g.equip==="object")?g.equip:{},focus:Array.isArray(g.focus)?g.focus:[],bless:(g.bless&&typeof g.bless==="object")?g.bless:{}}}
+function gmut(fn){var g=(S.game&&typeof S.game==="object")?S.game:(S.game={});if(!Array.isArray(g.bought))g.bought=[];if(!g.equip||typeof g.equip!=="object")g.equip={};if(!Array.isArray(g.focus))g.focus=[];if(!g.bless||typeof g.bless!=="object")g.bless={};if(typeof g.cls!=="string"||!Object.prototype.hasOwnProperty.call(CLASSES,g.cls))g.cls="krieger";fn(g);persistSettings();render()}
 function equipFull(g,owned){var e={};SLOTKEYS2.forEach(function(s){var id=(g.equip||{})[s];e[s]=(id&&ITEM[id]&&ITEM[id].slot===s&&(ITEM[id].p===0&&ITEM[id].t!=="l"||owned[id]))?id:DEFAULT_EQ[s]});return e}
 
 // ---------- Hilfswerte ----------
-function garXp(ds){var d=GA.days[ds];if(!d)return 0;return Math.min(400,Math.round(d.acts.reduce(function(s,a){return s+actNet(a)},0)/4))}
+function garXp(ds){var d=GA.days[ds];if(!d||!d.acts)return 0;return Math.min(400,Math.round(d.acts.reduce(function(s,a){return s+actNet(a)},0)/4))}
 function lvlNeed(L){return 50*L*(L-1)}
 function lvlOf(xp){var L=1;while(xp>=lvlNeed(L+1))L++;return L}
 function critCount(ds){return entries(ds).filter(function(e){return eN(e)[IX.prot]>=20}).length}
@@ -1786,14 +1895,15 @@ var GMC=null;
 function gm(){return GMC||(GMC=buildModel())}
 function buildModel(){
   var g=G(),cls=CLASSES[g.cls],M={days:{},list:[],xp:0,gold:0,weeks:{},best:{},drops:[]};
-  var owned={};g.bought.forEach(function(id){owned[id]=1});
+  var owned={},dropped={};g.bought.forEach(function(id){owned[id]=1});
   var base=2+(cls.pk==="shield"?1:0),shields=base,runNo=1,runDays=0,curseNext=false,boostNext=0,prev=null,prevRec=null,wins=0;
   var nx={xpm:0,goldm:0,garm:0,critx:1,relicx:1,cleanse:false};
   var spent=g.bought.reduce(function(s,id){return s+(ITEM[id]?ITEM[id].p:0)},0);
   settledDays().forEach(function(ds){
-    var T=targets(ds),E=encCore(prevRec,ds,wins,T.type),tt=totals(ds),pct=tt[0]/T.kcal*100,z=zoneOf(pct),zi=ZINFO[z],consec=!!prev&&addDays(prev,1)===ds;
+    var T=targets(ds),E=encCore(prevRec,ds,wins,T.type),tt=totals(ds),pct=T.kcal>0?Math.round(tt[0]/T.kcal*1e10)/1e8:0,z=zoneOf(pct),zi=ZINFO[z],consec=!!prev&&addDays(prev,1)===ds;
+    var fx=consec?nx:{xpm:0,goldm:0,garm:0,critx:1,relicx:1,cleanse:false};
     var crits=critCount(ds),rs=relicState(tt),prot=tt[IX.prot]>=PMIN;
-    var rx=(cls.pk==="relic"?1.25:1)*nx.relicx,xpB=0,goldB=0,garB=0,critB=0,sun=false,curseSoft=false,guard=false,lines=[];
+    var rx=(cls.pk==="relic"?1.25:1)*fx.relicx,xpB=0,goldB=0,garB=0,critB=0,sun=false,curseSoft=false,guard=false,lines=[];
     rs.act.forEach(function(k){var r=RELICS[k];
       if(r.b==="xp")xpB+=r.v*rx;else if(r.b==="gold")goldB+=r.v*rx;else if(r.b==="gar")garB+=r.v*rx;else if(r.b==="crit")critB+=r.v*rx;
       else if(r.b==="bless")sun=true;else if(r.b==="curse")curseSoft=true;else if(r.b==="guard")guard=true;
@@ -1801,19 +1911,19 @@ function buildModel(){
     var pen=Math.min(.15,.05*rs.poi.length);
     var boost=consec?boostNext:0;
     var inRange=pct>=85&&pct<=105,curse=false,lifted=false;
-    if(curseNext&&consec){if(inRange||nx.cleanse)lifted=true;else curse=true}
+    if(curseNext&&consec){if(inRange)lifted=true;else curse=true}
     var cf=curse?(curseSoft?.75:.5):1;
-    var critXp=Math.round(crits*(8+critB)*(cls.pk==="crit"?2:1)*nx.critx);
+    var critXp=Math.round(crits*(8+critB)*(cls.pk==="crit"?2:1)*fx.critx);
     var baseXp=z==="flee"?0:zi.xp+critXp+(prot?20:0);
-    var xpMul=1+xpB+nx.xpm+boost-pen;
+    var xpMul=1+xpB+fx.xpm+boost-pen;
     var xp=Math.round(baseXp*xpMul*cf);
-    var gar=Math.round(garXp(ds)*(1+garB+(cls.pk==="gar"?.25:0)+nx.garm));
+    var gar=Math.round(garXp(ds)*(1+garB+(cls.pk==="gar"?.25:0)+fx.garm));
     var gold=z==="flee"?0:Math.round(zi.gold*(1+goldB+nx.goldm+(cls.pk==="gold"?.10:0))*cf);
-    var eb=1+.25*E.aggro+.15*(E.n-1);
+    var eb=(1+.25*E.aggro+.15*(E.n-1))*(T.type==="lang"?1.25:1);
     if(z==="win"||z==="perfect"||z==="narrow"){xp=Math.round(xp*eb);gold=Math.round(gold*eb)}
     // Fokus-Ziele
     var hits=[],drops=[],fb=0;
-    if(z!=="flee"){g.focus.forEach(function(k){if(rs.act.indexOf(k)>=0){hits.push(k);gold+=20;fb+=.10;
+    if(z!=="flee"&&z!=="o2"&&z!=="o3"){g.focus.forEach(function(k){if(rs.act.indexOf(k)>=0){hits.push(k);gold+=20;fb+=.10;
       if(hs(ds+k+"L")<.4)drops.push(dropItem(ds+k,false))}});
       if(g.focus.length>=2&&hits.length===g.focus.length)drops.push(dropItem(ds+"ALL",true))}
     drops=drops.filter(Boolean);
@@ -1824,7 +1934,7 @@ function buildModel(){
     if(ended){runNo++;runDays=0;shields=base}else runDays++;
     var offer=z==="perfect"?blessOffer(ds,sun):null,choice=offer&&g.bless[ds]&&offer.indexOf(g.bless[ds])>=0?g.bless[ds]:null;
     var rec={ds:ds,pct:pct,z:z,zn:zi.n,xp:xp,gar:gar,gold:gold,crits:crits,prot:prot,act:rs.act,poi:rs.poi,lines:lines,hits:hits,drops:drops,
-      curse:curse,lifted:lifted,newCurse:(z==="o2"||z==="o3"),broke:broke,saved:saved,ended:ended,shields:shields,runNo:runNo,runDays:runDays,
+      curse:curse,lifted:lifted,newCurse:(z==="o2"||z==="o3")&&!fx.cleanse,broke:broke,saved:saved,ended:ended,shields:shields,runNo:runNo,runDays:runDays,
       offer:offer,choice:choice,boost:boost,type:T.type,xpMul:xpMul,cf:cf,lead:E.lead,mob:E.mob,swarm:E.n,aggro:E.aggro,eb:eb};
     M.days[ds]=rec;M.list.push(rec);M.xp+=xp+gar;M.gold+=gold;
     drops.forEach(function(d){if(d.id){owned[d.id]=1;M.drops.push(d.id)}});
@@ -1834,24 +1944,27 @@ function buildModel(){
     if(choice==="iron")shields=Math.min(shields+1,base+2);
     else if(choice==="prot")nx.critx=2;else if(choice==="glut")nx.garm=.5;else if(choice==="gold")nx.goldm=.5;
     else if(choice==="wind")nx.xpm=.25;else if(choice==="rein")nx.cleanse=true;else if(choice==="schmied")nx.relicx=1.5;
-    prev=ds;prevRec=rec;if(WINZ[z])wins++;
+    prev=ds;prevRec=rec;if(WINZ[z]&&T.type==="std")wins++;
   });
   function dropItem(seed,legend){
-    var pool=ITEMS.filter(function(i){return !owned[i.id]&&(legend?i.t==="l":(i.p>0))});
+    var pool=ITEMS.filter(function(i){return !dropped[i.id]&&(legend?i.t==="l":(i.p>0))});
     if(!pool.length)return{gold:30,n:"30 Gold (alles schon besessen)"};
-    var it=pool[Math.floor(hs(seed)*pool.length)];owned[it.id]=1;return{id:it.id};
+    var it=pool[Math.floor(hs(seed)*pool.length)];dropped[it.id]=1;
+    if(owned[it.id])return{gold:30,n:"30 Gold (hattest du schon gekauft)"};
+    owned[it.id]=1;return{id:it.id};
   }
   // Wochenboss: Gewicht gesunken oder gehalten
   var m0=mondayOf(START_D),lastW=START_W;
+  function wref(m){var a=[START_W];for(var k=1;k<=3;k++){var mm=addDays(m,-7*k),sn=addDays(mm,6);var xs=S.weights.filter(function(x){return x.d>=mm&&x.d<=sn&&x.d!==START_D}).sort(function(p,q){return p.d<q.d?-1:1});if(xs.length)a.push(xs[xs.length-1].w)}return a.length>1?Math.min.apply(null,a.slice(1)):START_W}
   for(var m=m0;m<=TODAY;m=addDays(m,7)){
     var sun=addDays(m,6),ws=S.weights.filter(function(x){return x.d>=m&&x.d<=sun&&x.d!==START_D}).sort(function(a,b){return a.d<b.d?-1:1});
     var prevW=S.weights.filter(function(x){return x.d<m}).sort(function(a,b){return a.d<b.d?-1:1}).slice(-1)[0],pw=prevW?prevW.w:START_W;
     var over=sun<TODAY||(sun===TODAY&&S.done[sun]),w=ws.length?ws[ws.length-1].w:null;
-    var rec2={m:m,sun:sun,w:w,prev:pw,over:over,ok:w!=null&&w<=pw+.2,has:w!=null};
+    var rec2={m:m,sun:sun,w:w,prev:pw,over:over,ok:w!=null&&w<=Math.min(pw,wref(m))+.2,has:w!=null};
     rec2.won=over&&rec2.ok;M.weeks[m]=rec2;
     if(rec2.won){M.xp+=300;M.gold+=100}
   }
-  M.spent=spent;M.gold-=spent;M.xp=Math.max(0,M.xp);
+  M.spent=spent;M.gold=Math.max(0,M.gold-spent);M.xp=Math.max(0,M.xp);
   M.lvl=lvlOf(M.xp);M.lvlFrom=lvlNeed(M.lvl);M.lvlTo=lvlNeed(M.lvl+1);
   M.owned=owned;M.shields=shields;M.base=base;M.runNo=runNo;M.runDays=runDays;M.cls=cls;M.g=g;M.eq=equipFull(g,owned);
   var last=prev;M.curseToday=!!(curseNext&&last&&addDays(last,1)===TODAY);M.curseNext=curseNext;
@@ -1879,10 +1992,11 @@ function encCore(prev,ds,wins,type){
   var consec=!!prev&&addDays(prev.ds,1)===ds,n=1,aggro=0;
   var lead=type==="ruhe"?"schleim":(type==="lang"?"drache":POOL[wins%POOL.length]);
   if(consec){if(prev.z==="flee")n=Math.min(3,(prev.swarm||1)+1);else if(prev.z==="o3")aggro=2;else if(prev.z==="o2")aggro=1}
+  if(aggro>0)lead=prev.lead;
   var mob=[lead];for(var i=1;mob.length<n;i++){var k=POOL[(wins+i)%POOL.length];if(mob.indexOf(k)<0)mob.push(k)}
   return{lead:lead,mob:mob,n:n,aggro:aggro,shares:SHARES[n]};
 }
-function encounter(ds){var M=gm(),prev=null,wins=0;M.list.forEach(function(r){if(r.ds<ds){prev=r;if(WINZ[r.z])wins++}});return encCore(prev,ds,wins,dayType(ds))}
+function encounter(ds){var M=gm(),prev=null,wins=0;M.list.forEach(function(r){if(r.ds<ds){prev=r;if(WINZ[r.z]&&r.type==="std")wins++}});return encCore(prev,ds,wins,dayType(ds))}
 var BOSSN={golem:"Kalorien-Golem",skelett:"Hunger-Skelett",fledermaus:"Gier-Fledermaus",geist:"Heißhunger-Geist",pilz:"Pilz-Wicht",auge:"Zucker-Auge",schleim:"Lagerfeuer-Schleim",drache:"Glykogen-Drache",zorn:"Zorn-Golem"};
 var ENEMYKEYS=["golem","skelett","fledermaus","geist","pilz","auge","schleim","drache"];
 // Karten-Typ eines Eintrags (für die Kartenhand beim Hinzufügen)
@@ -2130,7 +2244,7 @@ function renderGame(){
   var nh=$("tab-nut").querySelectorAll("h2"),ph=$("tab-prog").querySelectorAll("h2");
   var NT=["Alle Werte im Detail","Quests · Tipps für den Rest des Tages"],PT=["Letzte 7 Tage","Trophäen","Gewicht (Wochenboss-Wiegen)"];
   [].forEach.call(nh,function(x,i){x.textContent=px?NT[i]:PXORIG.nut[i]});[].forEach.call(ph,function(x,i){x.textContent=px?PT[i]:PXORIG.prog[i]});
-  if(!px){elFight.textContent="";elHero.textContent="";elMap.textContent="";elCta.textContent="";FXQ.length=0;PREVS=null;PREVG=null;return}
+  if(!px){elFight.textContent="";elHero.textContent="";elMap.textContent="";elCta.textContent="";FXQ.length=0;PREVS=null;PREVG=null;profGate();return}
   var M=gm();
   // Kopf
   $("streaknum").textContent=M.runDays;$("streakchip").setAttribute("aria-label","Run "+M.runNo+", Tag "+M.runDays+", "+M.shields+" Schilde");
@@ -2149,19 +2263,21 @@ function renderGame(){
   elCta.appendChild(h("button",{class:"btn cta",onclick:function(){openAdd(ss)}},rawH(icon("sword",20),"ci"),h("span",{text:SLOTS[ss][0]+" angreifen"})));
   // Effekte nach dem Eintragen
   flushFx(M);
-  var tt=totals(date),pct=tt[0]/targets(date).kcal*100;
+  var tt=totals(date),pct=(function(k){return k>0?Math.round(tt[0]/k*1e10)/1e8:0})(targets(date).kcal);
   document.body.classList.toggle("over",entries(date).length>0&&pct>105);
-  if(!S.game&&!promptedHero&&(!DB||dbReady())){promptedHero=true;setTimeout(function(){if(pxMode()&&!S.game&&$("addscrim").classList.contains("hide"))openHero("cls")},700)}
+  if(profGate())return;
+  if(!G().chosen&&!promptedHero&&(!DB||dbReady())){promptedHero=true;setTimeout(function(){if(pxMode()&&!G().chosen&&$("addscrim").classList.contains("hide")&&!$("profscrim"))openHero("cls")},700)}
 }
 
 // ---------- Kampf ----------
 function chip(t,cls,title){return h("span",{class:"pchip "+(cls||""),text:t,title:title||""})}
 function renderFight(M){
   var host=elFight;host.textContent="";
-  var T=targets(date),tt=totals(date),kc=tt[0],max=T.kcal,rest=max-kc,pct=kc/max*100,has=entries(date).length>0;
+  var T=targets(date),tt=totals(date),kc=tt[0],max=T.kcal,rest=max-kc,pct=max>0?Math.round(kc/max*1e10)/1e8:0,has=entries(date).length>0;
   var E=encounter(date),bk=E.lead,over=has&&pct>105,low=has&&rest>0&&rest/max<.15,fin=isDone(date)&&has,rec=M.days[date];
   var hpPct=Math.max(0,Math.min(100,rest/max*100)),adjPct=T.adj>0?T.adj/max*100:0;
   var name=E.n>1?"Schwarm ×"+E.n:((E.aggro||over)&&bk==="golem"?BOSSN.zorn:BOSSN[bk]);
+  var prevKc=LASTKC[date],anim=FXQ.length>0&&prevKc!=null&&has;LASTKC[date]=kc;
   var card=h("section",{class:"card boss"+(low?" low":"")+(over?" over":"")});
   card.appendChild(h("div",{class:"bh"},h("b",{class:"bname",text:name}),h("span",{class:"muted small",text:"Lv "+M.lvl+" · "+TYPES[T.type]})));
   var stage=h("div",{class:"stage"+(E.n>1?" swarm":"")}),mobs=h("div",{class:"mobs"});
@@ -2174,7 +2290,6 @@ function renderFight(M){
   if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Der Boss ist geflohen und hat Verstärkung geholt. Die Gesamt-HP bleibt gleich und wird auf alle verteilt. Besiegst du alle im Zielbereich: +"+Math.round(15*(E.n-1))+" % Beute."));
   if(E.aggro)card.appendChild(h("div",{class:"einfo small agg"},"Wütend (Stufe "+E.aggro+"): Er kommt nach dem Overkill zurück. Besiegst du ihn im Zielbereich: Rache-Beute +"+(25*E.aggro)+" %."));
   card.appendChild(h("div",{class:"hprow"},h("span",{class:"muted small",text:"HP = Kalorien übrig"}),h("b",{class:"hpnum",text:fmt(Math.max(rest,0),0)+" / "+fmt(max,0)})));
-  var prevKc=LASTKC[date],anim=FXQ.length>0&&prevKc!=null&&has;LASTKC[date]=kc;
   var bar=h("div",{class:"hpbar",role:"img","aria-label":fmt(Math.max(rest,0),0)+" von "+fmt(max,0)+" Lebenspunkten übrig"});
   if(adjPct>0)bar.appendChild(h("i",{class:"gold",style:"left:"+(100-adjPct)+"%;width:"+adjPct+"%"}));
   bar.appendChild(h("i",{class:"hp","data-w":hpPct,style:"width:"+(anim?Math.max(0,Math.min(100,(max-prevKc)/max*100)):hpPct)+"%"}));card.appendChild(bar);
@@ -2192,7 +2307,7 @@ function renderFight(M){
     var zb=h("div",{class:"zbar"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:15.4%"}),h("i",{class:"zr",style:"width:19.2%"}),h("u",{style:"left:"+pos+"%"}));
     card.appendChild(zb);
     card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"zu wenig <85 %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
-    card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(pct,0)+" % des Tagesziels · Beute gibt es ab 85 %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
+    card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % des Tagesziels · Beute gibt es ab 85 %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
   }
   host.appendChild(card);
   // Stats
@@ -2206,7 +2321,7 @@ function renderFight(M){
   L.rs.act.forEach(function(k){chips.appendChild(chip(RELICS[k].n+" aktiv","ok",RELICS[k].t))});
   L.rs.poi.forEach(function(k){chips.appendChild(chip("Vergiftung: "+NL[k][0],"bad","Über der Obergrenze, der Relikt-Bonus ist aus."))});
   RKEYS.map(function(k){return[k,L.rs.pct[k]]}).filter(function(a){return a[1]>=40&&a[1]<100&&L.rs.poi.indexOf(a[0])<0}).sort(function(a,b){return b[1]-a[1]}).slice(0,3).forEach(function(a){chips.appendChild(chip(NL[a[0]][0]+" "+fmt(a[1],0)+" %","dim"))});
-  if(M.curseToday)chips.appendChild(chip("Fluch der Trägheit","curse","Heute halbe Beute – außer du landest im Zielbereich (85–105 %)."));
+  if(M.curseToday&&date===TODAY)chips.appendChild(chip("Fluch der Trägheit","curse","Heute halbe Beute – außer du landest im Zielbereich (85–105 %)."));
   if(M.boostToday>0&&date===TODAY)chips.appendChild(chip("Kraftschub +"+fmt(M.boostToday*100,0)+" % XP","gold"));
   if(GA.days[date]&&GA.days[date].acts.length)chips.appendChild(chip("Buff Ausdauer","blue"));
   if(chips.childNodes.length)host.appendChild(chips);
@@ -2227,7 +2342,7 @@ function renderFight(M){
     order.forEach(function(k){if(qs.length>=2)return;var p=L.rs.pct[k];if(p<100&&L.rs.poi.indexOf(k)<0&&(p>=20||foc.indexOf(k)>=0))qs.push("Quest: Iss noch etwas mit "+NL[k][0]+" ("+FOODHINT[k]+"), um „"+RELICS[k].n+"“ zu aktivieren ("+fmt(p,0)+" %)."+(foc.indexOf(k)>=0?" ★ Fokus-Ziel":""))});
   }
   if(!has)qs.push("Quest: Dein erster Angriff heute. Tippe unten auf „angreifen“ und spiele eine Karte aus.");
-  if(M.curseToday)qs.push("Sühne-Quest: Lande heute im Zielbereich (85–105 %), dann ist der Fluch sofort weg.");
+  if(M.curseToday&&date===TODAY)qs.push("Sühne-Quest: Lande heute im Zielbereich (85–105 %), dann ist der Fluch sofort weg.");
   if(qs.length){var qb=h("div",{class:"card quests"});qs.forEach(function(q){qb.appendChild(h("div",{class:"qline",text:q}))});host.appendChild(qb)}
   if(fin&&rec)host.appendChild(h("button",{class:"btn sec",style:"width:100%;margin-top:12px",onclick:function(){showResult(date)},text:"Ergebnis ansehen: "+rec.zn}));
 }
@@ -2295,17 +2410,24 @@ function renderMap(M){
   else if(wk.won)msg="Besiegt! Gewicht "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+"). Große Truhe: +300 XP, +100 Gold.";
   else if(wk.over&&wk.has)msg="Der Boss hat gewonnen: "+fmt(wk.w,1)+" kg ist mehr als vorher ("+fmt(wk.prev,1)+" kg). Kein Drama, nächste Woche neuer Versuch.";
   else if(wk.over)msg="Entkommen: diese Woche gab es kein Wiegen.";
-  else if(wk.has)msg="Gewogen: "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+"). Der Kampf wird am Sonntag gewertet. Gewicht gleich oder niedriger = Sieg.";
+  else if(wk.has)msg="Gewogen: "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+"). Der Kampf wird am Sonntag gewertet. Gewicht gleich oder höchstens 0,2 kg mehr = Sieg.";
   else msg="Wiege dich diese Woche (unten bei „Gewicht“). Gewicht gesunken oder gehalten: Akt geschafft, große Truhe.";
   wr.appendChild(h("div",{class:"small",text:msg}));wb.appendChild(wr);host.appendChild(wb);
   // Endboss
+  if(PROF()){
+    var pf=PROF(),pc=h("section",{class:"card"});pc.appendChild(h("h3",{class:"pxh",text:"Dein Profil"}));
+    pc.appendChild(h("div",{class:"small",text:"Tagesziel "+fmt(KCAL.std+S.offset,0)+" kcal · Protein ab "+pf.pmin+" g · Start "+fmt(START_W,1)+" kg"}));
+    pc.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sec sm",type:"button",text:"Profil ändern",onclick:function(){openProfile(false)}})));
+    host.appendChild(pc);
+  }else{
   var t0=parse(START_D).getTime(),t1=parse(MARA).getTime(),tn=parse(TODAY).getTime(),left=Math.max(0,Math.round((t1-tn)/86400000)),tot=Math.round((t1-t0)/86400000),prog=Math.max(0,Math.min(100,(tn-t0)/(t1-t0)*100));
-  var eb=h("section",{class:"card endboss"});eb.appendChild(h("div",{class:"bh"},h("b",{class:"bname",text:"Endboss: Marathon-Drache"}),h("span",{class:"muted small",text:fmtDay(MARA)+"2027"})));
-  eb.appendChild(h("div",{class:"bspr"},plainNode("drache_lila",150,sprite("drache","drachePurple",7))));
-  eb.appendChild(h("div",{class:"hprow"},h("span",{class:"muted small",text:left>0?"Noch "+left+" Tage":"Heute ist der Tag!"}),h("b",{class:"hpnum",text:"Tag "+Math.min(tot,tot-left)+" / "+tot})));
-  eb.appendChild(h("div",{class:"hpbar"},h("i",{class:"ovf",style:"width:"+prog+"%;background:var(--accent)"})));
-  eb.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:"Jeder gewonnene Tag macht dich stärker für den Marathon. Iss dich bis dahin satt genug: Der Drache fürchtet volle Speicher."}));
-  host.appendChild(eb);
+    var eb=h("section",{class:"card endboss"});eb.appendChild(h("div",{class:"bh"},h("b",{class:"bname",text:"Endboss: Marathon-Drache"}),h("span",{class:"muted small",text:fmtDay(MARA)+"2027"})));
+    eb.appendChild(h("div",{class:"bspr"},plainNode("drache_lila",150,sprite("drache","drachePurple",7))));
+    eb.appendChild(h("div",{class:"hprow"},h("span",{class:"muted small",text:left>0?"Noch "+left+" Tage":"Heute ist der Tag!"}),h("b",{class:"hpnum",text:"Tag "+Math.min(tot,tot-left)+" / "+tot})));
+    eb.appendChild(h("div",{class:"hpbar"},h("i",{class:"ovf",style:"width:"+prog+"%;background:var(--accent)"})));
+    eb.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:"Jeder gewonnene Tag macht dich stärker für den Marathon. Iss dich bis dahin satt genug: Der Drache fürchtet volle Speicher."}));
+    host.appendChild(eb);
+  }
   // Bestiarium
   var bs=h("section",{class:"card"});bs.appendChild(h("h3",{class:"pxh",text:"Bestiarium"}));
   var bg=h("div",{class:"bestiary"});
@@ -2324,27 +2446,28 @@ function showResult(ds){
   var inner=h("div",{class:"resin"});
   var kick=flee?"BOSS GEFLOHEN":(ovr?"GRENZE ÜBERSCHRITTEN":"TAG "+r.runDays+" GESCHAFFT");
   inner.appendChild(h("div",{class:"kick",text:kick}));
-  inner.appendChild(h("h1",{class:"rtitle",text:ovr?r.zn.toUpperCase().replace("OVERKILL I","OVERKILL"):r.zn}));
+  inner.appendChild(h("h1",{class:"rtitle",text:ovr?(r.z==="o1"?"OVERKILL":r.zn.toUpperCase()):r.zn}));
   var kc=tt[0],sub=flee?(BOSSN[bk]+" bei "+fmt(r.pct,0)+" %: du hast zu wenig gegessen"):(ovr?fmt(kc-T.kcal,0)+" Schaden zu viel":BOSSN[bk]+" bei "+fmt(r.pct,0)+" % besiegt"+(r.z==="perfect"?" · im Zielbereich":""));
   inner.appendChild(h("div",{class:"rsub",text:sub}));
   var rs=h("div",{class:"rspr"+(r.swarm>1&&!win?" many":"")});if(win)rs.appendChild(plainNode("truhe",170,sprite("truhe","truhe",8)));else r.mob.forEach(function(k){rs.appendChild(bossNode(k,ovr?"angry":"flee",r.swarm>1?5:8))});inner.appendChild(rs);
   if(ovr&&bk==="golem")inner.appendChild(h("div",{class:"rflav",text:"Der Golem erhebt sich als Zorn-Golem"}));
   var chips=h("div",{class:"rchips"});
-  chips.appendChild(h("span",{class:"rc",text:"+"+(r.xp+r.gar)+" XP"}));chips.appendChild(h("span",{class:"rc goldt",text:"+"+r.gold+" Gold"}));chips.appendChild(h("span",{class:"rc acc",text:"Run "+r.runDays}));
+  chips.appendChild(h("span",{class:"rc",text:"+"+(r.xp+r.gar)+" XP"}));chips.appendChild(h("span",{class:"rc goldt",text:"+"+r.gold+" Gold"}));if(r.runDays>0)chips.appendChild(h("span",{class:"rc acc",text:"Run "+r.runDays}));
   inner.appendChild(chips);
   var pos=Math.min(r.pct,130)/130*100;
   inner.appendChild(h("div",{class:"zbar big"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:15.4%"}),h("i",{class:"zr",style:"width:19.2%"}),h("u",{style:"left:"+pos+"%"})));
   inner.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"Boss flieht (zu wenig)"}),h("span",{class:"okt",text:"Zielbereich 85–105 %"}),h("span",{class:"lowt",text:"Overkill"})));
   var notes=h("div",{class:"rnotes"});
   function note(title,text,cls,ic){notes.appendChild(h("div",{class:"rnote "+(cls||"")},rawH(icon(ic||"check",24),"rni"),h("div",{},h("b",{text:title}),h("div",{class:"small",text:text}))))}
-  if(flee){note("Freundlicher Hinweis","Heute ging zu wenig rein ("+fmt(r.pct,0)+" %). Beute gibt es erst ab 85 %."+(r.type==="lang"?" Das war ein Langlauftag: Du brauchst Energie fürs Training und die Erholung.":" Für den Marathon-Aufbau ist ausreichend Essen Teil des Plans."),"soft","flame")}
-  if(r.swarm>1&&!flee)note("Schwarm besiegt ×"+r.swarm,r.mob.map(function(k){return BOSSN[k]}).join(", ")+". Beute +"+Math.round(15*(r.swarm-1))+" %.","good","skull");
+  if(flee){note("Freundlicher Hinweis","Heute ging zu wenig rein ("+fmt(r.pct,0)+" %). Beute gibt es erst ab 85 %."+(r.type==="lang"?" Das war ein Langlauftag: Du brauchst Energie fürs Training und die Erholung.":(PROF()?" Regelmäßig ausreichend zu essen gehört zu einem guten Plan.":" Für den Marathon-Aufbau ist ausreichend Essen Teil des Plans.")),"soft","flame")}
+  if(r.swarm>1&&win)note("Schwarm besiegt ×"+r.swarm,r.mob.map(function(k){return BOSSN[k]}).join(", ")+". Beute +"+Math.round(15*(r.swarm-1))+" %.","good","skull");
+  if(r.type==="lang"&&win)note("Langlauf-Beute","Der Elite-Gegner gibt +25 % Beute.","good","flame");
   if(r.aggro&&win)note("Rache-Beute","Der wütende "+BOSSN[r.lead]+" ist besiegt: +"+(25*r.aggro)+" % Beute.","good","flame");
   if(flee)note("Verstärkung kommt","Der "+BOSSN[r.lead]+" flieht und holt morgen "+(r.swarm>=3?"keine weiteren":"einen weiteren")+" Gegner. Die Gesamt-HP bleibt dein Kalorienziel, sie wird nur auf mehr Gegner verteilt. Iss normal, dann gibt es sogar mehr Beute.","soft","skull");
   if(r.z==="o2"||r.z==="o3")note("Der Gegner kommt wütend zurück",BOSSN[r.lead]+" erscheint morgen mit Aggro-Stufe "+(r.z==="o3"?2:1)+". Besiege ihn im Zielbereich für Rache-Beute (+"+(r.z==="o3"?50:25)+" %).","warn","flame");
   if(r.curse)note("Fluch der Trägheit wirkt","Die Beute von heute wurde "+(r.cf<.6?"halbiert":"um 25 % gekürzt")+".","curse","skull");
   if(r.lifted)note("Fluch gebannt","Du bist im Zielbereich gelandet. Die Sühne-Quest ist erfüllt.","good","check");
-  if(r.z==="o1")note("Nur Effekte","Overkill I hat keine Strafe. Schätzungen sind ohnehin ±15–25 % ungenau.","soft","flame");
+  if(r.z==="o1")note("Nur Effekte","Overkill I hat keinen Fluch und kostet kein Schild, die Beute fällt aber kleiner aus. Schätzungen sind ohnehin ±15–25 % ungenau.","soft","flame");
   if(r.z==="o2"||r.z==="o3")note("Fluch der Trägheit","Morgen nur halbe Beute (XP und Gold). Läuft nach einem Tag ab.","curse","skull");
   if(r.broke)note("Run-Schild zerbrochen","Dein Run "+r.runNo+" lebt weiter. Noch "+r.shields+" Schild"+(r.shields===1?"":"e")+" übrig.","warn","shield");
   if(r.saved)note("Phönixfeder rettet dich","Dank Vitamin E zerbricht kein Schild.","good","shield");
@@ -2654,7 +2777,7 @@ function adFinish(){
   var pend=adLoad(AD.PEND);
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   adSave(AD.PEND,null);
-  if(er)return Promise.reject(adErr(p.get("error_description")||er,"denied"));
+  if(er){adSave(AD.CL,null);return Promise.reject(adErr(p.get("error_description")||er,"denied"))}
   if(!pend||pend.s!==st)return Promise.reject(adErr("Anmeldung nicht zuordenbar. Bitte nochmal verbinden.","state"));
   var iss=p.get("iss");if(iss&&iss!==AD.AUTH)return Promise.reject(adErr("Unerwarteter Aussteller","iss"));
   return adPost(AD.AUTH+"/api/oauth/token",{grant_type:"authorization_code",code:code,redirect_uri:pend.red,client_id:pend.id,code_verifier:pend.v,resource:AD.MCPURL},false).then(adStore);
@@ -2667,9 +2790,17 @@ function adStore(r){
 function adToken(force){
   var t=adLoad(AD.KEY);if(!t)return Promise.reject(adErr("nicht verbunden","off"));
   if(!force&&Date.now()<t.exp-60000)return Promise.resolve(t.access);
+  if(AD.refreshing)return AD.refreshing; // nur eine Erneuerung gleichzeitig (der Refresh-Token wechselt bei jeder Erneuerung)
   if(!t.refresh){adSave(AD.KEY,null);return Promise.reject(adErr("Anmeldung abgelaufen","expired"))}
-  return adPost(AD.AUTH+"/api/oauth/token",{grant_type:"refresh_token",refresh_token:t.refresh,client_id:t.id},false).then(function(r){adStore(r);return adLoad(AD.KEY).access})
-    .catch(function(e){if(/^http(400|401)$/.test(e.code)){adSave(AD.KEY,null);throw adErr("Anmeldung abgelaufen","expired")}throw e});
+  var used=t.refresh;
+  AD.refreshing=adPost(AD.AUTH+"/api/oauth/token",{grant_type:"refresh_token",refresh_token:used,client_id:t.id},false).then(function(r){adStore(r);return adLoad(AD.KEY).access})
+    .catch(function(e){
+      var now=adLoad(AD.KEY); // inzwischen schon erneuert? Dann nicht abmelden.
+      if(now&&now.refresh&&now.refresh!==used&&Date.now()<now.exp-30000)return now.access;
+      if(/^http(400|401)$/.test(e.code)){adSave(AD.KEY,null);if(/invalid_client/i.test(e.message))adSave(AD.CL,null);throw adErr("Anmeldung abgelaufen","expired")}
+      throw e});
+  var done=function(){AD.refreshing=null};AD.refreshing.then(done,done);
+  return AD.refreshing;
 }
 function adDisconnect(){
   var t=adLoad(AD.KEY);
@@ -2698,6 +2829,11 @@ function adRpc(method,params,notify,retry){
   });
 }
 function adInitSession(){
+  if(AD.initP)return AD.initP;
+  var done=function(){AD.initP=null};
+  AD.initP=adInitSession2();AD.initP.then(done,done);return AD.initP;
+}
+function adInitSession2(){
   return adRpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"Tagesrechner",version:"1"}},false,true).then(function(){return adRpc("notifications/initialized",null,true,true)});
 }
 function adCall(tool,args){
@@ -2707,8 +2843,8 @@ function adCall(tool,args){
 // Nachbau von watchTool, damit der vorhandene Garmin-Code unverändert weiterläuft
 var adShim={watchTool:function(server,tool,input,handler,opts){
   var stop=false;
-  function run(){adCall(tool,input).then(function(res){if(!stop){AD.last=Date.now();handler({type:"data",result:{payload:res}})}}).catch(function(e){if(!stop)handler({type:"error",code:(e&&e.code)||"fehler"})})}
-  run();var iv=setInterval(run,(opts&&opts.refetchInterval)||300000);
+  function run(){adCall(tool,input).then(function(res){if(!stop){AD.last=Date.now();handler({type:"data",result:{payload:res}})}}).catch(function(e){if(stop)return;var c=(e&&e.code)||"fehler";handler({type:"error",code:c});if(c==="expired"||c==="off"){stop=true;clearInterval(iv)}})}
+  var iv=0;run();var iv=setInterval(run,(opts&&opts.refetchInterval)||300000);
   return function(){stop=true;clearInterval(iv)};
 }};
 function adInit(){
@@ -2716,14 +2852,17 @@ function adInit(){
   adFinish().catch(function(e){AD.err=String(e&&e.message||e).slice(0,140)}).then(function(){
     if(adLoad(AD.KEY)){MCP=adShim;startWatch()}else{GA.status="off";renderGarmin()}
   });
+  window.addEventListener("pageshow",function(){if(AD.busy){AD.busy=false;renderGarmin()}});
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&MCP===adShim&&Date.now()-AD.last>120000)startWatch()});
 }
 // Zusatzbereich in der Garmin-Karte
 function adExtra(box){
   if(typeof AD==="undefined"||!AD.on)return;
   var c=!!adLoad(AD.KEY);
+  if(!c&&!adOk()){box.appendChild(h("div",{class:"small muted",style:"margin-top:8px",text:"Garmin über athletedata geht nur, wenn du die App über ihre Internet-Adresse (https) öffnest, nicht als Datei."}));return}
   if(!c){
     box.appendChild(h("div",{class:"small muted",style:"margin-top:8px",text:"Garmin-Daten holt die App über den Dienst athletedata (eigenes Konto, Testzeitraum und Abo möglich, Kosten siehe athletedata). Du meldest dich dort selbst an. Die App bekommt nur Leserechte."}));
+    if(navigator.standalone===true)box.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:"Hinweis iPhone: Falls das Verbinden hier nicht klappt, öffne die App einmal im Safari-Browser (Link statt Home-Bildschirm-Symbol), verbinde dort und öffne sie danach wieder vom Home-Bildschirm."}));
     box.appendChild(h("div",{class:"row",style:"margin-top:8px"},nz(h("button",{class:"btn sm",type:"button",text:AD.busy?"Weiterleitung …":"Mit athletedata verbinden",disabled:AD.busy?"disabled":null,onclick:adConnect}))));
   }else{
     box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sec sm",type:"button",text:"athletedata trennen",onclick:function(){if(confirm("Verbindung zu athletedata trennen? Deine eingetragenen Aktivitäten bleiben erhalten."))adDisconnect()}})));
@@ -2731,8 +2870,122 @@ function adExtra(box){
   if(AD.err)box.appendChild(h("div",{class:"small",style:"margin-top:6px;color:var(--bad,#e5484d)",text:AD.err}));
 }
 
+// =====================================================================
+// Teil 7: KI-Schätzung und Spracheingabe OHNE Claude (nur in der eigenständigen Web-App)
+// - KI: jeder Nutzer trägt seinen eigenen API-Schlüssel ein (Google Gemini oder Anthropic). Der Schlüssel bleibt nur auf diesem Gerät,
+//   die Anfragen gehen direkt vom Handy zum Anbieter. Kosten und Bedingungen laufen über das Konto des Nutzers beim Anbieter.
+// - Sprache: eingebaute Spracherkennung des Browsers (Web Speech API), falls vorhanden.
+// =====================================================================
+var AIK="tagesrechner-ki";
+function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK)||"null")}catch(e){return null}}
+function aiSet(v){try{if(v)localStorage.setItem(AIK,JSON.stringify(v));else localStorage.removeItem(AIK)}catch(e){}}
+function blobB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=function(){rej(new Error("Bild nicht lesbar"))};r.readAsDataURL(b)})}
+function aiErr(status,txt,prov){
+  var bad=status===401||status===403||(prov!=="anthropic"&&status===400&&/API_KEY_INVALID|API key not valid/i.test(txt));
+  var e=new Error("HTTP "+status);e.code=bad?"bad_key":(status===429?"rate_limited":"failed");return e;
+}
+// Anfrage mit Zeitlimit, damit "Schätzen lassen" nicht ewig gesperrt bleibt
+function aiFetch(url,o){
+  var ac=typeof AbortController==="function"?new AbortController():null,tm=0;
+  if(ac){o.signal=ac.signal;tm=setTimeout(function(){ac.abort()},60000)}
+  return fetch(url,o).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);var x=new Error(e&&e.name==="AbortError"?"Zeitüberschreitung":"Netzwerkfehler");x.code="failed";throw x});
+}
+function aiName(){return window.claude&&claude.use?"Claude":"Die KI"}
+function aiCall(prompt,opts){
+  var cfg=aiCfg();if(!cfg||!cfg.key){var e0=new Error("kein Schlüssel");e0.code="bad_key";return Promise.reject(e0)}
+  var imgs=(opts&&opts.images)||[];
+  return Promise.all(imgs.map(blobB64)).then(function(b64){
+    if(cfg.provider==="anthropic"){
+      var content=b64.map(function(d){return{type:"image",source:{type:"base64",media_type:"image/jpeg",data:d}}}).concat([{type:"text",text:prompt}]);
+      return aiFetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:3000,messages:[{role:"user",content:content}]})})
+      .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"anthropic");var j=JSON.parse(t);return aiNonEmpty((j.content||[]).map(function(c){return c.text||""}).join(""))})});
+    }
+    var parts=[{text:prompt}].concat(b64.map(function(d){return{inline_data:{mime_type:"image/jpeg",data:d}}}));
+    return aiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":cfg.key},
+      body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:.2,responseMimeType:(opts&&opts.json)?"application/json":"text/plain"}})})
+    .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"gemini");var j=JSON.parse(t),c=j.candidates&&j.candidates[0];return aiNonEmpty(((c&&c.content&&c.content.parts)||[]).map(function(p){return p.text||""}).join(""))})});
+  });
+}
+function aiNonEmpty(t){if(!String(t||"").trim()){var e=new Error("leere Antwort");e.code="failed";throw e}return t}
+function aiParseJson(t){
+  t=String(t||"");
+  var i=t.indexOf("{"),j=t.lastIndexOf("}"); // alle Aufträge verlangen ein JSON-Objekt
+  if(i<0||j<i){var e=new Error("keine Daten");e.code="failed";throw e}
+  try{return JSON.parse(t.slice(i,j+1))}catch(x){var e2=new Error("kein JSON");e2.code="failed";throw e2}
+}
+function aiShim(){
+  var f=function(prompt,opts){return aiCall(prompt,opts).then(function(t){if(opts&&opts.onText)opts.onText({text:t});return{text:t}})};
+  f.json=function(prompt,opts){var o={};for(var k in (opts||{}))o[k]=opts[k];o.json=true;return aiCall(prompt,o).then(aiParseJson)};
+  f.limits=function(){return Promise.resolve({images:true})};
+  return f;
+}
+function aiActivate(){
+  SAMPLE=aiShim();CAN_IMG=true;
+  $("aibox").classList.remove("hide");$("noai").classList.add("hide");
+  var f=$("file");if(f&&f.parentNode)f.parentNode.classList.remove("hide");
+  aiRemoveLink();
+}
+function aiRemoveLink(){
+  var old=$("airemove");if(old)old.remove();
+  if(!aiCfg())return;
+  var l=h("button",{id:"airemove",class:"linkbtn small muted",type:"button",style:"background:none;border:0;text-decoration:underline;padding:6px 0",text:"KI-Schlüssel entfernen",onclick:function(){
+    if(!confirm("KI-Schlüssel von diesem Gerät löschen?"))return;aiSet(null);SAMPLE=null;CAN_IMG=false;aiSetupBox()}});
+  $("aibox").appendChild(l);
+}
+function aiSetupBox(){
+  var box=$("noai"),sel,inp,msg;
+  $("aibox").classList.add("hide");box.classList.remove("hide");box.textContent="";
+  var det=h("details",{class:"aidet"},h("summary",{style:"cursor:pointer;color:var(--ink);font-weight:700",text:"KI-Schätzung per Foto oder Text einschalten (optional)"}));
+  box.appendChild(det);var top=box;box=det;
+  box.appendChild(h("div",{style:"margin-top:6px",text:"Dafür braucht die App einen eigenen KI-Schlüssel von dir. Die Nutzung läuft über dein Konto beim Anbieter. Der Schlüssel bleibt nur auf diesem Gerät, die Anfragen gehen direkt von deinem Handy zum Anbieter."}));
+  box.appendChild(h("ol",{style:"margin:8px 0 8px 18px;padding:0"},
+    h("li",{text:"Google Gemini (hat ein kostenloses Kontingent mit Limits): öffne aistudio.google.com/apikey, melde dich an und tippe auf „Create API key“."}),
+    h("li",{text:"Kopiere den Schlüssel und füge ihn unten ein."}),
+    h("li",{text:"Hinweis: Im kostenlosen Kontingent darf Google deine Eingaben laut seinen Bedingungen eventuell zur Verbesserung seiner Produkte nutzen. Lies das bei Google nach und schick keine Fotos, die du nicht teilen willst."})));
+  sel=h("select",{id:"aiprov","aria-label":"Anbieter"},h("option",{value:"gemini",text:"Google Gemini (gratis möglich)"}),h("option",{value:"anthropic",text:"Claude von Anthropic (kostenpflichtig, console.anthropic.com)"}));
+  inp=h("input",{type:"password",id:"aikey",placeholder:"API-Schlüssel einfügen",autocomplete:"off","aria-label":"API-Schlüssel"});
+  msg=h("div",{class:"small",style:"margin-top:4px"});
+  box.appendChild(h("div",{class:"form2"},h("div",{class:"full"},sel),h("div",{class:"full"},inp),
+    h("div",{class:"full"},h("button",{class:"btn",type:"button",style:"width:100%",text:"Schlüssel speichern",onclick:function(){
+      var k=inp.value.trim().replace(/\s+/g,"");if(k.length<20){msg.textContent="Der Schlüssel sieht zu kurz aus.";return}
+      var prov=sel.value;
+      if(/^sk-ant-/.test(k))prov="anthropic";else if(/^AIza/.test(k))prov="gemini";
+      if(prov!==sel.value){sel.value=prov;msg.textContent="Anbieter automatisch auf "+(prov==="anthropic"?"Claude":"Gemini")+" gestellt.";}
+      aiSet({provider:prov,key:k});inp.value="";aiActivate();
+    }}))));
+  box.appendChild(msg);
+}
+function aiStandalone(){
+  if(aiCfg())aiActivate();else aiSetupBox();
+}
+// ---------- Sprache über den Browser ----------
+function voiceStandalone(){
+  var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;
+  var rec=null,hp=null,hf=null,hs=null;
+  function st(s){if(hs)hs({state:s})}
+  dictAttach({
+    onPartial:function(f){hp=f},onFinal:function(f){hf=f},onState:function(f){hs=f},
+    start:function(){
+      return new Promise(function(res,rej){
+        try{
+          rec=new R();rec.lang="de-DE";rec.interimResults=true;rec.continuous=true;
+          rec.onstart=function(){st("listening");res()};
+          rec.onresult=function(e){var it="",fi="";for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)fi+=r[0].transcript;else it+=r[0].transcript}
+            if(fi&&hf)hf({text:fi});if(hp)hp({text:it})};
+          rec.onerror=function(e){st("idle");var er=new Error(e.error);er.code=(e.error==="not-allowed"||e.error==="service-not-allowed")?"not_granted":"failed";rej(er)};
+          rec.onend=function(){st("idle")};
+          rec.start();
+        }catch(x){rej(x)}
+      });
+    },
+    stop:function(){try{if(rec)rec.stop()}catch(e){}return Promise.resolve()}
+  });
+}
+
 
 /*GAME-JS-END*/
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&iso(new Date())!==TODAY){try{location.reload()}catch(e){}}});
 buildPresets();
 if(S.badges==null&&!window.claude)S.badges=unlockedIds();
 setTab("diary");render();renderSync();initAI();initDict();initDB();initGarmin();
