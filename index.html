@@ -846,6 +846,7 @@ function openProfile(first){
 function exportData(){
   var o={app:"tagesrechner",v:1,at:new Date().toISOString(),log:S.log,weights:S.weights,offset:S.offset,override:S.override,done:S.done,fx:S.fx,badges:S.badges,game:S.game};
   var txt=JSON.stringify(o),name="tagesrechner-sicherung-"+TODAY+".json";
+  if(window.claude){try{navigator.clipboard.writeText(txt).then(function(){toast("Sicherung in die Zwischenablage kopiert. Füge sie in eine Notiz ein.")},function(){toast("Kopieren nicht erlaubt.")})}catch(e0){toast("Kopieren nicht erlaubt.")}return}
   try{var b=new Blob([txt],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Sicherung gespeichert (Downloads).")}
   catch(e){try{navigator.clipboard.writeText(txt).then(function(){toast("Sicherung in die Zwischenablage kopiert.")})}catch(e2){toast("Sichern hat nicht geklappt.")}}
 }
