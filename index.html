@@ -930,14 +930,14 @@ function startWatch(){
   }catch(e){GA.status="error";GA.err="Start fehlgeschlagen";renderGarmin()}
 }
 function initGarmin(){
-  if(!(window.claude&&claude.use)){renderGarmin();return}
+  if(!(window.claude&&claude.use)){if(typeof adInit==="function")adInit();else renderGarmin();return}
   claude.use("mcp").then(function(m){if(!m){GA.status="off";renderGarmin();return}MCP=m;startWatch()}).catch(function(){GA.status="off";renderGarmin()});
 }
 function hhmm(ts){var d=new Date(ts);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function renderGarmin(){
   var box=$("garmin");if(!box)return;box.textContent="";
   var d=GA.days[date],T=targets(date);
-  var st=GA.status==="ok"?"verbunden, zuletzt "+hhmm(GA.at):(GA.status==="wait"?"wird abgefragt …":(GA.status==="error"?"gerade nicht erreichbar ("+GA.err+")":"hier nicht verfügbar"));
+  var st=GA.status==="ok"?"verbunden, zuletzt "+hhmm(GA.at):(GA.status==="wait"?"wird abgefragt …":(GA.status==="error"?"gerade nicht erreichbar ("+GA.err+")":(typeof AD!=="undefined"&&AD.on?"noch nicht verbunden":"hier nicht verfügbar")));
   box.appendChild(h("div",{class:"ghead"},em("person-running","s"),h("b",{text:"Training (Garmin)"}),
     MCP?h("button",{class:"btn sec sm",text:"Aktualisieren","aria-label":"Garmin neu abfragen",onclick:startWatch}):null));
   box.appendChild(h("div",{class:"small muted",style:"margin-top:2px",text:st+(d?"":" · für diesen Tag noch keine Daten")}));
@@ -965,6 +965,7 @@ function renderGarmin(){
     h("div",{class:"full"},h("button",{class:"btn grow",style:"width:100%",text:"Aktivität speichern",onclick:function(){
       var mn=parseInt($("gf-min").value,10),kc=parseInt($("gf-kcal").value,10);if(!(mn>0)||!(kc>0)){$("gf-min").focus();return}
       var cur=GA.days[date]||{acts:[],at:0};cur.acts=cur.acts.concat([{id:"m"+uid(),n:$("gf-name").value.trim().slice(0,60)||"Training",t:"MANUAL",km:0,min:mn,kcal:kc,hr:0,d:date,m:1}]);cur.at=Date.now();GA.days[date]=cur;gaSave();writeGa(date);render()}})));
+  if(typeof adExtra==="function")adExtra(box);
   box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sec sm",text:"Aktivität selbst eintragen",onclick:function(){form.classList.toggle("hide")}})));
   box.appendChild(form);
 }
@@ -2604,6 +2605,130 @@ function coachLines(ds){
     var fib=tt[IX.fiber];if(isToday&&hr>=18&&fib<18)out.push({t:"warn",x:"Ballaststoffe niedrig ("+fmt(fib,0)+" g). Haferflocken, Linsen, Obst oder Gemüse helfen."});
   }
   return out.slice(0,3);
+}
+
+// =====================================================================
+// Teil 6: Eigenständige Anbindung an athletedata (ohne Claude)
+// Anmeldung per OAuth 2.1 mit PKCE direkt im Browser. Die Zugangs-Token liegen nur im Speicher dieses Geräts.
+// Es wird nur Leserecht (mcp:read) angefragt. Aktiv nur, wenn die App NICHT in Claude läuft.
+// =====================================================================
+var AD={AUTH:"https://www.athletedata.health",MCPURL:"https://mcp.athletedata.health/mcp",KEY:"tagesrechner-athletedata",CL:"tagesrechner-ad-client",PEND:"tagesrechner-ad-pending",sess:null,on:false,err:"",busy:false,last:0};
+function adRedirect(){return location.origin+location.pathname}
+function adOk(){return(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!!(window.crypto&&crypto.subtle)}
+function adLoad(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function adSave(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function adB64(buf){var s="",a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function adRnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return adB64(a)}
+function adSha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(adB64)}
+function adErr(m,code){var e=new Error(m);e.code=code||"fehler";return e}
+function adPost(url,body,asJson){
+  var o={method:"POST",headers:{}};
+  if(asJson){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+  else{o.headers["Content-Type"]="application/x-www-form-urlencoded";o.body=Object.keys(body).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(body[k])}).join("&")}
+  return fetch(url,o).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok)throw adErr((j&&(j.error_description||j.error))||("HTTP "+r.status),"http"+r.status);return j||{}})});
+}
+function adClientId(){
+  var red=adRedirect(),c=adLoad(AD.CL);
+  if(c&&c.redirect===red&&c.id)return Promise.resolve(c.id);
+  return adPost(AD.AUTH+"/api/oauth/register",{client_name:"Tagesrechner",redirect_uris:[red],grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none",scope:"mcp:read"},true)
+    .then(function(r){if(!r.client_id)throw adErr("keine Client-ID erhalten","reg");adSave(AD.CL,{id:r.client_id,redirect:red});return r.client_id});
+}
+// Schritt 1: Weiterleitung zur Anmeldung bei athletedata
+function adConnect(){
+  if(!adOk()){AD.err="Verbinden geht nur über die Internet-Adresse der App (https).";renderGarmin();return}
+  AD.busy=true;AD.err="";renderGarmin();
+  var verifier=adRnd(48),state=adRnd(16),red=adRedirect();
+  adClientId().then(function(id){
+    return adSha(verifier).then(function(ch){
+      adSave(AD.PEND,{v:verifier,s:state,red:red,id:id,t:Date.now()});
+      var q={response_type:"code",client_id:id,redirect_uri:red,scope:"mcp:read",state:state,code_challenge:ch,code_challenge_method:"S256",resource:AD.MCPURL};
+      location.href=AD.AUTH+"/oauth/authorize?"+Object.keys(q).map(function(k){return k+"="+encodeURIComponent(q[k])}).join("&");
+    });
+  }).catch(function(e){AD.busy=false;AD.err="Anmeldung nicht möglich: "+String(e.message||e).slice(0,120);renderGarmin()});
+}
+// Schritt 2: Rückkehr von athletedata mit ?code=...
+function adFinish(){
+  var p=new URLSearchParams(location.search),code=p.get("code"),st=p.get("state"),er=p.get("error");
+  if(!code&&!er)return Promise.resolve();
+  var pend=adLoad(AD.PEND);
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  adSave(AD.PEND,null);
+  if(er)return Promise.reject(adErr(p.get("error_description")||er,"denied"));
+  if(!pend||pend.s!==st)return Promise.reject(adErr("Anmeldung nicht zuordenbar. Bitte nochmal verbinden.","state"));
+  var iss=p.get("iss");if(iss&&iss!==AD.AUTH)return Promise.reject(adErr("Unerwarteter Aussteller","iss"));
+  return adPost(AD.AUTH+"/api/oauth/token",{grant_type:"authorization_code",code:code,redirect_uri:pend.red,client_id:pend.id,code_verifier:pend.v,resource:AD.MCPURL},false).then(adStore);
+}
+function adStore(r){
+  if(!r.access_token)throw adErr("kein Zugriffstoken erhalten","token");
+  var old=adLoad(AD.KEY)||{};
+  adSave(AD.KEY,{access:r.access_token,refresh:r.refresh_token||old.refresh||"",exp:Date.now()+(Number(r.expires_in)||3600)*1000,id:(adLoad(AD.CL)||{}).id||old.id||""});
+}
+function adToken(force){
+  var t=adLoad(AD.KEY);if(!t)return Promise.reject(adErr("nicht verbunden","off"));
+  if(!force&&Date.now()<t.exp-60000)return Promise.resolve(t.access);
+  if(!t.refresh){adSave(AD.KEY,null);return Promise.reject(adErr("Anmeldung abgelaufen","expired"))}
+  return adPost(AD.AUTH+"/api/oauth/token",{grant_type:"refresh_token",refresh_token:t.refresh,client_id:t.id},false).then(function(r){adStore(r);return adLoad(AD.KEY).access})
+    .catch(function(e){if(/^http(400|401)$/.test(e.code)){adSave(AD.KEY,null);throw adErr("Anmeldung abgelaufen","expired")}throw e});
+}
+function adDisconnect(){
+  var t=adLoad(AD.KEY);
+  if(t&&t.refresh)adPost(AD.AUTH+"/api/oauth/revoke",{token:t.refresh,client_id:t.id},false).catch(function(){});
+  adSave(AD.KEY,null);AD.sess=null;MCP=null;if(typeof GA.unwatch==="function")GA.unwatch();GA.unwatch=null;GA.status="off";GA.err="";renderGarmin();
+}
+// --- MCP über HTTP (Streamable HTTP, JSON-RPC) ---
+var adId=0;
+function adParse(text,ct,id){
+  if(/event-stream/.test(ct||"")){var out=null;text.split(/\r?\n/).forEach(function(l){if(l.indexOf("data:")===0){try{var j=JSON.parse(l.slice(5).trim());if(j&&(j.id===id||out==null))out=j}catch(e){}}});return out}
+  try{return JSON.parse(text)}catch(e){return null}
+}
+function adRpc(method,params,notify,retry){
+  return adToken(false).then(function(tok){
+    var id=notify?undefined:++adId,body={jsonrpc:"2.0",method:method};if(params)body.params=params;if(!notify)body.id=id;
+    var hd={"Content-Type":"application/json","Accept":"application/json, text/event-stream","Authorization":"Bearer "+tok};
+    if(AD.sess)hd["Mcp-Session-Id"]=AD.sess;
+    return fetch(AD.MCPURL,{method:"POST",headers:hd,body:JSON.stringify(body)}).then(function(r){
+      var sid=r.headers.get("Mcp-Session-Id");if(sid)AD.sess=sid;
+      if(r.status===401&&!retry)return adToken(true).then(function(){return adRpc(method,params,notify,true)});
+      if(r.status===404&&AD.sess&&!retry){AD.sess=null;return adInitSession().then(function(){return adRpc(method,params,notify,true)})}
+      if(!r.ok)throw adErr("HTTP "+r.status,"http"+r.status);
+      if(notify)return null;
+      return r.text().then(function(t){var j=adParse(t,r.headers.get("Content-Type"),id);if(!j)throw adErr("Antwort nicht lesbar","parse");if(j.error)throw adErr(j.error.message||"Serverfehler","rpc");return j.result});
+    });
+  });
+}
+function adInitSession(){
+  return adRpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"Tagesrechner",version:"1"}},false,true).then(function(){return adRpc("notifications/initialized",null,true,true)});
+}
+function adCall(tool,args){
+  var ready=AD.sess?Promise.resolve():adInitSession();
+  return ready.then(function(){return adRpc("tools/call",{name:tool,arguments:args||{}},false)});
+}
+// Nachbau von watchTool, damit der vorhandene Garmin-Code unverändert weiterläuft
+var adShim={watchTool:function(server,tool,input,handler,opts){
+  var stop=false;
+  function run(){adCall(tool,input).then(function(res){if(!stop){AD.last=Date.now();handler({type:"data",result:{payload:res}})}}).catch(function(e){if(!stop)handler({type:"error",code:(e&&e.code)||"fehler"})})}
+  run();var iv=setInterval(run,(opts&&opts.refetchInterval)||300000);
+  return function(){stop=true;clearInterval(iv)};
+}};
+function adInit(){
+  AD.on=true;
+  adFinish().catch(function(e){AD.err=String(e&&e.message||e).slice(0,140)}).then(function(){
+    if(adLoad(AD.KEY)){MCP=adShim;startWatch()}else{GA.status="off";renderGarmin()}
+  });
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&MCP===adShim&&Date.now()-AD.last>120000)startWatch()});
+}
+// Zusatzbereich in der Garmin-Karte
+function adExtra(box){
+  if(typeof AD==="undefined"||!AD.on)return;
+  var c=!!adLoad(AD.KEY);
+  if(!c){
+    box.appendChild(h("div",{class:"small muted",style:"margin-top:8px",text:"Garmin-Daten holt die App über den Dienst athletedata (eigenes Konto, Testzeitraum und Abo möglich, Kosten siehe athletedata). Du meldest dich dort selbst an. Die App bekommt nur Leserechte."}));
+    box.appendChild(h("div",{class:"row",style:"margin-top:8px"},nz(h("button",{class:"btn sm",type:"button",text:AD.busy?"Weiterleitung …":"Mit athletedata verbinden",disabled:AD.busy?"disabled":null,onclick:adConnect}))));
+  }else{
+    box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sec sm",type:"button",text:"athletedata trennen",onclick:function(){if(confirm("Verbindung zu athletedata trennen? Deine eingetragenen Aktivitäten bleiben erhalten."))adDisconnect()}})));
+  }
+  if(AD.err)box.appendChild(h("div",{class:"small",style:"margin-top:6px;color:var(--bad,#e5484d)",text:AD.err}));
 }
 
 
