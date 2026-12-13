@@ -1646,7 +1646,7 @@ function runEstimate(isRefine){
     renderPending(r&&r.hinweis?String(r.hinweis).slice(0,240):"");
   }).catch(function(e){
     if(gen!==QR.gen)return;
-    var c=e&&e.code;$("aistat").textContent=c==="bad_key"?"Der KI-Schlüssel wird nicht akzeptiert oder ist abgelaufen. Prüfe ihn beim Anbieter und trag ihn neu ein (Link unten).":c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
+    var c=e&&e.code;$("aistat").textContent=c==="bad_key"?((typeof aiCfg==="function"&&aiCfg()&&aiCfg().provider==="proxy")?"Der Zugangscode wird nicht akzeptiert. Frag den, der dir den Link gegeben hat, nach einem neuen Link.":"Der KI-Schlüssel wird nicht akzeptiert oder ist abgelaufen. Prüfe ihn beim Anbieter und trag ihn neu ein (Link unten)."):c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
     if(isRefine)QR.round=Math.max(0,QR.round-1);
   }).then(function(){if(gen!==QR.gen)return;btn.disabled=false;QR.busy=false;if(isRefine)renderPending("")});
 }
@@ -2893,7 +2893,7 @@ function aiFetch(url,o){
 }
 function aiName(){return window.claude&&claude.use?"Claude":"Die KI"}
 function aiCall(prompt,opts){
-  var cfg=aiCfg();if(!cfg||!cfg.key){var e0=new Error("kein Schlüssel");e0.code="bad_key";return Promise.reject(e0)}
+  var cfg=aiCfg();if(!cfg||!(cfg.key||(cfg.provider==="proxy"&&cfg.url&&cfg.code))){var e0=new Error("kein Schlüssel");e0.code="bad_key";return Promise.reject(e0)}
   var imgs=(opts&&opts.images)||[];
   return Promise.all(imgs.map(blobB64)).then(function(b64){
     if(cfg.provider==="anthropic"){
@@ -2903,7 +2903,8 @@ function aiCall(prompt,opts){
       .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"anthropic");var j=JSON.parse(t);return aiNonEmpty((j.content||[]).map(function(c){return c.text||""}).join(""))})});
     }
     var parts=[{text:prompt}].concat(b64.map(function(d){return{inline_data:{mime_type:"image/jpeg",data:d}}}));
-    return aiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":cfg.key},
+    var px=cfg.provider==="proxy";
+    return aiFetch(px?cfg.url:"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:px?{"content-type":"application/json","x-access-code":cfg.code}:{"content-type":"application/json","x-goog-api-key":cfg.key},
       body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:.2,responseMimeType:(opts&&opts.json)?"application/json":"text/plain"}})})
     .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"gemini");var j=JSON.parse(t),c=j.candidates&&j.candidates[0];return aiNonEmpty(((c&&c.content&&c.content.parts)||[]).map(function(p){return p.text||""}).join(""))})});
   });
@@ -2930,8 +2931,8 @@ function aiActivate(){
 function aiRemoveLink(){
   var old=$("airemove");if(old)old.remove();
   if(!aiCfg())return;
-  var l=h("button",{id:"airemove",class:"linkbtn small muted",type:"button",style:"background:none;border:0;text-decoration:underline;padding:6px 0",text:"KI-Schlüssel entfernen",onclick:function(){
-    if(!confirm("KI-Schlüssel von diesem Gerät löschen?"))return;aiSet(null);SAMPLE=null;CAN_IMG=false;aiSetupBox()}});
+  var l=h("button",{id:"airemove",class:"linkbtn small muted",type:"button",style:"background:none;border:0;text-decoration:underline;padding:6px 0",text:(aiCfg().provider==="proxy"?"KI-Zugang entfernen":"KI-Schlüssel entfernen"),onclick:function(){
+    if(!confirm("KI-Zugang bzw. Schlüssel von diesem Gerät löschen?"))return;aiSet(null);SAMPLE=null;CAN_IMG=false;aiSetupBox()}});
   $("aibox").appendChild(l);
 }
 function aiSetupBox(){
@@ -2957,7 +2958,20 @@ function aiSetupBox(){
     }}))));
   box.appendChild(msg);
 }
+// Zugangs-Link: .../#zugang=<base64 von {"u":"https://…","c":"code"}> richtet die KI über einen Vermittler-Dienst ein (ohne eigenen Schlüssel)
+function aiFromHash(){
+  try{
+    var m=/[#&]zugang=([A-Za-z0-9_\-]+={0,2})/.exec(location.hash||"");if(!m)return false;
+    var b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+    var o=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if(!o||typeof o.u!=="string"||typeof o.c!=="string"||!/^https:\/\/[^\s]+$/.test(o.u)||o.c.length<8)return false;
+    aiSet({provider:"proxy",url:o.u,code:o.c});
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    return true;
+  }catch(e){return false}
+}
 function aiStandalone(){
+  aiFromHash();
   if(aiCfg())aiActivate();else aiSetupBox();
 }
 // ---------- Sprache über den Browser ----------

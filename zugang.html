@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zugangs-Link bauen</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;background:#171311;color:#eee}input,button,textarea{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:6px 0 14px;border-radius:8px;border:1px solid #555;background:#241d1a;color:#eee}button{background:#ff7a3d;color:#111;font-weight:700;border:0}small{color:#aaa}</style></head>
+<body><h1>Zugangs-Link bauen</h1>
+<p><small>Nichts hiervon wird gesendet. Der Link entsteht nur in deinem Browser. Wer den Link hat, kann die KI über deinen Dienst nutzen. Gib ihn nur an Leute weiter, die das dürfen.</small></p>
+<label>Adresse deines Vermittler-Dienstes (endet auf workers.dev)</label><input id="u" placeholder="https://tagesrechner-ki.dein-name.workers.dev">
+<label>Zugangscode (den du im Dienst als ACCESS_CODE gesetzt hast)</label><input id="c" type="password" autocomplete="off">
+<button id="go">Link bauen</button>
+<textarea id="out" rows="4" readonly placeholder="Hier erscheint der Link für deinen Freund"></textarea>
+<script>
+document.getElementById("go").onclick=function(){
+  var u=document.getElementById("u").value.trim(),c=document.getElementById("c").value.trim(),out=document.getElementById("out");
+  if(!/^https:\/\/[^\s]+$/.test(u)){out.value="Die Adresse muss mit https:// beginnen.";return}
+  if(c.length<8){out.value="Der Zugangscode ist zu kurz (mindestens 8 Zeichen, besser 20 oder mehr).";return}
+  var b=btoa(unescape(encodeURIComponent(JSON.stringify({u:u,c:c})))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  out.value=location.href.replace(/zugang\.html.*$/,"")+"#zugang="+b;out.select();
+};
+</script></body></html>
