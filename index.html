@@ -9,7 +9,7 @@
 /* Layout: schmale Handy-Spalte, oben Datum und Woche, in der Mitte der Tag, unten drei Tabs. Alle Farben kommen aus diesen Tokens. */
 :root{
   --bg:#f1f5f3;--card:#ffffff;--ink:#13231c;--muted:#5a6b63;--line:#e0e8e4;--soft:#e7f3f1;
-  --accent:#0e8f8c;--accent-ink:#ffffff;
+  --accent:#0b7a77;--accent-ink:#ffffff;
   --carb:#f0a137;--prot:#3d7fe0;--fat:#9b74d8;
   --ok:#2f9e5b;--mid:#d9961f;--low:#d9604f;
   --font-d:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -602,7 +602,7 @@ body.px .card.fold.closed>.fh,body.px .card.fold.closed>.fh.ch{margin-bottom:0}
 .fh .fbadge+.chev{margin-left:6px}
 .fh .chev:after{content:"";display:block;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .card.fold:not(.closed)>.fh .chev:after{transform:translateY(2px) rotate(-135deg)}
-body.px .card.fold.closed>.fb{display:none}
+.card.fold.closed>.fb{display:none}
 body.px .planhead{align-items:center}
 body.px .planhead .em.l{width:38px;height:38px}
 body.px .planhead h2{font-size:1rem}
@@ -727,16 +727,16 @@ body.px .hname .lv{white-space:nowrap;font-size:.95rem}
 .mob .ms:before{content:"";position:absolute;left:6%;right:6%;bottom:-1%;height:9%;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);z-index:-1}
 
 /* ---- Befehlsleiste (wie ein RPG-Kampfmenü) ---- */
-.cmd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 0}
+.cmd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
 .cmdb{--sc:#888;all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;background:var(--card);border:2px solid #000;border-radius:8px;box-shadow:inset 0 0 0 2px #2c241e,0 3px 0 #000;cursor:pointer;text-align:center}
 .cmdb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #2c241e,0 1px 0 #000}
 .cmdb:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .cmdb.s-fruehstueck{--sc:#f2c14e}.cmdb.s-mittag{--sc:#ff7a3d}.cmdb.s-snack{--sc:#5fd38a}.cmdb.s-abend{--sc:#b48cff}.cmdb.s-shake{--sc:#6ea8ff}
-.cmdb .ring{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sc) var(--p,0%),#3a3029 0)}
-.cmdb .ring:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#1d1713}
-.cmdb .ring .em{position:relative;z-index:1;font-size:22px}
-.cmdb .cpl{position:absolute;right:-4px;bottom:-4px;z-index:2;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a0f08;border:2px solid #000;font:700 13px/14px var(--font-d);display:grid;place-items:center}
-.cmdb small{font-size:.66rem;color:var(--muted);line-height:1}
+.cmdb .ring{position:relative;width:52px;height:52px;border-radius:4px;display:grid;place-items:center;background:#1d1713;border:2px solid color-mix(in srgb,var(--sc) 55%,#000);box-shadow:inset 0 0 0 2px #000}
+.cmdb .ring:after{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:5px;background:linear-gradient(90deg,var(--sc) var(--p,0%),#3a3029 0);box-shadow:0 0 0 1px #000}
+.cmdb.has .ring{border-color:var(--sc)}
+.cmdb .ring .em{position:relative;z-index:1;font-size:24px;margin-bottom:5px}
+.cmdb .cpl{position:absolute;right:-7px;top:-7px;z-index:2;width:22px;height:22px;border-radius:4px;background:var(--accent);color:#1a0f08;border:2px solid #000;font:700 15px/16px var(--font-d);display:grid;place-items:center;box-shadow:0 2px 0 #000}
 .cmdb.has small{color:var(--ink)}
 
 /* ---- Pixel-Rahmen für Karten ---- */
@@ -762,7 +762,7 @@ body.px .meal{box-shadow:inset 0 0 0 2px #2c241e,0 3px 0 #000}
 .resin{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
 /* ---- Kürzere Kampf-Seite ---- */
-body.px .meal.empty{display:none}
+body.px .meal.is-empty{display:none}
 .emptyhint{display:none}
 body.px .emptyhint{display:block;color:var(--muted);text-align:center;padding:14px 10px;border:2px dashed #3a3029;border-radius:8px}
 body.px .einfo{margin:8px 0 0;padding:6px 10px;font-size:.78rem;line-height:1.3}
@@ -774,6 +774,64 @@ details.disc{margin:16px 0 0}
 @keyframes phpulse{50%{filter:brightness(1.25)}}
 .phbn{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:6;padding:6px 12px;background:rgba(18,13,9,.85);border:2px solid #f2c14e;color:#ffd84d;font-weight:700;font-size:12px;line-height:1;font-family:var(--font-d);white-space:nowrap;border-radius:4px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.hpbar.big[data-ph="3"] .hp{animation:none}}
+
+/* Klassisch-Politur: ruhiger, lesbarer, 44px-Ziele (nur Nicht-Pixel-Ansicht) */
+body:not(.px){font-variant-numeric:tabular-nums}
+body:not(.px) .datebtn{white-space:nowrap;font-size:1.02rem}
+body:not(.px) .ib,body:not(.px) .plus,body:not(.px) .x{width:44px;height:44px}
+body:not(.px) .chip,body:not(.px) .sm,body:not(.px) .step button{min-height:44px}
+body:not(.px) .step button{width:44px;height:44px}
+body:not(.px) .ringrow{grid-template-columns:1fr 168px 1fr}
+body:not(.px) .ring,body:not(.px) .ring svg{width:168px;height:168px}
+body:not(.px) .ring circle{stroke-width:10}
+body:not(.px) .ring .trk{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}
+body:not(.px) .ring .mid b{font-size:2.25rem}
+body:not(.px) .ring .mid span{font-size:.8rem}
+body:not(.px) .stat b{font-size:1.1rem}
+body:not(.px) .stat span{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+body:not(.px) .mac .lb{font-size:.875rem}
+body:not(.px) .mac .vv{font-size:.9rem}
+body:not(.px) .mac .vv span{font-size:.78rem}
+body:not(.px) .it .kc{font-weight:500;color:var(--muted)}
+body:not(.px) .mprog{height:4px;margin-top:6px}
+body:not(.px) .mprog i{background:var(--accent)}
+body:not(.px) .card.meal.is-empty .mprog{display:none}
+.badges.shortb .bd.morebd{display:none}
+#badgemore[hidden]{display:none}
+#badgemore{min-height:44px}
+body.px #badgemore{font-family:var(--font-d)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Pixel-Politur: Mindestschrift 12px, 44px-Ziele, Press-Zustand, ruhiger Kopf */
+body.px[data-tab="nut"] .week,body.px[data-tab="prog"] .week{display:none}
+body.px .node,body.px .bi small,body.px .mob small,body.px .hcn,body.px .foc small,body.px .cmdb small{font-size:.75rem}
+body.px .sc-lbl{font-size:11px}
+body.px .bhint{font-size:.8rem}
+body.px .chip,body.px .pchip,body.px .sg{min-height:44px}
+body.px .itemc .btn{min-height:44px}
+body.px details.info summary,body.px .legend{min-height:44px;display:inline-flex;align-items:center}
+.snd{width:44px;height:44px}
+body.px :is(.tb,.chip,.sg,.wd,.node,.pchip,.cmdb,.ib,.x,.plus){transition:transform .06s,filter .06s}
+body.px :is(.tb,.chip,.sg,.wd,.node,.pchip,.ib,.x):active{transform:translateY(2px);filter:brightness(.88)}
+body.px .cmd{margin:12px 0 18px}
+
+/* Hinzufügen-Fenster: Slots in einer Reihe, zwei Knöpfe nebeneinander */
+#slotchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#slotchips::-webkit-scrollbar{display:none}
+#slotchips .chip{flex:none}
+.row2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .btn{width:100%;display:inline-flex!important;align-items:center;justify-content:center;text-align:center;margin:0;min-height:48px;white-space:nowrap;padding:0 8px;font-size:.92rem;gap:6px}
+
+/* Klassisch: Nährwert-Zeilen mit voller Balkenbreite */
+body:not(.px) #tab-nut tr:not(.g){display:grid;grid-template-columns:1fr 172px;column-gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+body:not(.px) #tab-nut tr:not(.g) td{border:0;padding:0;width:auto}
+body:not(.px) #tab-nut td.nm{grid-column:1;grid-row:1;font-weight:600}
+body:not(.px) #tab-nut td.bw{grid-column:1;grid-row:2;margin-top:6px}
+body:not(.px) #tab-nut td.v{grid-column:2;grid-row:1/3;font-size:.8rem;color:var(--muted)}
+body:not(.px) #tab-nut td.v b{font-size:1rem;color:var(--ink)}
+body:not(.px) #tab-nut tr.g{display:block}
+body:not(.px) #tab-nut tr.g td{display:block;padding-top:16px}
+body:not(.px) #tab-nut .bar{height:7px}
 
 /*GAME-CSS-END*/
 </style>
@@ -860,6 +918,7 @@ details.disc{margin:16px 0 0}
   <section class="card">
     <h2>Abzeichen</h2>
     <div class="badges" id="badges"></div>
+    <button class="btn sec sm" id="badgemore" type="button" hidden style="margin-top:10px;width:100%"></button>
   </section>
   <section class="card" id="wcard">
     <h2>Gewicht und Anpassung</h2>
@@ -924,7 +983,7 @@ details.disc{margin:16px 0 0}
   </div>
   <div class="small muted hide" id="noai">Die Schätzung per Text oder Foto ist hier gerade nicht verfügbar. Nutze unten die Suche.</div>
 
-  <div class="row" style="margin:0 0 10px">
+  <div class="row row2" style="margin:0 0 10px">
     <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h3v14h-3z"/></svg>Barcode scannen
       <input type="file" id="bcfile" accept="image/*" capture="environment" class="hide"></label>
     <button class="btn sec" type="button" id="selfadd">Selbst eintragen</button>
@@ -990,7 +1049,7 @@ function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
 function fmt(v,d){if(d==null)d=v>=10?0:1;return v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0})}
 function copy(o){return JSON.parse(JSON.stringify(o))}
 function uid(){return String(Date.now())+Math.random().toString(36).slice(2,6)}
-var REDUCED=false;try{REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+var REDUCED=false;try{var RMQ=window.matchMedia("(prefers-reduced-motion: reduce)");REDUCED=RMQ.matches;var rmf=function(){REDUCED=RMQ.matches;try{render()}catch(e){}};if(RMQ.addEventListener)RMQ.addEventListener("change",rmf);else if(RMQ.addListener)RMQ.addListener(rmf)}catch(e){}
 
 // ---------- Zustand ----------
 var S={log:{},weights:[{d:START_D,w:START_W}],offset:0,override:{},done:{},fx:{},badges:null};
@@ -1437,7 +1496,7 @@ function renderDiary(){
   SLOTKEYS.forEach(function(s){
     var list=entries(date).filter(function(e){return e.slot===s}),sum=slotKcal(date,s);
     var plan=(PLAN_SLOT[s]&&!PROF())?Math.round(PLAN_SLOT[s]*T.kcal/PLAN_SUM/10)*10:0;
-    var card=h("section",{class:"card meal s-"+s+(list.length?"":" empty"),"aria-label":SLOTS[s][0]},
+    var card=h("section",{class:"card meal s-"+s+(list.length?"":" is-empty"),"aria-label":SLOTS[s][0]},
       h("div",{class:"mh"},em(SLOTS[s][1]),h("div",{class:"mt"},h("b",{text:SLOTS[s][0]}),h("small",{text:plan?"Plan ca. "+fmt(plan,0)+" kcal":"zählt zum Tag"}),plan?h("div",{class:"mprog"},h("i",{style:"width:"+Math.min(100,Math.round(sum/plan*100))+"%"+(sum>plan*1.1?";background:var(--low)":"")})):null),
         list.length?h("span",{class:"mk",text:fmt(sum,0)+" kcal"}):null,
         h("button",{class:"plus","aria-label":SLOTS[s][0]+" hinzufügen",onclick:function(){openAdd(s)}},"+")));
@@ -1503,6 +1562,8 @@ function tipsFor(T,tt,done){
 }
 
 // ---------- Fortschritt ----------
+var BADGE_ALL=false;
+setTimeout(function(){var b=$("badgemore");if(b)b.onclick=function(){BADGE_ALL=!BADGE_ALL;renderProgress()}},0);
 function renderProgress(){
   var sk=streakInfo();$("streakbig").textContent=sk.cur+(sk.cur===1?" Tag":" Tage");
   $("streaktxt").textContent=sk.cur?("im Plan in Folge. Bestwert: "+sk.best+". Ein Tag zählt, wenn er abgeschlossen ist und bei 85–110 % deines Kalorienziels liegt."):"Schließe einen Tag zwischen 85 und 110 % deines Kalorienziels ab, dann startet deine Serie. Bestwert: "+sk.best+".";
@@ -1516,16 +1577,21 @@ function renderProgress(){
     var kc=totals(d)[0],T=targets(d).kcal,x=pl+i*bw+bw*.18,w=bw*.64,e=evalDay(d),col="var(--line)";
     if(e){n++;sumK+=kc;sumT+=T;col=e.inPlan?"var(--ok)":(e.pr<85?"var(--mid)":(e.pr>120?"var(--low)":"var(--mid)"))}
     if(kc>0){s+='<rect x="'+x.toFixed(1)+'" y="'+Y(kc).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(kc)).toFixed(1)+'" rx="5" fill="'+col+'"/>';
-      s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Y(kc)-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700">'+Math.round(kc/10)*10+'</text>'}
+      s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Y(kc)-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700">'+Math.round(kc/10)*10+'</text>'}
     s+='<line x1="'+(x-3).toFixed(1)+'" x2="'+(x+w+3).toFixed(1)+'" y1="'+Y(T).toFixed(1)+'" y2="'+Y(T).toFixed(1)+'" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2" opacity=".6"/>';
-    s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11">'+DAYN[parse(d).getDay()]+'</text>';
+    s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12">'+DAYN[parse(d).getDay()]+'</text>';
   });
   s+='</svg>';$("weekchart").innerHTML=s; // nur eigene Zahlen
   $("weeksum").textContent=n?("Schnitt "+fmt(sumK/n,0)+" kcal bei "+n+" Tagen mit Einträgen (Ziel im Schnitt "+fmt(sumT/n,0)+"). Gestrichelt = Tagesziel. Grün = im Plan."):"Noch keine Einträge in den letzten 7 Tagen. Gestrichelt = Tagesziel.";
   // Abzeichen
   var bx=$("badges");bx.textContent="";
   BADGES.forEach(function(b){var v=b.val(),ok=v>=b.goal;
-    bx.appendChild(h("div",{class:"bd"+(ok?"":" lock")},em(b.icon),h("b",{text:b.t}),h("small",{text:ok?b.d:(b.d+" ("+Math.min(v,b.goal)+"/"+b.goal+")")})))});
+    bx.appendChild(h("div",{class:"bd"+(ok?"":" lock"),"data-ok":ok?"1":"0"},em(b.icon),h("b",{text:b.t}),h("small",{text:ok?b.d:(b.d+" ("+Math.min(v,b.goal)+"/"+b.goal+")")})))});
+  // erst Erreichtes, dann Offenes; ab dem 4. Abzeichen eingeklappt
+  var bds=[].slice.call(bx.children);bds.sort(function(a,b){return (b.getAttribute("data-ok")|0)-(a.getAttribute("data-ok")|0)});bds.forEach(function(x){bx.appendChild(x)});
+  bx.classList.toggle("shortb",bds.length>3&&!BADGE_ALL);
+  bds.forEach(function(x,i){x.classList.toggle("morebd",i>=3)});
+  var bm=$("badgemore");if(bm){bm.hidden=bds.length<=3;bm.textContent=BADGE_ALL?"Weniger anzeigen":"Alle "+bds.length+" Abzeichen anzeigen"}
   renderWeight();
 }
 function wTrend(){
@@ -1943,7 +2009,7 @@ function micClick(){
 
 // ---------- Tabs und Events ----------
 function setTab(t){
-  tab=t;["diary","nut","prog"].forEach(function(k){$("tab-"+k).classList.toggle("hide",k!==t)});
+  tab=t;document.body.setAttribute("data-tab",t);["diary","nut","prog"].forEach(function(k){$("tab-"+k).classList.toggle("hide",k!==t)});
   document.querySelectorAll(".tb").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===t?"true":"false")});
   renderHead();window.scrollTo(0,0);
 }
@@ -2595,7 +2661,7 @@ function renderGame(){
   var ar=aktRaum(date);$("datesub").textContent=date===TODAY?"Akt "+ar.akt+" · Raum "+ar.raum+" / 7":"Akt "+ar.akt+" · Raum "+ar.raum+" · tippen: heute";
   renderFight(M);renderHero(M);renderMap(M);
   // Meal-Karten: kcal → DMG, Krits markieren
-  [].forEach.call(document.querySelectorAll("#meals .mk,#meals .it .kc"),function(n){n.textContent=n.textContent.replace(/^(.*) kcal$/,"−$1 DMG")});
+  [].forEach.call(document.querySelectorAll("#meals .mk,#meals .it .kc"),function(n){var m=/^(.*) kcal$/.exec(n.textContent);if(!m)return;n.textContent="";n.appendChild(h("span",{"aria-hidden":"true",text:"−"+m[1]+" DMG"}));n.appendChild(h("span",{class:"sr",text:"minus "+m[1]+" Kilokalorien"}))});
   var sl={};SLOTKEYS.forEach(function(s){sl[s]=entries(date).filter(function(e){return e.slot===s})});
   [].forEach.call(document.querySelectorAll("#meals .meal"),function(card,i){var list=sl[SLOTKEYS[i]]||[];
     [].forEach.call(card.querySelectorAll(".it"),function(b,j){var e=list[j];if(e&&eN(e)[IX.prot]>=20){var t=b.querySelector(".nm b");if(t)t.appendChild(h("span",{class:"krit",text:" KRIT"}))}})});
@@ -2657,7 +2723,7 @@ function renderFight(M){
   var cmd=h("div",{class:"cmd",role:"group","aria-label":"Mahlzeit angreifen"});
   SLOTKEYS.forEach(function(sk){var sum=slotKcal(date,sk),plan=(PLAN_SLOT[sk]&&!PROF())?Math.round(PLAN_SLOT[sk]*T.kcal/PLAN_SUM/10)*10:0,pp=plan?Math.min(100,sum/plan*100):(sum>0?100:0);
     cmd.appendChild(h("button",{class:"cmdb s-"+sk+(sum>0?" has":""),type:"button","aria-label":SLOTS[sk][0]+" angreifen"+(sum>0?", bisher "+fmt(sum,0)+" kcal":""),onclick:function(){openAdd(sk)}},h("span",{class:"ring",style:"--p:"+pp+"%"},em(SLOTS[sk][1]),h("b",{class:"cpl",text:"+"})),h("small",{text:SLOTS[sk][0].split(" ")[0]})))});
-  host.appendChild(cmd);introPlay(stage,anim);mobWatch(stage,over||!!E.aggro);
+  host.insertBefore(cmd,card);introPlay(stage,anim);mobWatch(stage,over||!!E.aggro);
   // Stats
   var st=h("div",{class:"stats"});
   function stat(lbl,full,v,tg,cls,extra){var p=Math.min(100,v/tg*100);
@@ -2847,7 +2913,7 @@ function showResult(ds){
   inner.appendChild(h("button",{class:"btn rbtn",text:label,onclick:function(){closeRes();if(win)setTab("prog");else setTab("diary")}}));
   wrap.appendChild(inner);document.body.appendChild(wrap);resEl=wrap;document.body.style.overflow="hidden";wrap.scrollTop=0;resFx(wrap,r,win,flee,ovr);
   var bb=inner.querySelector(".rbtn");if(bb)bb.focus();
-  if(r.z==="perfect")confetti();
+  // Konfetti kommt aus resFx (DOM) – hier kein zweites auf dem Canvas
 }
 
 // ---------- Held & Schmiede ----------
@@ -3122,8 +3188,10 @@ function paintScene(el){
   el.setAttribute("title",lb.textContent+wxn);
 }
 var scRO=null;
+var scNodes=[];
 function scWatch(el){
-  if(window.ResizeObserver){if(!scRO)scRO=new ResizeObserver(function(es){es.forEach(function(e){paintScene(e.target)})});scRO.observe(el)}
+  if(window.ResizeObserver){if(!scRO)scRO=new ResizeObserver(function(es){es.forEach(function(e){paintScene(e.target)})});
+    scNodes=scNodes.filter(function(n){if(n.isConnected)return true;try{scRO.unobserve(n)}catch(e){}return false});scNodes.push(el);scRO.observe(el)}
   else setTimeout(function(){paintScene(el)},0);
 }
 function scRepaintAll(){if(document.hidden)return;var a=document.querySelectorAll(".scene"),i;for(i=0;i<a.length;i++)paintScene(a[i])}
@@ -3200,6 +3268,7 @@ function applyFinal(stage){ // setzt HP-Balken, Mob-Balken und Besiegt-Zustand a
   [].forEach.call(document.querySelectorAll("#pxfight .hpbar .hp"),function(i){i.style.width=i.getAttribute("data-w")+"%"});
   [].forEach.call(document.querySelectorAll("#pxfight .mhp i"),function(i){i.style.width=i.getAttribute("data-w")+"%"});
   [].forEach.call(document.querySelectorAll("#pxfight .mob"),function(m){if(m.getAttribute("data-dead")==="1")m.classList.add("dead")});
+  phaseUpd(null);
 }
 function floatDmg(fx,x,y,f,scale){
   var d=document.createElement("div");d.className="dmg"+(f.crit?" crit":"");d.style.left=x+"px";d.style.top=(y-30)+"px";
@@ -3234,6 +3303,8 @@ function phaseUpd(pct){ // Boss-Phasen bei 66 % und 33 % Rest-HP: Farbwechsel un
 function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang; bei mehreren Mahlzeiten Treffer für Treffer
   var part=f&&f.after!=null&&!f.last&&FXBASE,mx=FXBASE?FXBASE.max:1;
   [].forEach.call(document.querySelectorAll("#pxfight .hpbar .hp"),function(i){i.style.width=(part?Math.max(0,Math.min(100,(mx-f.after)/mx*100)):i.getAttribute("data-w"))+"%"});
+  if(f&&f.after!=null&&FXBASE){var lv=document.getElementById("atklive");if(!lv){lv=document.createElement("div");lv.id="atklive";lv.className="sr";lv.setAttribute("aria-live","polite");lv.setAttribute("aria-atomic","true");document.body.appendChild(lv)}
+    lv.textContent="Treffer: "+fmt(f.d||0,0)+" Kilokalorien"+(f.crit?", kritisch":"")+". Noch "+fmt(Math.max(0,mx-f.after),0)+" von "+fmt(mx,0)+" HP."}
   phaseUpd(part?Math.max(0,Math.min(100,(mx-f.after)/mx*100)):null);
   [].forEach.call(document.querySelectorAll("#pxfight .mob"),function(m){var i=m.querySelector(".mhp i");
     if(i)i.style.width=(part?Math.max(0,Math.min(100,(+m.getAttribute("data-cum")-f.after)/(+m.getAttribute("data-sh"))*100)):i.getAttribute("data-w"))+"%"});
@@ -3254,6 +3325,8 @@ function sfxCtx(){
 }
 var SFXOUT=null;
 // iOS: der Ton darf erst nach einer Berührung starten. Beim ersten Tippen wird er freigeschaltet.
+["touchend","click"].forEach(function(t){document.addEventListener(t,function u(){var a=sfxCtx();if(a&&a.state==="running")document.removeEventListener(t,u,true)},true)});
+try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
 document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once,true);if(TON)try{var a=sfxCtx();if(a){var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}}catch(e){}},true);
 function sfxT(f0,f1,d,type,v,t0){ // Ton mit Frequenzverlauf
   var a=sfxCtx();if(!a)return;var t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();
@@ -3315,7 +3388,7 @@ function mobWatch(stage,rage){
   if(REDUCED||!rage||!stage)return;
   (function nx(){MOBT=setTimeout(function(){
     if(!alive(stage)){MOBT=0;return}
-    if(!document.hidden&&Date.now()>ATKT)mobStrike(stage);
+    if(!document.hidden&&stage.offsetParent&&!document.body.style.overflow&&Date.now()>ATKT)mobStrike(stage);
     nx();},4200+Math.random()*2600)})();
 }
 function mobStrike(stage){
