@@ -484,15 +484,17 @@ body.px .streak{white-space:nowrap;padding:3px 8px 3px 5px;flex:none}
 .bestiary{grid-template-columns:repeat(4,1fr)}
 
 /* 3D-Voxel-Bilder */
-.vimg{display:inline-block;line-height:0}.vimg img{width:100%;height:100%;display:block;image-rendering:auto}
+.vimg{display:inline-block;line-height:0;position:relative}
+.vimg img.b{position:absolute;left:0;top:0;opacity:0}.vstack img.b{opacity:0}
+body.f2 .vimg img.b,body.f2 .vstack img.b{opacity:1}body.f2 .vimg img.a,body.f2 .vstack img.a{opacity:0}.vimg img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .vimg.fb{width:auto;height:auto}
-.vimg.flee img{opacity:.55;filter:grayscale(.85)}
+.vimg.flee img{filter:grayscale(.85) brightness(.85)}
 .vstack{position:relative;display:inline-block;line-height:0;vertical-align:bottom}
 .vstack:before{content:"";position:absolute;left:14%;right:10%;bottom:1%;height:7%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%)}
-.vstack img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vstack img{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .vstack.fb:before{display:none}
 .mob .ms .vimg{filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
-.bspr .vimg img{animation:idle 2.4s ease-in-out infinite}
+.bspr .vimg img{animation:none}
 .boss.over .bspr .vimg img,.mob.aggro .vimg img{animation:rage .5s ease-in-out infinite}
 .mob.dead .vimg img{animation:none}
 .ms{line-height:0}
@@ -502,7 +504,7 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
 /* ===== Bühne und Animationen ===== */
 .stage{position:relative;display:flex;align-items:flex-end;gap:6px;min-height:150px;margin:6px 0 2px}
 .hstage{flex:0 0 auto;line-height:0;position:relative;z-index:2}
-.hstage .vstack,.hstage svg{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.hstage svg{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes idle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.015)}}
 .mobs{flex:1;display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;min-width:0;position:relative;z-index:1}
 .stage.swarm .mobs{justify-content:space-around}
@@ -1616,7 +1618,7 @@ function analyze(){QR={round:0,qs:[],ans:[],busy:false,gen:(QR.gen||0)+1};runEst
 function refine(){if(QR.busy)return;runEstimate(true)}
 function runEstimate(isRefine){
   var text=cleanSpeech($("txt").value).trim();
-  if(!SAMPLE){$("aistat").textContent="Die Schätzung ist gerade nicht verfügbar.";return}
+  if(!SAMPLE){if(typeof localEstimate==="function"){localEstimate(text);return}$("aistat").textContent="Die Schätzung ist gerade nicht verfügbar.";return}
   if(!text&&!photos.length){$("aistat").textContent="Schreib kurz, was du gegessen hast, sprich es ein oder mach ein Foto.";return}
   if(listening&&DICT)DICT.stop();
   if(isRefine)QR.round++;
@@ -1646,7 +1648,7 @@ function runEstimate(isRefine){
     renderPending(r&&r.hinweis?String(r.hinweis).slice(0,240):"");
   }).catch(function(e){
     if(gen!==QR.gen)return;
-    var c=e&&e.code;$("aistat").textContent=c==="bad_key"?((typeof aiCfg==="function"&&aiCfg()&&aiCfg().provider==="proxy")?"Der Zugangscode wird nicht akzeptiert. Frag den, der dir den Link gegeben hat, nach einem neuen Link.":"Der KI-Schlüssel wird nicht akzeptiert oder ist abgelaufen. Prüfe ihn beim Anbieter und trag ihn neu ein (Link unten)."):c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
+    var c=e&&e.code;$("aistat").textContent=c==="bad_key"?"Der KI-Schlüssel wird nicht akzeptiert oder ist abgelaufen. Prüfe ihn beim Anbieter und trag ihn neu ein (Link unten).":c==="not_granted"?"Die Schätzung wurde nicht erlaubt. Nutze die Suche unten.":(c==="rate_limited"?"Gerade zu viele Anfragen. Warte kurz und versuch es nochmal.":"Das hat nicht geklappt. Versuch es nochmal oder nutze die Suche.");
     if(isRefine)QR.round=Math.max(0,QR.round-1);
   }).then(function(){if(gen!==QR.gen)return;btn.disabled=false;QR.busy=false;if(isRefine)renderPending("")});
 }
@@ -1676,7 +1678,7 @@ function renderPending(hint){
   if(hint)box.appendChild(h("div",{class:"small muted",style:"margin-top:6px",text:hint}));
   renderQuestions(box);
   box.appendChild(h("div",{class:"row",style:"margin-top:10px"},nz(h("button",{class:"btn grow",disabled:QR.busy?"disabled":null,text:"Hinzufügen ("+fmt(tot,0)+" kcal, "+fmt(pp,0)+" g Protein)",onclick:function(){
-    pending.forEach(function(e){pushEntry({name:e.name,desc:e.desc,n:e.n,mult:e.mult,src:"ai"})});
+    pending.forEach(function(e){pushEntry({name:e.name,desc:e.desc,n:e.n,mult:e.mult,src:e.src||"ai",nm:e.nm})});
     pending=[];QR={round:0,qs:[],ans:[],busy:false,gen:(QR.gen||0)+1};btn_enable();photos.forEach(function(p){URL.revokeObjectURL(p.url)});photos=[];renderThumbs();$("txt").value="";$("airesult").textContent="";$("aistat").textContent="";
     commitDay(date);closeScrim("addscrim");
   }}))));
@@ -1834,49 +1836,110 @@ function blessOffer(ds,hasSun){
 var SLOTN={head:"Kopf",body:"Oberkörper",legs:"Hose",feet:"Schuhe",back:"Umhang"};
 var SLOTKEYS2=["head","body","legs","feet","back"];
 var ITEMS=[
+  // ---- für alle Klassen ----
   {id:"h0",slot:"head",n:"Kein Kopfschmuck",p:0,t:"c"},
   {id:"hband",slot:"head",n:"Stirnband",p:20,t:"c",sh:"band",c:["#d94b4b"]},
   {id:"hcap",slot:"head",n:"Lederkappe",p:40,t:"c",sh:"cap",c:["#7a5230","#5a3a20"]},
   {id:"hhood",slot:"head",n:"Waldkapuze",p:60,t:"c",sh:"hood",c:["#3f7a4a","#2c5634"]},
-  {id:"hwiz",slot:"head",n:"Magierhut",p:120,t:"r",sh:"wizard",c:["#5b3da8","#f2c14e"]},
-  {id:"hhelm",slot:"head",n:"Eisenhelm",p:90,t:"r",sh:"helm",c:["#aab4c4","#7d8798","#4a5160"]},
-  {id:"hhorn",slot:"head",n:"Hörnerhelm",p:140,t:"r",sh:"horned",c:["#aab4c4","#7d8798","#4a5160","#efe6cf"]},
-  {id:"hcrown",slot:"head",n:"Goldkrone",p:0,t:"l",sh:"crown",c:["#f2c14e","#e5484d"]},
   {id:"b0",slot:"body",n:"Startkleidung",p:0,t:"c"},
   {id:"brun",slot:"body",n:"Läufer-Shirt",p:30,t:"c",sh:"tunic",c:["#ff7a3d","#c4561f"]},
   {id:"bvest",slot:"body",n:"Lederweste",p:40,t:"c",sh:"vest",c:["#7a5230","#5a3a20","#e8dcc6"]},
-  {id:"bmail",slot:"body",n:"Kettenhemd",p:90,t:"r",sh:"plate",c:["#9aa4b4","#c5cdd9","#6a7384"]},
-  {id:"brobe",slot:"body",n:"Magierrobe",p:120,t:"r",sh:"robe",c:["#5b3da8","#f2c14e"]},
-  {id:"bplate",slot:"body",n:"Plattenpanzer",p:150,t:"r",sh:"plate",c:["#7d8798","#aab4c4","#4a5160"]},
-  {id:"bprince",slot:"body",n:"Prinzenrock",p:160,t:"r",sh:"coat",c:["#2f5db0","#f2c14e","#1d3a73"]},
-  {id:"bgold",slot:"body",n:"Goldrüstung",p:0,t:"l",sh:"plate",c:["#f2c14e","#ffe9a8","#c99a2e"]},
   {id:"l0",slot:"legs",n:"Stoffhose",p:0,t:"c",sh:"pants",c:["#6b5a47","#4a3d2f"]},
   {id:"lshort",slot:"legs",n:"Läufer-Shorts",p:30,t:"c",sh:"shorts",c:["#e5484d","#b13035"]},
   {id:"lleath",slot:"legs",n:"Lederhose",p:50,t:"c",sh:"pants",c:["#7a5230","#5a3a20"]},
   {id:"lgreen",slot:"legs",n:"Waldhose",p:50,t:"c",sh:"pants",c:["#3f7a4a","#2c5634"]},
-  {id:"lgreave",slot:"legs",n:"Eisenschienen",p:90,t:"r",sh:"greave",c:["#4a5160","#aab4c4","#7d8798"]},
-  {id:"lblue",slot:"legs",n:"Königsblau",p:100,t:"r",sh:"pants",c:["#2f5db0","#1d3a73"]},
-  {id:"lgold",slot:"legs",n:"Goldhose",p:0,t:"l",sh:"pants",c:["#f2c14e","#c99a2e"]},
   {id:"f0",slot:"feet",n:"Sandalen",p:0,t:"c",sh:"low",c:["#7a5230","#5a3a20"]},
   {id:"frun",slot:"feet",n:"Laufschuhe",p:30,t:"c",sh:"sneaker",c:["#f3e9dc","#ff7a3d","#9aa0a8"]},
   {id:"fleath",slot:"feet",n:"Lederstiefel",p:50,t:"c",sh:"boot",c:["#7a5230","#5a3a20"]},
-  {id:"firon",slot:"feet",n:"Eisenstiefel",p:90,t:"r",sh:"boot",c:["#7d8798","#4a5160"]},
-  {id:"fwing",slot:"feet",n:"Flügelstiefel",p:160,t:"r",sh:"wing",c:["#f3e9dc","#6ea8ff","#9aa0a8"]},
-  {id:"fgold",slot:"feet",n:"Goldstiefel",p:0,t:"l",sh:"boot",c:["#f2c14e","#c99a2e"]},
   {id:"k0",slot:"back",n:"Kein Umhang",p:0,t:"c"},
-  {id:"kgreen",slot:"back",n:"Waldumhang",p:60,t:"c",sh:"cape",c:["#3f7a4a","#2c5634"]},
   {id:"kred",slot:"back",n:"Roter Umhang",p:70,t:"c",sh:"cape",c:["#b22d34","#7d1c22"]},
-  {id:"kshadow",slot:"back",n:"Schattenumhang",p:120,t:"r",sh:"cape",c:["#2b2540","#16122a"]},
-  {id:"kroyal",slot:"back",n:"Königsmantel",p:200,t:"r",sh:"cape",c:["#6a2fb0","#f2c14e"]},
-  {id:"kwing",slot:"back",n:"Phönixschwingen",p:0,t:"l",sh:"wings",c:["#ff7a3d","#f2c14e"]}
+  // ---- Krieger ----
+  {id:"hhelm",slot:"head",n:"Eisenhelm",p:90,t:"r",sh:"helm",c:["#aab4c4","#7d8798","#4a5160"],cl:["krieger"]},
+  {id:"hhorn",slot:"head",n:"Wikingerhelm",p:140,t:"r",sh:"horned",c:["#aab4c4","#7d8798","#4a5160","#efe6cf"],cl:["krieger"]},
+  {id:"hgladi",slot:"head",n:"Gladiatorhelm",p:150,t:"r",sh:"helm",c:["#b8c0cc","#8a93a3","#4a5160","#d23a3a"],cl:["krieger"],px:"plume"},
+  {id:"hdrake",slot:"head",n:"Drachenhelm",p:0,t:"l",sh:"horned",c:["#f2c14e","#c99a2e","#7a4a10","#e5484d"],cl:["krieger"]},
+  {id:"bmail",slot:"body",n:"Kettenhemd",p:90,t:"r",sh:"plate",c:["#9aa4b4","#c5cdd9","#6a7384"],cl:["krieger"]},
+  {id:"bplate",slot:"body",n:"Plattenpanzer",p:150,t:"r",sh:"plate",c:["#7d8798","#aab4c4","#4a5160"],cl:["krieger"]},
+  {id:"bgold",slot:"body",n:"Goldrüstung",p:0,t:"l",sh:"plate",c:["#f2c14e","#ffe9a8","#c99a2e"],cl:["krieger"]},
+  {id:"lgreave",slot:"legs",n:"Eisenschienen",p:90,t:"r",sh:"greave",c:["#4a5160","#aab4c4","#7d8798"],cl:["krieger"]},
+  {id:"lgold",slot:"legs",n:"Goldhose",p:0,t:"l",sh:"pants",c:["#f2c14e","#c99a2e"],cl:["krieger"]},
+  {id:"firon",slot:"feet",n:"Eisenstiefel",p:90,t:"r",sh:"boot",c:["#7d8798","#4a5160"],cl:["krieger"]},
+  {id:"fgold",slot:"feet",n:"Goldstiefel",p:0,t:"l",sh:"boot",c:["#f2c14e","#c99a2e"],cl:["krieger"]},
+  {id:"kwar",slot:"back",n:"Kriegsmantel",p:110,t:"r",sh:"cape",c:["#8b2b2b","#2b2b2b"],cl:["krieger"]},
+  {id:"kdrake",slot:"back",n:"Drachenschwingen",p:0,t:"l",sh:"wings",c:["#7d1c22","#e5484d"],cl:["krieger"]},
+  // ---- Bogenschütze ----
+  {id:"hfeath",slot:"head",n:"Federhut",p:80,t:"c",sh:"cap",c:["#3f7a4a","#2c5634","#e5484d","#f6f1e4"],cl:["bogen"],px:"feather"},
+  {id:"hlaur",slot:"head",n:"Elfen-Lorbeer",p:0,t:"l",sh:"band",c:["#6fd08a","#2f7a4a","#f2c14e"],cl:["bogen"],px:"circlet"},
+  {id:"bleaf",slot:"body",n:"Blätterwams",p:70,t:"c",sh:"vest",c:["#4f8f4a","#33692f","#e8dcc6"],cl:["bogen"]},
+  {id:"bhunter",slot:"body",n:"Jägerrock",p:120,t:"r",sh:"coat",c:["#3d7a45","#d8b050","#24502c"],cl:["bogen"]},
+  {id:"belf",slot:"body",n:"Elfenrüstung",p:0,t:"l",sh:"plate",c:["#7fe0a8","#e8fff0","#3f9a6a"],cl:["bogen"]},
+  {id:"lranger",slot:"legs",n:"Jägerhose",p:60,t:"c",sh:"pants",c:["#5f7a3a","#3f5222"],cl:["bogen"]},
+  {id:"lhide",slot:"legs",n:"Wildlederschienen",p:100,t:"r",sh:"greave",c:["#8a5a36","#c49a62","#5a3a20"],cl:["bogen"]},
+  {id:"lelf",slot:"legs",n:"Elfenhose",p:0,t:"l",sh:"pants",c:["#7fe0a8","#3f9a6a"],cl:["bogen"]},
+  {id:"fhunt",slot:"feet",n:"Jägerstiefel",p:70,t:"c",sh:"boot",c:["#4f6a2f","#33451d"],cl:["bogen"]},
+  {id:"fwind",slot:"feet",n:"Windläufer",p:150,t:"r",sh:"wing",c:["#e8fff0","#7fe0a8","#9aa0a8"],cl:["bogen"]},
+  {id:"felf",slot:"feet",n:"Elfenstiefel",p:0,t:"l",sh:"boot",c:["#7fe0a8","#3f9a6a"],cl:["bogen"]},
+  {id:"kgreen",slot:"back",n:"Waldumhang",p:60,t:"c",sh:"cape",c:["#3f7a4a","#2c5634"],cl:["bogen"]},
+  {id:"kshadow",slot:"back",n:"Schattenumhang",p:120,t:"r",sh:"cape",c:["#2b2540","#16122a"],cl:["bogen"]},
+  {id:"kleaf",slot:"back",n:"Blätterschwingen",p:0,t:"l",sh:"wings",c:["#4f8f4a","#bfe8a0"],cl:["bogen"]},
+  // ---- Prinz ----
+  {id:"hbarret",slot:"head",n:"Samtbarett",p:70,t:"c",sh:"cap",c:["#7d1c40","#f2c14e"],cl:["prinz"]},
+  {id:"hcirc",slot:"head",n:"Silberreif",p:100,t:"r",sh:"band",c:["#d9dee8","#6ea8ff"],cl:["prinz"],px:"circlet"},
+  {id:"hcrown",slot:"head",n:"Goldkrone",p:0,t:"l",sh:"crown",c:["#f2c14e","#e5484d"],cl:["prinz"]},
+  {id:"bcourt",slot:"body",n:"Hofrock",p:110,t:"r",sh:"coat",c:["#a32b48","#f2c14e","#6a1a2e"],cl:["prinz"]},
+  {id:"bprince",slot:"body",n:"Prinzenrock",p:160,t:"r",sh:"coat",c:["#2f5db0","#f2c14e","#1d3a73"],cl:["prinz"]},
+  {id:"bking",slot:"body",n:"Königsrock",p:0,t:"l",sh:"coat",c:["#f3eefa","#f2c14e","#6a2fb0"],cl:["prinz"]},
+  {id:"lcourt",slot:"legs",n:"Hofhose",p:60,t:"c",sh:"pants",c:["#e8e0d0","#b8ad98"],cl:["prinz"]},
+  {id:"lblue",slot:"legs",n:"Königsblau",p:100,t:"r",sh:"pants",c:["#2f5db0","#1d3a73"],cl:["prinz"]},
+  {id:"lking",slot:"legs",n:"Purpurhose",p:0,t:"l",sh:"pants",c:["#6a2fb0","#f2c14e"],cl:["prinz"]},
+  {id:"fcourt",slot:"feet",n:"Lackschuhe",p:60,t:"c",sh:"low",c:["#2a2a35","#f2c14e"],cl:["prinz"]},
+  {id:"fwing",slot:"feet",n:"Flügelstiefel",p:160,t:"r",sh:"wing",c:["#f3e9dc","#6ea8ff","#9aa0a8"],cl:["prinz"]},
+  {id:"fking",slot:"feet",n:"Prunkstiefel",p:0,t:"l",sh:"boot",c:["#f3eefa","#f2c14e"],cl:["prinz"]},
+  {id:"kcourt",slot:"back",n:"Samtumhang",p:90,t:"c",sh:"cape",c:["#7d1c40","#f3eefa"],cl:["prinz"]},
+  {id:"kroyal",slot:"back",n:"Königsmantel",p:200,t:"r",sh:"cape",c:["#6a2fb0","#f2c14e"],cl:["prinz"]},
+  {id:"kswan",slot:"back",n:"Schwanenflügel",p:0,t:"l",sh:"wings",c:["#f6f8ff","#9ec8ff"],cl:["prinz"]},
+  // ---- Oger ----
+  {id:"hbone",slot:"head",n:"Knochenhelm",p:80,t:"c",sh:"helm",c:["#e8e0c8","#c7bd9f","#7a7360"],cl:["oger"],px:"bone"},
+  {id:"hbull",slot:"head",n:"Stierhelm",p:140,t:"r",sh:"horned",c:["#7a5a3a","#5a3a20","#3a2a1a","#efe6cf"],cl:["oger"]},
+  {id:"htroll",slot:"head",n:"Trollkrone",p:0,t:"l",sh:"crown",c:["#c99a2e","#4aa84a"],cl:["oger"]},
+  {id:"bfur",slot:"body",n:"Fellweste",p:60,t:"c",sh:"vest",c:["#8a5a36","#5a3a20","#f0e6d0"],cl:["oger"],px:"fur"},
+  {id:"brust",slot:"body",n:"Rostharnisch",p:110,t:"r",sh:"plate",c:["#8a6a50","#b08a68","#5a4030"],cl:["oger"],dc:"spike"},
+  {id:"bgrunt",slot:"body",n:"Orkpanzer",p:160,t:"r",sh:"plate",c:["#4a4a55","#7a7a88","#2a2a33"],cl:["oger"],dc:"spike"},
+  {id:"btitan",slot:"body",n:"Titanenpanzer",p:0,t:"l",sh:"plate",c:["#b22d34","#f2c14e","#6a1a1a"],cl:["oger"],dc:"spike"},
+  {id:"lfur",slot:"legs",n:"Fellschurz",p:50,t:"c",sh:"shorts",c:["#8a5a36","#5a3a20"],cl:["oger"]},
+  {id:"lspike",slot:"legs",n:"Stachelschienen",p:100,t:"r",sh:"greave",c:["#6a5a4a","#a08a70","#3a2a20"],cl:["oger"]},
+  {id:"ltitan",slot:"legs",n:"Titanenschienen",p:0,t:"l",sh:"greave",c:["#b22d34","#f2c14e","#6a1a1a"],cl:["oger"]},
+  {id:"fbone",slot:"feet",n:"Knochenstiefel",p:70,t:"c",sh:"boot",c:["#e8e0c8","#9a9078"],cl:["oger"]},
+  {id:"fstomp",slot:"feet",n:"Stampfer",p:120,t:"r",sh:"boot",c:["#4a4a55","#2a2a33"],cl:["oger"]},
+  {id:"ftitan",slot:"feet",n:"Titanenstiefel",p:0,t:"l",sh:"boot",c:["#b22d34","#f2c14e"],cl:["oger"]},
+  {id:"kfur",slot:"back",n:"Bärenfell",p:80,t:"c",sh:"cape",c:["#7a5030","#e8dcc6"],cl:["oger"]},
+  {id:"kwolf",slot:"back",n:"Wolfspelz",p:130,t:"r",sh:"cape",c:["#8a8f9a","#e8e8f0"],cl:["oger"]},
+  {id:"kdemon",slot:"back",n:"Dämonenflügel",p:0,t:"l",sh:"wings",c:["#4a1a3a","#b22d34"],cl:["oger"]},
+  // ---- Magierin ----
+  {id:"hwiz",slot:"head",n:"Magierhut",p:120,t:"r",sh:"wizard",c:["#5b3da8","#f2c14e"],cl:["magier"]},
+  {id:"hstar",slot:"head",n:"Sternenhut",p:170,t:"r",sh:"wizard",c:["#1f3a8a","#9ec8ff"],cl:["magier"]},
+  {id:"hmage",slot:"head",n:"Erzmagierhut",p:0,t:"l",sh:"wizard",c:["#f3eefa","#f2c14e"],cl:["magier"]},
+  {id:"bnov",slot:"body",n:"Novizenrobe",p:40,t:"c",sh:"robe",c:["#7a6a9a","#c8b8e8"],cl:["magier"]},
+  {id:"brobe",slot:"body",n:"Magierrobe",p:120,t:"r",sh:"robe",c:["#5b3da8","#f2c14e"],cl:["magier"]},
+  {id:"bastral",slot:"body",n:"Astralrobe",p:170,t:"r",sh:"robe",c:["#1f3a8a","#9ec8ff"],cl:["magier"],dc:"stars"},
+  {id:"bmoon",slot:"body",n:"Mondrobe",p:0,t:"l",sh:"robe",c:["#f3eefa","#f2c14e"],cl:["magier"],dc:"stars"},
+  {id:"lslack",slot:"legs",n:"Stoffgamaschen",p:60,t:"c",sh:"pants",c:["#5b3da8","#3a2a70"],cl:["magier"]},
+  {id:"lsilk",slot:"legs",n:"Silberhose",p:100,t:"r",sh:"pants",c:["#aab8e0","#6a78a8"],cl:["magier"]},
+  {id:"lstar",slot:"legs",n:"Sternenhose",p:0,t:"l",sh:"pants",c:["#1f3a8a","#f2c14e"],cl:["magier"]},
+  {id:"fslip",slot:"feet",n:"Pantoffeln",p:50,t:"c",sh:"low",c:["#7a5ac0","#f2c14e"],cl:["magier"]},
+  {id:"fmoon",slot:"feet",n:"Mondstiefel",p:130,t:"r",sh:"wing",c:["#cfe0ff","#9ec8ff","#6a78a8"],cl:["magier"]},
+  {id:"fstar",slot:"feet",n:"Sternenstiefel",p:0,t:"l",sh:"boot",c:["#1f3a8a","#f2c14e"],cl:["magier"]},
+  {id:"kmage",slot:"back",n:"Zaubermantel",p:100,t:"r",sh:"cape",c:["#1f2a6a","#9ec8ff"],cl:["magier"]},
+  {id:"kwing",slot:"back",n:"Phönixschwingen",p:0,t:"l",sh:"wings",c:["#ff7a3d","#f2c14e"],cl:["magier"]}
 ];
 var ITEM={};ITEMS.forEach(function(i){ITEM[i.id]=i});
+function itemOk(it,cls){return !!it&&(!it.cl||it.cl.indexOf(cls)>=0)}
 var DEFAULT_EQ={head:"h0",body:"b0",legs:"l0",feet:"f0",back:"k0"};
 
 // ---------- Gespeicherte Spiel-Entscheidungen ----------
 function G(){var g=S.game&&typeof S.game==="object"?S.game:{};var okc=typeof g.cls==="string"&&Object.prototype.hasOwnProperty.call(CLASSES,g.cls);return{cls:okc?g.cls:"krieger",chosen:okc,bought:Array.isArray(g.bought)?g.bought:[],equip:(g.equip&&typeof g.equip==="object")?g.equip:{},focus:Array.isArray(g.focus)?g.focus:[],bless:(g.bless&&typeof g.bless==="object")?g.bless:{}}}
 function gmut(fn){var g=(S.game&&typeof S.game==="object")?S.game:(S.game={});if(!Array.isArray(g.bought))g.bought=[];if(!g.equip||typeof g.equip!=="object")g.equip={};if(!Array.isArray(g.focus))g.focus=[];if(!g.bless||typeof g.bless!=="object")g.bless={};if(typeof g.cls!=="string"||!Object.prototype.hasOwnProperty.call(CLASSES,g.cls))g.cls="krieger";fn(g);persistSettings();render()}
-function equipFull(g,owned){var e={};SLOTKEYS2.forEach(function(s){var id=(g.equip||{})[s];e[s]=(id&&ITEM[id]&&ITEM[id].slot===s&&(ITEM[id].p===0&&ITEM[id].t!=="l"||owned[id]))?id:DEFAULT_EQ[s]});return e}
+function equipFull(g,owned){var e={};SLOTKEYS2.forEach(function(s){var id=(g.equip||{})[s];e[s]=(id&&ITEM[id]&&ITEM[id].slot===s&&itemOk(ITEM[id],g.cls)&&(ITEM[id].p===0&&ITEM[id].t!=="l"||owned[id]))?id:DEFAULT_EQ[s]});return e}
 
 // ---------- Hilfswerte ----------
 function garXp(ds){var d=GA.days[ds];if(!d||!d.acts)return 0;return Math.min(400,Math.round(d.acts.reduce(function(s,a){return s+actNet(a)},0)/4))}
@@ -1948,7 +2011,7 @@ function buildModel(){
     prev=ds;prevRec=rec;if(WINZ[z]&&T.type==="std")wins++;
   });
   function dropItem(seed,legend){
-    var pool=ITEMS.filter(function(i){return !dropped[i.id]&&(legend?i.t==="l":(i.p>0))});
+    var pool=ITEMS.filter(function(i){return itemOk(i,g.cls)&&!dropped[i.id]&&(legend?i.t==="l":(i.p>0))});
     if(!pool.length)return{gold:30,n:"30 Gold (alles schon besessen)"};
     var it=pool[Math.floor(hs(seed)*pool.length)];dropped[it.id]=1;
     if(owned[it.id])return{gold:30,n:"30 Gold (hattest du schon gekauft)"};
@@ -2141,7 +2204,7 @@ function drawHair(C,hasHelm,skin){
   if(C.hs==="long"){s+=rc(4,3,1,7,hc)+rc(11,3,1,7,hc)+rc(5,4,1,3,hc)+rc(10,4,1,3,hc)}
   return s;
 }
-function equipOf(clsId,equip){var o={};SLOTKEYS2.forEach(function(sl){o[sl]=ITEM[(equip&&equip[sl])||DEFAULT_EQ[sl]]||ITEM[DEFAULT_EQ[sl]]});return o}
+function equipOf(clsId,equip){var o={};SLOTKEYS2.forEach(function(sl){var it=ITEM[(equip&&equip[sl])||DEFAULT_EQ[sl]];o[sl]=itemOk(it,clsId)?it:ITEM[DEFAULT_EQ[sl]]});return o}
 function heroSVG(clsId,equip,px,label){
   var C=CLASSES[clsId]||CLASSES.krieger,eq=equipOf(clsId,equip),skin=C.skin,sk2=shade(skin,-.18),s="";
   function L(n,x){return '<g data-l="'+n+'">'+x+'</g>'}
@@ -2189,7 +2252,8 @@ var GRAFIK="grafik/";
 function vimg(file,size,fallbackHtml,cls){
   var w=document.createElement("span");w.className="vimg "+(cls||"");w.style.width=size+"px";w.style.height=size+"px";
   var i=new Image();i.alt="";i.draggable=false;i.decoding="async";i.onerror=function(){w.className="vimg fb "+(cls||"");w.style.width="";w.style.height="";w.innerHTML=fallbackHtml||""};
-  i.src=GRAFIK+file+".png";w.appendChild(i);return w;
+  i.className="a";i.src=GRAFIK+file+".png";w.appendChild(i);
+  var j=new Image();j.alt="";j.draggable=false;j.className="b";j.onerror=function(){if(j.parentNode)j.parentNode.removeChild(j)};j.src=GRAFIK+file+"_b.png";w.appendChild(j);return w;
 }
 function heroNode(clsId,equip,hpx){
   var eq=equipOf(clsId,equip),w=document.createElement("span"),bad=false;
@@ -2200,7 +2264,8 @@ function heroNode(clsId,equip,hpx){
   if(eq.head.sh)names.push(eq.head.id);
   names.forEach(function(n){var i=new Image();i.alt="";i.draggable=false;
     i.onerror=function(){if(bad)return;bad=true;w.className="vstack fb";w.style.width="";w.style.height="";w.innerHTML=heroSVG(clsId,equip,Math.max(2,Math.round(hpx/24)),CLASSES[clsId].n)};
-    i.src=GRAFIK+"held_"+clsId+"_"+n+".png";w.appendChild(i)});
+    i.className="a";i.src=GRAFIK+"held_"+clsId+"_"+n+".png";w.appendChild(i)});
+  names.forEach(function(n){var j=new Image();j.alt="";j.draggable=false;j.className="b";j.onerror=function(){if(j.parentNode)j.parentNode.removeChild(j)};j.src=GRAFIK+"held_"+clsId+"_"+n+"_b.png";w.appendChild(j)});
   return w;
 }
 var ENFILE={zorn:"golem_wuetend"};
@@ -2209,6 +2274,9 @@ function bossNode(key,mode,px){
   return vimg("gegner_"+f,Math.round(px*19),bossSprite(key,mode,px),mode==="flee"?"flee":"");
 }
 function plainNode(file,size,svgHtml){return vimg("gegner_"+file,size,svgHtml)}
+
+// Zwei-Bild-Idle (Atmen): alle Figuren wechseln im Takt zwischen Bild A und Bild B
+if(!REDUCED&&!window.__ftick){window.__ftick=1;setInterval(function(){document.body.classList.toggle("f2")},650)}
 
 // =====================================================================
 // ROGUELIKE-EBENE, Teil 3: Oberfläche (Kampf, Held, Karte, Ergebnis, Schmiede)
@@ -2509,18 +2577,18 @@ function drawHero(sheet){
   [["cls","Klasse"],["eq","Ausrüstung"],["foc","Fokus-Ziele"]].forEach(function(a){tabs.appendChild(h("button",{class:"chip"+(heroTab===a[0]?" on":""),"aria-pressed":heroTab===a[0]?"true":"false",text:a[1],onclick:function(){heroTab=a[0];drawHero(sheet)}}))});
   sheet.appendChild(tabs);
   if(heroTab==="cls"){
-    sheet.appendChild(h("div",{class:"small muted",style:"margin-bottom:10px",text:"Jede Klasse hat einen echten Bonus. Du kannst jederzeit wechseln, Kleidung und Gold bleiben."}));
+    sheet.appendChild(h("div",{class:"small muted",style:"margin-bottom:10px",text:"Jede Klasse hat einen echten Bonus. Du kannst jederzeit wechseln. Gold bleibt, jede Klasse hat eigene Rüstungen."}));
     var gr=h("div",{class:"clsgrid"});
     CLASSKEYS.forEach(function(k){var C=CLASSES[k],sel=g.chosen&&g.cls===k;
       gr.appendChild(h("button",{class:"clscard"+(sel?" sel":""),"aria-pressed":sel?"true":"false",onclick:function(){gmut(function(x){x.cls=k});drawHero(sheet)}},h("span",{class:"cs"},heroNode(k,M.eq,110)),h("b",{text:C.n}),h("small",{text:C.pas})))});
     sheet.appendChild(gr);
   }else if(heroTab==="eq"){
     sheet.appendChild(h("div",{class:"eqprev"},h("span",{class:"hspr big"},heroNode(g.cls,M.eq,230))));
-    sheet.appendChild(h("div",{class:"small muted",style:"text-align:center;margin-bottom:6px",text:"Gold verdienst du durch Kämpfe. Fokus-Ziele bringen zusätzlich Beute. Goldene Teile gibt es nur als Beute."}));
+    sheet.appendChild(h("div",{class:"small muted",style:"text-align:center;margin-bottom:6px",text:"Jede Klasse hat eigene Rüstungen. Gold verdienst du durch Kämpfe. Fokus-Ziele bringen zusätzlich Beute. Legendäre Teile (golden) gibt es nur als Beute."}));
     SLOTKEYS2.forEach(function(sl){
       sheet.appendChild(h("div",{class:"lbl",text:SLOTN[sl]}));
       var grid=h("div",{class:"itemgrid"});
-      ITEMS.filter(function(i){return i.slot===sl}).forEach(function(it){
+      ITEMS.filter(function(i){return i.slot===sl&&itemOk(i,g.cls)}).forEach(function(it){
         var own=it.p===0&&it.t!=="l"||M.owned[it.id],eqd=M.eq[sl]===it.id,btn;
         if(eqd)btn=h("button",{class:"btn sec sm",disabled:"disabled",text:"Angelegt ✓"});
         else if(own)btn=h("button",{class:"btn sec sm",text:"Anlegen",onclick:function(){gmut(function(x){x.equip[sl]=it.id});drawHero(sheet)}});
@@ -2893,7 +2961,7 @@ function aiFetch(url,o){
 }
 function aiName(){return window.claude&&claude.use?"Claude":"Die KI"}
 function aiCall(prompt,opts){
-  var cfg=aiCfg();if(!cfg||!(cfg.key||(cfg.provider==="proxy"&&cfg.url&&cfg.code))){var e0=new Error("kein Schlüssel");e0.code="bad_key";return Promise.reject(e0)}
+  var cfg=aiCfg();if(!cfg||!cfg.key){var e0=new Error("kein Schlüssel");e0.code="bad_key";return Promise.reject(e0)}
   var imgs=(opts&&opts.images)||[];
   return Promise.all(imgs.map(blobB64)).then(function(b64){
     if(cfg.provider==="anthropic"){
@@ -2903,8 +2971,7 @@ function aiCall(prompt,opts){
       .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"anthropic");var j=JSON.parse(t);return aiNonEmpty((j.content||[]).map(function(c){return c.text||""}).join(""))})});
     }
     var parts=[{text:prompt}].concat(b64.map(function(d){return{inline_data:{mime_type:"image/jpeg",data:d}}}));
-    var px=cfg.provider==="proxy";
-    return aiFetch(px?cfg.url:"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:px?{"content-type":"application/json","x-access-code":cfg.code}:{"content-type":"application/json","x-goog-api-key":cfg.key},
+    return aiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":cfg.key},
       body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:.2,responseMimeType:(opts&&opts.json)?"application/json":"text/plain"}})})
     .then(function(r){return r.text().then(function(t){if(!r.ok)throw aiErr(r.status,t,"gemini");var j=JSON.parse(t),c=j.candidates&&j.candidates[0];return aiNonEmpty(((c&&c.content&&c.content.parts)||[]).map(function(p){return p.text||""}).join(""))})});
   });
@@ -2924,6 +2991,7 @@ function aiShim(){
 }
 function aiActivate(){
   SAMPLE=aiShim();CAN_IMG=true;
+  $("analyze").textContent="Schätzen lassen";$("txt").placeholder="Pi mal Daumen reicht, z. B.: 2 Eier, 2 Scheiben Vollkornbrot mit Butter, 1 Kaffee mit Milch";if($("aistat").textContent.indexOf("Ohne KI")===0)$("aistat").textContent="";
   $("aibox").classList.remove("hide");$("noai").classList.add("hide");
   var f=$("file");if(f&&f.parentNode)f.parentNode.classList.remove("hide");
   aiRemoveLink();
@@ -2931,14 +2999,18 @@ function aiActivate(){
 function aiRemoveLink(){
   var old=$("airemove");if(old)old.remove();
   if(!aiCfg())return;
-  var l=h("button",{id:"airemove",class:"linkbtn small muted",type:"button",style:"background:none;border:0;text-decoration:underline;padding:6px 0",text:(aiCfg().provider==="proxy"?"KI-Zugang entfernen":"KI-Schlüssel entfernen"),onclick:function(){
-    if(!confirm("KI-Zugang bzw. Schlüssel von diesem Gerät löschen?"))return;aiSet(null);SAMPLE=null;CAN_IMG=false;aiSetupBox()}});
+  var l=h("button",{id:"airemove",class:"linkbtn small muted",type:"button",style:"background:none;border:0;text-decoration:underline;padding:6px 0",text:"KI-Schlüssel entfernen",onclick:function(){
+    if(!confirm("Den KI-Schlüssel von diesem Gerät löschen?"))return;aiSet(null);SAMPLE=null;CAN_IMG=false;aiSetupBox()}});
   $("aibox").appendChild(l);
 }
 function aiSetupBox(){
   var box=$("noai"),sel,inp,msg;
-  $("aibox").classList.add("hide");box.classList.remove("hide");box.textContent="";
-  var det=h("details",{class:"aidet"},h("summary",{style:"cursor:pointer;color:var(--ink);font-weight:700",text:"KI-Schätzung per Foto oder Text einschalten (optional)"}));
+  $("aibox").classList.remove("hide");box.classList.remove("hide");box.textContent="";
+  var fl=$("file");if(fl&&fl.parentNode)fl.parentNode.classList.add("hide");
+  $("analyze").textContent="Aus Text zusammenstellen";
+  $("txt").placeholder="Schreib oder sprich, z. B.: 2 Eier, 150 g Skyr, eine Banane";
+  if(!$("aistat").textContent)$("aistat").textContent="Ohne KI: ich suche die Lebensmittel in der eingebauten Datenbank. Menge dazu sagen (z. B. „2 Scheiben Brot“, „150 g Skyr“).";
+  var det=h("details",{class:"aidet"},h("summary",{style:"cursor:pointer;color:var(--ink);font-weight:700",text:"Genauer mit KI: Foto und freie Schätzung (optional)"}));
   box.appendChild(det);var top=box;box=det;
   box.appendChild(h("div",{style:"margin-top:6px",text:"Dafür braucht die App einen eigenen KI-Schlüssel von dir. Die Nutzung läuft über dein Konto beim Anbieter. Der Schlüssel bleibt nur auf diesem Gerät, die Anfragen gehen direkt von deinem Handy zum Anbieter."}));
   box.appendChild(h("ol",{style:"margin:8px 0 8px 18px;padding:0"},
@@ -2958,21 +3030,84 @@ function aiSetupBox(){
     }}))));
   box.appendChild(msg);
 }
-// Zugangs-Link: .../#zugang=<base64 von {"u":"https://…","c":"code"}> richtet die KI über einen Vermittler-Dienst ein (ohne eigenen Schlüssel)
-function aiFromHash(){
-  try{
-    var m=/[#&]zugang=([A-Za-z0-9_\-]+={0,2})/.exec(location.hash||"");if(!m)return false;
-    var b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
-    var o=JSON.parse(decodeURIComponent(escape(atob(b))));
-    if(!o||typeof o.u!=="string"||typeof o.c!=="string"||!/^https:\/\/[^\s]+$/.test(o.u)||o.c.length<8)return false;
-    aiSet({provider:"proxy",url:o.u,code:o.c});
-    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-    return true;
-  }catch(e){return false}
-}
 function aiStandalone(){
-  aiFromHash();
   if(aiCfg())aiActivate();else aiSetupBox();
+}
+// ---------- Eingabe ohne KI: Text oder Sprache gegen die eingebaute Datenbank ----------
+var NUMW={ein:1,eine:1,einen:1,einem:1,einer:1,eins:1,zwei:2,zwo:2,drei:3,vier:4,funf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwolf:12,halbe:.5,halber:.5,halbes:.5,halben:.5,anderthalb:1.5,eineinhalb:1.5};
+var STOPW={ca:1,circa:1,etwa:1,ungefahr:1,so:1,noch:1,dann:1,heute:1,habe:1,hab:1,hatte:1,ich:1,gegessen:1,getrunken:1,zum:1,zu:1,zur:1,von:1,vom:1,der:1,die:1,das:1,den:1,dem:1,dazu:1,danach:1,auch:1,bisschen:1,paar:1,kleine:1,kleiner:1,kleines:1,kleinen:1,grosse:1,grosser:1,grosses:1,grossen:1,mal:1,fruhstuck:1,mittagessen:1,abendessen:1,snack:1,frisch:1,frische:1,frischer:1,frisches:1,gab:1,es:1,und:1,mit:1,plus:1,sowie:1,ausserdem:1,anschliessend:1,als:1,aus:1,in:1,im:1,auf:1,an:1,war:1,waren:1,wurde:1,gerade:1,eben:1,nur:1,ganz:1,eher:1,sehr:1,wenig:1,viel:1,bissel:1,stuckchen:1,mehr:1,weniger:1};
+var UNITS={g:["g",1],gr:["g",1],gramm:["g",1],kg:["g",1000],kilo:["g",1000],ml:["g",1],l:["g",1000],liter:["g",1000],el:["el"],essloffel:["el"],tl:["tl"],teeloffel:["tl"],scheibe:["scheib"],scheiben:["scheib"],stuck:["stuck"],stucke:["stuck"],stk:["stuck"],portion:["portion"],portionen:["portion"],tasse:["tasse"],tassen:["tasse"],glas:["glas"],glaser:["glas"],becher:["becher"],schale:["schale"],schussel:["schussel"],handvoll:["handvoll"],riegel:["riegel"],dose:["dose"],packung:["packung"],teller:["teller"],knolle:["knolle"],zehe:["zehe"]};
+function nkeys(o){var r={};for(var k in o)r[norm(k)]=o[k];return r}
+NUMW=nkeys(NUMW);STOPW=nkeys(STOPW);UNITS=nkeys(UNITS);
+function parseQty(tok){
+  if(/^\d+([.,]\d+)?$/.test(tok))return parseFloat(tok.replace(",","."));
+  if(/^\d+\/\d+$/.test(tok)){var f=tok.split("/");return f[1]>0?f[0]/f[1]:null}
+  if(tok==="½")return .5;
+  return NUMW.hasOwnProperty(tok)?NUMW[tok]:null;
+}
+function localParse(text){
+  var t=norm(cleanSpeech(text)).replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)\s*,\s*(\d)/g,"$1.$2").replace(/\bohne\s+[a-z]+/g,"");
+  var segs=t.split(/[,;.\n+]|\bund\b|\bmit\b|\bsowie\b|\bplus\b|\bdazu\b|\bdanach\b|\bdann\b|\bausserdem\b/).map(function(x){return x.trim()}).filter(Boolean);
+  var out=[];
+  segs.forEach(function(sg){
+    var toks=sg.split(/\s+/).filter(Boolean),qty=null,unit=null,words=[];
+    for(var i=0;i<toks.length;i++){
+      var k=toks[i],q=parseQty(k);
+      if(q!==null&&qty!==null&&q===.5&&!unit){qty=.5;continue}
+      if(q!==null&&qty===null){qty=q;continue}
+      if(unit===null&&qty!==null&&UNITS.hasOwnProperty(k)&&words.length===0){unit=k;continue}
+      if(STOPW.hasOwnProperty(k)||NUMW.hasOwnProperty(k))continue;
+      words.push(k);
+    }
+    if(!words.length)return;
+    out.push({qty:qty===null?1:qty,unit:unit,q:words.join(" ")});
+  });
+  return out;
+}
+function localFind(q){
+  var toks=q.split(" "),tries=[q];
+  function stems(w){var a=[w];if(w.length>4){a.push(w.replace(/(en|er|e|n|s)$/,""));a.push(w.replace(/(en|er|n)$/,"e"))}return a}
+  stems(q).forEach(function(x){if(tries.indexOf(x)<0)tries.push(x)});
+  if(toks.length>1)toks.slice().sort(function(a,b){return b.length-a.length}).forEach(function(w){stems(w).forEach(function(x){if(tries.indexOf(x)<0)tries.push(x)})});
+  for(var i=0;i<tries.length;i++){
+    var r=searchAll(tries[i]);
+    if(r.length){var pick=r[0];
+      for(var j=0;j<r.length;j++){if(!r[j].brand){pick=r[j];break}}
+      return pick}
+  }
+  return null;
+}
+function localGrams(r,qty,unit){
+  var u=unit&&UNITS[unit];
+  if(u&&u.length===2&&typeof u[1]==="number")return{g:qty*u[1],d:fmt(qty*u[1],0)+" g"};
+  var ports=r.ports||[],want=u?norm(u[0]):null,hit=null;
+  function pg(p){var m=/^(\d+(?:[.,]\d+)?(?:\/\d+)?)\s*([^\s(]+)/.exec(p[0]),nn=1;if(m){nn=m[1].indexOf("/")>0?m[1].split("/")[0]/m[1].split("/")[1]:parseFloat(m[1].replace(",","."))}return{n:nn,u:m?norm(m[2]):"",g:p[1]}}
+  if(want)for(var i=0;i<ports.length;i++){var x=pg(ports[i]);if(x.u.indexOf(want)===0||norm(ports[i][0]).indexOf(want)>=0){hit=x;break}}
+  if(!hit&&!want)for(var j=0;j<ports.length;j++){var y=pg(ports[j]);if(y.u!=="g"&&y.u!=="el"&&y.u!=="tl"){hit=y;break}}
+  if(!hit&&ports.length)hit=pg(ports[0]);
+  if(!hit)return{g:100*qty,d:fmt(100*qty,0)+" g"};
+  var per=hit.g/(hit.n||1);
+  if(hit.n!==1)return{g:per*qty,d:"ca. "+fmt(per*qty,0)+" g"};
+  return{g:per*qty,d:(qty===1?"":fmt(qty,qty%1?1:0)+" × ")+ports.filter(function(p){return p[1]===hit.g})[0][0]};
+}
+function localEstimate(text){
+  var parts=localParse(text||"");
+  if(!parts.length){$("aistat").textContent="Schreib oder sprich, was du gegessen hast, z. B. „2 Eier, 150 g Skyr und eine Banane“.";return}
+  $("aistat").textContent="Suche in der Datenbank …";$("airesult").textContent="";
+  var gen=QR.gen=(QR.gen||0)+1;
+  loadProds().then(function(){
+    if(gen!==QR.gen)return;
+    var found=[],miss=[];
+    parts.forEach(function(p){
+      var r=localFind(p.q);
+      if(!r){miss.push(p.q);return}
+      var m=localGrams(r,p.qty,p.unit);
+      found.push({name:r.brand?r.name+" ("+r.brand+")":r.name,desc:m.d,n:r.v.map(function(x){return x*m.g/100}),mult:1,src:"db",nm:r.nm});
+    });
+    pending=found;QR.qs=[];QR.ans=[];
+    $("aistat").textContent=found.length?"Aus der Datenbank berechnet. Mengen sind geschätzt, ändere sie mit − / +.":"Nichts erkannt. Probier einfache Wörter wie „Haferflocken“ oder nutze die Suche unten.";
+    renderPending(miss.length?"Nicht gefunden: "+miss.join(", ")+". Such das unten manuell.":"");
+  });
 }
 // ---------- Sprache über den Browser ----------
 function voiceStandalone(){
