@@ -503,7 +503,14 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
 
 /* ===== Bühne und Animationen ===== */
 .stage{position:relative;display:flex;align-items:flex-end;gap:6px;min-height:150px;margin:6px 0 2px}
-.scene{position:absolute;inset:0;z-index:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);background:#27304f;pointer-events:none}
+body.px{overflow-x:hidden}
+.arena{position:relative;margin:12px calc(50% - 50vw) 0;overflow:hidden;border-top:2px solid rgba(0,0,0,.45);border-bottom:2px solid rgba(0,0,0,.45)}
+.ain{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:10px 16px 0}
+.ain.shake{animation:shake .4s}
+.abh .bname{color:#ffd98a;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
+.abh .muted{color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 5px rgba(0,0,0,.6)}
+.arena .stage{min-height:250px;margin:6px 0 0;padding-bottom:16px}
+.scene{position:absolute;inset:0;z-index:0;overflow:hidden;background:#27304f;pointer-events:none}
 .scene canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .sc-cl{position:absolute;inset:0;overflow:hidden}
 .sc-cl canvas{width:200%;animation:sccl 140s linear infinite}
@@ -514,7 +521,7 @@ body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color
 @keyframes scrain{to{background-position:0 96px,0 144px}}
 @keyframes scsnow{to{background-position:0 96px,0 144px}}
 .stage .mob small{color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 2px #000}
-.sc-lbl{position:absolute;left:7px;top:5px;font-size:10px;line-height:1;letter-spacing:.02em;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5)}
+.sc-lbl{position:absolute;right:10px;bottom:4px;font-size:10px;line-height:1;letter-spacing:.02em;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){.sc-cl canvas,.sc-wx{animation:none!important}}
 .hstage{flex:0 0 auto;line-height:0;position:relative;z-index:2}
 .hstage svg{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
@@ -2361,14 +2368,15 @@ function renderFight(M){
   var name=E.n>1?"Schwarm ×"+E.n:((E.aggro||over)&&bk==="golem"?BOSSN.zorn:BOSSN[bk]);
   var prevKc=LASTKC[date],anim=FXQ.length>0&&prevKc!=null&&has;LASTKC[date]=kc;
   var card=h("section",{class:"card boss"+(low?" low":"")+(over?" over":"")});
-  card.appendChild(h("div",{class:"bh"},h("b",{class:"bname",text:name}),h("span",{class:"muted small",text:"Lv "+M.lvl+" · "+TYPES[T.type]})));
+  var arena=h("div",{class:"arena"}),ain=h("div",{class:"ain"});
+  ain.appendChild(h("div",{class:"bh abh"},h("b",{class:"bname",text:name}),h("span",{class:"muted small",text:"Lv "+M.lvl+" · "+TYPES[T.type]})));
   var stage=h("div",{class:"stage"+(E.n>1?" swarm":"")}),mobs=h("div",{class:"mobs"});
-  var sn=sceneNode(date);stage.appendChild(sn);stage.appendChild(h("div",{class:"hstage"},heroNode(M.g.cls,M.eq,E.n===3?104:124)));stage.appendChild(mobs);stage.appendChild(h("div",{class:"sfx"}));
+  var sn=sceneNode(date);stage.appendChild(h("div",{class:"hstage"},heroNode(M.g.cls,M.eq,E.n===3?104:124)));stage.appendChild(mobs);stage.appendChild(h("div",{class:"sfx"}));
   E.mob.forEach(function(k,i){var cum=0;for(var j=0;j<=i;j++)cum+=E.shares[j];var sh=E.shares[i],deadNow=has&&kc>=cum*max-.5,deadBefore=anim&&prevKc>=cum*max-.5,dead=anim?deadBefore:deadNow;
     var remNow=Math.max(0,Math.min(1,(cum*max-kc)/(sh*max))),remBefore=anim?Math.max(0,Math.min(1,(cum*max-prevKc)/(sh*max))):remNow;
     var m=h("div",{class:"mob"+(dead?" dead":"")+(i===0&&E.aggro?" aggro":""),"data-dead":deadNow?"1":"0"},h("span",{class:"ms"},bossNode(k,(over||(i===0&&E.aggro))?"angry":"",E.n===1?8:(E.n===2?5:3.8))),
       E.n>1?h("div",{class:"mhp"},h("i",{"data-w":has?remNow*100:100,style:"width:"+(has?remBefore*100:100)+"%"})):null,E.n>1?h("small",{text:BOSSN[k]}):null);mobs.appendChild(m)});
-  card.appendChild(stage);
+  ain.appendChild(stage);arena.appendChild(sn);arena.appendChild(ain);
   if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Der Boss ist geflohen und hat Verstärkung geholt. Die Gesamt-HP bleibt gleich und wird auf alle verteilt. Besiegst du alle im Zielbereich: +"+Math.round(15*(E.n-1))+" % Beute."));
   if(E.aggro)card.appendChild(h("div",{class:"einfo small agg"},"Wütend (Stufe "+E.aggro+"): Er kommt nach dem Overkill zurück. Besiegst du ihn im Zielbereich: Rache-Beute +"+(25*E.aggro)+" %."));
   card.appendChild(h("div",{class:"hprow"},h("span",{class:"muted small",text:"HP = Kalorien übrig"}),h("b",{class:"hpnum",text:fmt(Math.max(rest,0),0)+" / "+fmt(max,0)})));
@@ -2391,7 +2399,7 @@ function renderFight(M){
     card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"zu wenig <85 %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
     card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % des Tagesziels · Beute gibt es ab 85 %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
   }
-  host.appendChild(card);scWatch(sn);
+  host.appendChild(arena);host.appendChild(card);scWatch(sn);
   // Stats
   var st=h("div",{class:"stats"});
   function stat(lbl,full,v,tg,cls,extra){var p=Math.min(100,v/tg*100);
@@ -2887,7 +2895,7 @@ function hitTarget(stage,fx,tg,f,col,last){
   tg.animate([{transform:"translateX(0)"},{transform:"translateX(10px) rotate(3deg)"},{transform:"translateX(-5px)"},{transform:"translateX(0)"}],{duration:340,easing:"ease-out"});
   burstPts(fx,P.x,P.y,col,f.crit?22:12,f.crit?90:56);
   floatDmg(fx,P.x,P.t,f);
-  if(f.crit){var card=document.querySelector("#pxfight .boss");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}}
+  if(f.crit){var card=document.querySelector("#pxfight .ain");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}}
 }
 function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang
   [].forEach.call(document.querySelectorAll("#pxfight .hpbar .hp"),function(i){i.style.width=i.getAttribute("data-w")+"%"});
@@ -2935,7 +2943,7 @@ function playAttack(stage,f,wait){
       setTimeout(function(){if(!alive(stage))return;
         var ring=document.createElement("div");ring.className="shock";ring.style.cssText="left:"+T.x+"px;top:"+(T.t+T.h-8)+"px;border-color:"+col;fx.appendChild(ring);
         ring.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:1},{transform:"translate(-50%,-50%) scale("+(3*sc)+",1.1)",opacity:0}],{duration:520,easing:"ease-out"}).onfinish=function(){ring.remove()};
-        hitTarget(stage,fx,tg,f,col);var card=document.querySelector("#pxfight .boss");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}
+        hitTarget(stage,fx,tg,f,col);var card=document.querySelector("#pxfight .ain");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}
         setTimeout(function(){finishHit(f)},200)},400);
     }
   },wait);
