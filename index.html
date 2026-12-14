@@ -716,6 +716,65 @@ body.px .hname .lv{white-space:nowrap;font-size:.95rem}
 .rspr .rhero{display:inline-block;line-height:0;margin-right:6px}
 .resv .resin{position:relative;z-index:1}
 
+/* ---- Schadenszahlen: weiß mit dunklem Rand, Pop-Effekt ---- */
+.dmg{animation:dmgpop 1.5s ease-out forwards!important;color:#fff}
+.dmg b{font-size:2.1rem;color:#fff;text-shadow:-2px 0 #1a0f08,2px 0 #1a0f08,0 -2px #1a0f08,0 2px #1a0f08,-2px -2px #1a0f08,2px 2px #1a0f08,-2px 2px #1a0f08,2px -2px #1a0f08,0 4px 0 rgba(0,0,0,.45)}
+.dmg.crit b{font-size:2.9rem;color:#ffd84d}
+.dmg small{color:#9fd0ff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
+@keyframes dmgpop{0%{opacity:0;transform:translate(-50%,0) scale(1.9)}10%{opacity:1;transform:translate(-50%,0) scale(1.9)}22%{transform:translate(-50%,0) scale(1)}62%{opacity:1;transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-54px) scale(1)}}
+/* Bodenschatten unter Gegnern */
+.mob .ms{position:relative;isolation:isolate}
+.mob .ms:before{content:"";position:absolute;left:6%;right:6%;bottom:-1%;height:9%;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);z-index:-1}
+
+/* ---- Befehlsleiste (wie ein RPG-Kampfmenü) ---- */
+.cmd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 0}
+.cmdb{--sc:#888;all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;background:var(--card);border:2px solid #000;border-radius:8px;box-shadow:inset 0 0 0 2px #2c241e,0 3px 0 #000;cursor:pointer;text-align:center}
+.cmdb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #2c241e,0 1px 0 #000}
+.cmdb:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cmdb.s-fruehstueck{--sc:#f2c14e}.cmdb.s-mittag{--sc:#ff7a3d}.cmdb.s-snack{--sc:#5fd38a}.cmdb.s-abend{--sc:#b48cff}.cmdb.s-shake{--sc:#6ea8ff}
+.cmdb .ring{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sc) var(--p,0%),#3a3029 0)}
+.cmdb .ring:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#1d1713}
+.cmdb .ring .em{position:relative;z-index:1;font-size:22px}
+.cmdb .cpl{position:absolute;right:-4px;bottom:-4px;z-index:2;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a0f08;border:2px solid #000;font:700 13px/14px var(--font-d);display:grid;place-items:center}
+.cmdb small{font-size:.66rem;color:var(--muted);line-height:1}
+.cmdb.has small{color:var(--ink)}
+
+/* ---- Pixel-Rahmen für Karten ---- */
+body.px .card{border:2px solid #000;border-radius:8px;box-shadow:inset 0 0 0 2px #2c241e,0 3px 0 #000}
+body.px .card.fold .fh{cursor:pointer}
+body.px .meal{box-shadow:inset 0 0 0 2px #2c241e,0 3px 0 #000}
+
+/* ---- XP-Leiste dicker und segmentiert ---- */
+.xpbar{height:16px;border:3px solid #120d09;border-radius:3px;background:#1d2a20;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.xpbar i{background:linear-gradient(#8ff0b4 0 30%,#58d68d 30% 70%,#3aa066 70%)}
+.xpbar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.28) 9px 10px)}
+
+/* ---- Segen als Spielkarten ---- */
+.blgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.blgrid .bl{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px 6px 10px;min-height:150px;background:linear-gradient(#241c16,#17110d);border:3px solid var(--c,#888);border-radius:10px;box-shadow:inset 0 0 0 2px #000,0 4px 0 #000;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.blgrid .bl:hover,.blgrid .bl:focus-visible{transform:translateY(-6px);box-shadow:inset 0 0 0 2px #000,0 10px 0 #000,0 0 18px -2px var(--c,#888)}
+.blgrid .bl:focus-visible{outline:3px solid #fff}
+.blgrid .bl .blg{font-style:normal;font-size:26px;line-height:1;color:var(--c,#fff);text-shadow:0 0 12px var(--c,#fff)}
+.blgrid .bl b{font-family:var(--font-d);font-size:.8rem;color:var(--c,#fff);line-height:1.15}
+.blgrid .bl span{font-size:.7rem;color:var(--muted);line-height:1.25}
+.blgrid .bl.sel{transform:translateY(-6px);box-shadow:inset 0 0 0 2px #000,0 10px 0 #000,0 0 22px 0 var(--c,#888)}
+.blgrid .bl.dim{opacity:.45;filter:grayscale(.6)}
+.resin{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+
+/* ---- Kürzere Kampf-Seite ---- */
+body.px .meal.empty{display:none}
+.emptyhint{display:none}
+body.px .emptyhint{display:block;color:var(--muted);text-align:center;padding:14px 10px;border:2px dashed #3a3029;border-radius:8px}
+body.px .einfo{margin:8px 0 0;padding:6px 10px;font-size:.78rem;line-height:1.3}
+details.disc{margin:16px 0 0}
+
+/* Boss-Phasen */
+.hpbar.big[data-ph="2"] .hp{background:linear-gradient(#ffc36a 0 28%,#f08a2e 28% 72%,#b5601c 72%)}
+.hpbar.big[data-ph="3"] .hp{background:linear-gradient(#ff8a7a 0 28%,#e5303a 28% 72%,#8f1d28 72%);animation:phpulse 1s steps(2) infinite}
+@keyframes phpulse{50%{filter:brightness(1.25)}}
+.phbn{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:6;padding:6px 12px;background:rgba(18,13,9,.85);border:2px solid #f2c14e;color:#ffd84d;font-weight:700;font-size:12px;line-height:1;font-family:var(--font-d);white-space:nowrap;border-radius:4px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.hpbar.big[data-ph="3"] .hp{animation:none}}
+
 /*GAME-CSS-END*/
 </style>
 
@@ -834,7 +893,7 @@ body.px .hname .lv{white-space:nowrap;font-size:.95rem}
   </section>
 </div>
 
-<p class="small muted" style="margin:16px 0 0">Alle Zahlen sind Richtwerte (±15–25 %), vor allem bei Fotos und geschätzten Mengen. Mikronährstoffe schwanken je nach Produkt stark. Das ist keine medizinische Beratung. Bei Beschwerden bitte zum Arzt. Icons: Microsoft Fluent Emoji (MIT-Lizenz). Packungsprodukte: Open Food Facts (ODbL), von Nutzern eingetragen, bitte bei Bedarf mit der Packung vergleichen.</p>
+<details class="info disc"><summary>Hinweis zu den Zahlen</summary><p class="small muted" style="margin:8px 0 0">Alle Zahlen sind Richtwerte (±15–25 %), vor allem bei Fotos und geschätzten Mengen. Mikronährstoffe schwanken je nach Produkt stark. Das ist keine medizinische Beratung. Bei Beschwerden bitte zum Arzt. Icons: Microsoft Fluent Emoji (MIT-Lizenz). Packungsprodukte: Open Food Facts (ODbL), von Nutzern eingetragen, bitte bei Bedarf mit der Packung vergleichen.</p></details>
 </main>
 
 
@@ -1378,7 +1437,7 @@ function renderDiary(){
   SLOTKEYS.forEach(function(s){
     var list=entries(date).filter(function(e){return e.slot===s}),sum=slotKcal(date,s);
     var plan=(PLAN_SLOT[s]&&!PROF())?Math.round(PLAN_SLOT[s]*T.kcal/PLAN_SUM/10)*10:0;
-    var card=h("section",{class:"card meal s-"+s,"aria-label":SLOTS[s][0]},
+    var card=h("section",{class:"card meal s-"+s+(list.length?"":" empty"),"aria-label":SLOTS[s][0]},
       h("div",{class:"mh"},em(SLOTS[s][1]),h("div",{class:"mt"},h("b",{text:SLOTS[s][0]}),h("small",{text:plan?"Plan ca. "+fmt(plan,0)+" kcal":"zählt zum Tag"}),plan?h("div",{class:"mprog"},h("i",{style:"width:"+Math.min(100,Math.round(sum/plan*100))+"%"+(sum>plan*1.1?";background:var(--low)":"")})):null),
         list.length?h("span",{class:"mk",text:fmt(sum,0)+" kcal"}):null,
         h("button",{class:"plus","aria-label":SLOTS[s][0]+" hinzufügen",onclick:function(){openAdd(s)}},"+")));
@@ -1387,6 +1446,7 @@ function renderDiary(){
         h("span",{class:"nm"},h("b",{text:e.name}),h("small",{text:(e.desc||"")+(m!==1?" ×"+fmt(m,2):"")+(e.src==="ai"?" · geschätzt":"")})),h("span",{class:"kc",text:fmt(eN(e)[0],0)+" kcal"})))});card.appendChild(it)}
     box.appendChild(card);
   });
+  if(!entries(date).length)box.appendChild(h("div",{class:"emptyhint small",text:"Noch kein Angriff heute. Tippe oben auf eine Mahlzeit und iss dich zum Sieg."}));
   $("firsthint").classList.toggle("hide",Object.keys(S.log).some(function(x){return entries(x).length}));
 }
 function renderNut(){
@@ -2495,7 +2555,7 @@ if(!REDUCED&&!window.__ftick){window.__ftick=1;setInterval(function(){document.b
 // ROGUELIKE-EBENE, Teil 3: Oberfläche (Kampf, Held, Karte, Ergebnis, Schmiede)
 // =====================================================================
 function rawH(html,cls,tag){var e=document.createElement(tag||"span");if(cls)e.className=cls;e.innerHTML=html;return e} // nur eigene, feste Zeichnungen
-var FXQ=[],PXORIG=null,promptedHero=false,LASTKC={};
+var FXBASE=null,FXQ=[],PXORIG=null,promptedHero=false,LASTKC={};
 function gameHit(e){if(!pxMode())return;var n=eN(e);FXQ.push({d:Math.round(n[0]),crit:n[IX.prot]>=20,p:Math.round(n[IX.prot]),slot:e.slot})}
 function nz(el){if(el.getAttribute("disabled")==="null")el.removeAttribute("disabled");return el}
 function fmtD(v){return fmt(Math.round(v),0)}
@@ -2559,22 +2619,23 @@ function renderFight(M){
   var E=encounter(date),bk=E.lead,over=has&&pct>105,low=has&&rest>0&&rest/max<.15,fin=isDone(date)&&has,rec=M.days[date];
   var hpPct=Math.max(0,Math.min(100,rest/max*100)),adjPct=T.adj>0?T.adj/max*100:0;
   var name=E.n>1?"Schwarm ×"+E.n:((E.aggro||over)&&bk==="golem"?BOSSN.zorn:BOSSN[bk]);
-  var prevKc=LASTKC[date],anim=FXQ.length>0&&prevKc!=null&&has;LASTKC[date]=kc;
+  var prevKc=LASTKC[date],anim=FXQ.length>0&&prevKc!=null&&has;LASTKC[date]=kc;FXBASE={kc:anim?prevKc:kc,max:max};
   var card=h("section",{class:"card boss"+(low?" low":"")+(over?" over":"")});
   var arena=h("div",{class:"arena"}),ain=h("div",{class:"ain"});
   var bar=h("div",{class:"hpbar big",role:"img","aria-label":fmt(Math.max(rest,0),0)+" von "+fmt(max,0)+" Lebenspunkten übrig"});
   if(adjPct>0)bar.appendChild(h("i",{class:"gold",style:"left:"+(100-adjPct)+"%;width:"+adjPct+"%"}));
   bar.appendChild(h("i",{class:"hp","data-w":hpPct,style:"width:"+(anim?Math.max(0,Math.min(100,(max-prevKc)/max*100)):hpPct)+"%"}));
+  var dpct=anim?Math.max(0,Math.min(100,(max-prevKc)/max*100)):hpPct;bar.setAttribute("data-ph",dpct>66?"1":(dpct>33?"2":"3"));
   bar.appendChild(h("span",{class:"hptxt",text:fmt(Math.max(rest,0),0)+" / "+fmt(max,0)+" HP"}));
   ain.appendChild(h("div",{class:"hud"},h("div",{class:"hudrow"},h("b",{class:"bname",text:name}),h("span",{class:"hudlv",text:"Lv "+M.lvl+" · "+TYPES[T.type]})),bar));
   var stage=h("div",{class:"stage"+(E.n>1?" swarm":"")}),mobs=h("div",{class:"mobs"});
   var sn=sceneNode(date);stage.appendChild(h("div",{class:"hstage"},heroNode(M.g.cls,M.eq,E.n===3?108:150)));stage.appendChild(mobs);stage.appendChild(h("div",{class:"sfx"}));var vs0=stage.querySelector(".vstack");if(vs0&&!REDUCED)ensureRig(vs0);
   E.mob.forEach(function(k,i){var cum=0;for(var j=0;j<=i;j++)cum+=E.shares[j];var sh=E.shares[i],deadNow=has&&kc>=cum*max-.5,deadBefore=anim&&prevKc>=cum*max-.5,dead=anim?deadBefore:deadNow;
     var remNow=Math.max(0,Math.min(1,(cum*max-kc)/(sh*max))),remBefore=anim?Math.max(0,Math.min(1,(cum*max-prevKc)/(sh*max))):remNow;
-    var m=h("div",{class:"mob"+(dead?" dead":"")+(i===0&&E.aggro?" aggro":""),"data-dead":deadNow?"1":"0"},h("span",{class:"ms"},bossNode(k,(over||(i===0&&E.aggro))?"angry":"",E.n===1?9:(E.n===2?5.4:4))),
+    var m=h("div",{class:"mob"+(dead?" dead":"")+(i===0&&E.aggro?" aggro":""),"data-dead":deadNow?"1":"0","data-cum":cum*max,"data-sh":sh*max},h("span",{class:"ms"},bossNode(k,(over||(i===0&&E.aggro))?"angry":"",E.n===1?9:(E.n===2?5.4:4))),
       E.n>1?h("div",{class:"mhp"},h("i",{"data-w":has?remNow*100:100,style:"width:"+(has?remBefore*100:100)+"%"})):null,E.n>1?h("small",{text:BOSSN[k]}):null);mobs.appendChild(m)});
   ain.appendChild(stage);arena.appendChild(sn);arena.appendChild(ain);
-  if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Der Boss ist geflohen und hat Verstärkung geholt. Die Gesamt-HP bleibt gleich und wird auf alle verteilt. Besiegst du alle im Zielbereich: +"+Math.round(15*(E.n-1))+" % Beute."));
+  if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Verstärkung: Gesamt-HP bleibt, Sieg im Zielbereich +"+Math.round(15*(E.n-1))+" % Beute."));
   if(E.aggro)card.appendChild(h("div",{class:"einfo small agg"},"Wütend (Stufe "+E.aggro+"): Er kommt nach dem Overkill zurück. Besiegst du ihn im Zielbereich: Rache-Beute +"+(25*E.aggro)+" %."));
   var base=max-T.adj;
   card.appendChild(h("div",{class:"hpfoot small"},h("span",{class:"muted",text:"Basis "+fmt(base,0)}),
@@ -2592,7 +2653,11 @@ function renderFight(M){
     card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"zu wenig <85 %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
     card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % des Tagesziels · Beute gibt es ab 85 %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
   }
-  arena.appendChild(soundBtn());host.appendChild(arena);host.appendChild(card);scWatch(sn);introPlay(stage,anim);mobWatch(stage,over||!!E.aggro);
+  arena.appendChild(soundBtn());host.appendChild(arena);host.appendChild(card);scWatch(sn);
+  var cmd=h("div",{class:"cmd",role:"group","aria-label":"Mahlzeit angreifen"});
+  SLOTKEYS.forEach(function(sk){var sum=slotKcal(date,sk),plan=(PLAN_SLOT[sk]&&!PROF())?Math.round(PLAN_SLOT[sk]*T.kcal/PLAN_SUM/10)*10:0,pp=plan?Math.min(100,sum/plan*100):(sum>0?100:0);
+    cmd.appendChild(h("button",{class:"cmdb s-"+sk+(sum>0?" has":""),type:"button","aria-label":SLOTS[sk][0]+" angreifen"+(sum>0?", bisher "+fmt(sum,0)+" kcal":""),onclick:function(){openAdd(sk)}},h("span",{class:"ring",style:"--p:"+pp+"%"},em(SLOTS[sk][1]),h("b",{class:"cpl",text:"+"})),h("small",{text:SLOTS[sk][0].split(" ")[0]})))});
+  host.appendChild(cmd);introPlay(stage,anim);mobWatch(stage,over||!!E.aggro);
   // Stats
   var st=h("div",{class:"stats"});
   function stat(lbl,full,v,tg,cls,extra){var p=Math.min(100,v/tg*100);
@@ -2773,8 +2838,10 @@ function showResult(ds){
   // Segen
   if(r.offer){
     inner.appendChild(h("h3",{class:"pxh",style:"margin-top:18px",text:r.choice?"Dein Segen":"Wähle 1 von "+r.offer.length+" Segen"}));
+    var blg=h("div",{class:"blgrid"});
     r.offer.forEach(function(id){var b=BLESS[id],sel=r.choice===id;
-      inner.appendChild(h("button",{class:"bl"+(sel?" sel":"")+(r.choice&&!sel?" dim":""),style:"--c:"+b.c,"aria-pressed":sel?"true":"false",onclick:function(){gmut(function(g){g.bless[ds]=id});showResult(ds)}},h("b",{text:b.n}),h("span",{text:b.d})))});
+      blg.appendChild(h("button",{class:"bl"+(sel?" sel":"")+(r.choice&&!sel?" dim":""),style:"--c:"+b.c,"aria-pressed":sel?"true":"false",onclick:function(){gmut(function(g){g.bless[ds]=id});showResult(ds)}},h("i",{class:"blg","aria-hidden":"true",text:"✦"}),h("b",{text:b.n}),h("span",{text:b.d})))});
+    inner.appendChild(blg);
   }
   var label=flee?"Verstanden":(ovr?(r.z==="o1"?"Weiter":"Fluch annehmen"):"Weiter zur Karte");
   inner.appendChild(h("button",{class:"btn rbtn",text:label,onclick:function(){closeRes();if(win)setTab("prog");else setTab("diary")}}));
@@ -3143,8 +3210,10 @@ function floatDmg(fx,x,y,f,scale){
 function hitTarget(stage,fx,tg,f,col,last,amp){
   if(!alive(tg))return;
   var P=relPos(tg,stage),img=tg.querySelector(".vimg,.spr");
-  if(img)img.animate([{filter:"brightness(3.2) saturate(0)"},{filter:"brightness(1.6)"},{filter:"none"}],{duration:300});
-  tg.animate([{transform:"translateX(0)"},{transform:"translateX(10px) rotate(3deg)"},{transform:"translateX(-5px)"},{transform:"translateX(0)"}],{duration:340,easing:"ease-out"});
+  var W="brightness(4) saturate(0)";
+  if(img)img.animate([{filter:W,offset:0,easing:"step-end"},{filter:"none",offset:.22,easing:"step-end"},{filter:W,offset:.34,easing:"step-end"},{filter:"none",offset:.5},{filter:"none",offset:1}],{duration:320});
+  tg.style.transformOrigin="50% 100%";
+  tg.animate([{transform:"translateX(0) scale(1,1)"},{transform:"translateX(18px) scale(1.25,.7)",offset:.16,easing:"ease-out"},{transform:"translateX(9px) scale(.9,1.14)",offset:.4,easing:"ease-in-out"},{transform:"translateX(-3px) scale(1.03,.97)",offset:.7},{transform:"translateX(0) scale(1,1)"}],{duration:480});
   burstPts(fx,P.x,P.y,col,f.crit?22:12,f.crit?90:56);
   floatDmg(fx,P.x,P.t,f);
   shake(amp||(f.crit?7:2.6),f.crit?320:240);
@@ -3153,11 +3222,23 @@ function victoryHop(){ // Sieger-Hüpfer, wenn der letzte Gegner fällt
   if(REDUCED)return;var hs=document.querySelector("#pxfight .hstage");
   if(hs)hs.animate([{transform:"translateY(0)"},{transform:"translateY(-18px)",offset:.3},{transform:"translateY(0)",offset:.55},{transform:"translateY(-10px)",offset:.75},{transform:"translateY(0)"}],{duration:760,easing:"ease-out"});
 }
-function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang
-  [].forEach.call(document.querySelectorAll("#pxfight .hpbar .hp"),function(i){i.style.width=i.getAttribute("data-w")+"%"});
-  [].forEach.call(document.querySelectorAll("#pxfight .mhp i"),function(i){i.style.width=i.getAttribute("data-w")+"%"});
+function phaseUpd(pct){ // Boss-Phasen bei 66 % und 33 % Rest-HP: Farbwechsel und kurzes Banner
+  var b=document.querySelector("#pxfight .hpbar.big");if(!b)return;
+  if(pct==null){var hp=b.querySelector(".hp");pct=hp?+hp.getAttribute("data-w"):100}
+  var ph=pct>66?"1":(pct>33?"2":"3"),old=b.getAttribute("data-ph");
+  if(ph===old)return;b.setAttribute("data-ph",ph);
+  if(+ph>+old&&!REDUCED){var ar=document.querySelector("#pxfight .arena");if(!ar)return;
+    var bn=document.createElement("div");bn.className="phbn";bn.textContent=ph==="2"?"Phase 2 · Der Gegner wird wütend":"Phase 3 · Gleich geschafft!";ar.appendChild(bn);
+    bn.animate([{opacity:0,transform:"translate(-50%,-8px) scale(.9)"},{opacity:1,transform:"translate(-50%,0) scale(1)",offset:.15},{opacity:1,offset:.75},{opacity:0,transform:"translate(-50%,-6px) scale(1)"}],{duration:1500,easing:"ease-out"}).onfinish=function(){bn.remove()};sfx("charge")}
+}
+function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang; bei mehreren Mahlzeiten Treffer für Treffer
+  var part=f&&f.after!=null&&!f.last&&FXBASE,mx=FXBASE?FXBASE.max:1;
+  [].forEach.call(document.querySelectorAll("#pxfight .hpbar .hp"),function(i){i.style.width=(part?Math.max(0,Math.min(100,(mx-f.after)/mx*100)):i.getAttribute("data-w"))+"%"});
+  phaseUpd(part?Math.max(0,Math.min(100,(mx-f.after)/mx*100)):null);
+  [].forEach.call(document.querySelectorAll("#pxfight .mob"),function(m){var i=m.querySelector(".mhp i");
+    if(i)i.style.width=(part?Math.max(0,Math.min(100,(+m.getAttribute("data-cum")-f.after)/(+m.getAttribute("data-sh"))*100)):i.getAttribute("data-w"))+"%"});
   [].forEach.call(document.querySelectorAll("#pxfight .mob"),function(m){
-    if(m.getAttribute("data-dead")==="1"&&!m.classList.contains("dead")){
+    if(m.getAttribute("data-dead")==="1"&&!m.classList.contains("dead")&&(!part||f.after>=+m.getAttribute("data-cum")-.5)){
       var stage=m.closest(".stage"),fx=stage&&stage.querySelector(".sfx");
       if(fx){var P=relPos(m,stage);spr(fx,Math.max(3,P.h/40),"fireboom",P.x,P.y,{dur:480,s:1});burstPts(fx,P.x,P.y,"#f3e9dc",26,80,7);burstPts(fx,P.x,P.y,"#f2c14e",10,60,5)}
       m.animate([{transform:"scale(1)",opacity:1},{transform:"scale(1.12)",opacity:1,offset:.25},{transform:"scale(.7)",opacity:.28}],{duration:520,easing:"ease-out"}).onfinish=function(){m.classList.add("dead")};
@@ -3167,22 +3248,25 @@ function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang
 // ---------- Ton: kleine Effekte, live per WebAudio erzeugt (keine Dateien, kostenlos). Aus/An-Knopf in der Arena. ----------
 var TONKEY="tagesrechner-ton",TON=(function(){try{return localStorage.getItem(TONKEY)!=="0"}catch(e){return true}})(),SFXAC=null;
 function sfxCtx(){
-  if(!SFXAC){try{var C=window.AudioContext||window.webkitAudioContext;if(C)SFXAC=new C()}catch(e){SFXAC=null}}
-  if(SFXAC&&SFXAC.state==="suspended")try{SFXAC.resume()}catch(e){}
+  if(!SFXAC){try{var C=window.AudioContext||window.webkitAudioContext;if(C){SFXAC=new C();var cp=SFXAC.createDynamicsCompressor(),mg=SFXAC.createGain();mg.gain.value=.8;cp.connect(mg);mg.connect(SFXAC.destination);SFXOUT=cp}}catch(e){SFXAC=null}}
+  if(SFXAC&&SFXAC.state!=="running")try{SFXAC.resume()}catch(e){}
   return SFXAC;
 }
+var SFXOUT=null;
+// iOS: der Ton darf erst nach einer Berührung starten. Beim ersten Tippen wird er freigeschaltet.
+document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once,true);if(TON)try{var a=sfxCtx();if(a){var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}}catch(e){}},true);
 function sfxT(f0,f1,d,type,v,t0){ // Ton mit Frequenzverlauf
   var a=sfxCtx();if(!a)return;var t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();
   o.type=type||"square";o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);
+  o.connect(g);g.connect(SFXOUT||a.destination);o.start(t);o.stop(t+d+.02);
 }
 function sfxN(d,ft,f0,f1,v,t0){ // Rauschen mit Filterverlauf
   var a=sfxCtx();if(!a||!a.sampleRate)return;var t=a.currentTime+(t0||0),n=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);
   for(var i=0;i<n;i++)x[i]=Math.random()*2-1;
   var s=a.createBufferSource();s.buffer=b;var fl=a.createBiquadFilter();fl.type=ft||"lowpass";fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);
   var g=a.createGain();g.gain.setValueAtTime(v||.18,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);
-  s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t);
+  s.connect(fl);fl.connect(g);g.connect(SFXOUT||a.destination);s.start(t);
 }
 var SFXD={
   slash:function(){sfxN(.16,"bandpass",2600,500,.22)},
@@ -3204,7 +3288,7 @@ var SFXD={
   win:function(){[523,659,784,1046].forEach(function(f,i){sfxT(f,f,.18,"square",.09,i*.1)})},
   click:function(){sfxT(660,880,.05,"square",.06)}
 };
-function sfx(k){if(!TON||REDUCED)return;try{(SFXD[k]||function(){})()}catch(e){}}
+function sfx(k){if(!TON)return;try{if(SFXAC&&SFXAC.state!=="running"){sfxCtx();return}(SFXD[k]||function(){})()}catch(e){}}
 function soundBtn(){
   var b=h("button",{type:"button",class:"snd"+(TON?"":" off"),"aria-label":TON?"Ton ausschalten":"Ton einschalten","aria-pressed":TON?"true":"false"});
   function draw(){b.className="snd"+(TON?"":" off");b.setAttribute("aria-label",TON?"Ton ausschalten":"Ton einschalten");b.setAttribute("aria-pressed",TON?"true":"false");
@@ -3214,7 +3298,7 @@ function soundBtn(){
 }
 
 // ---------- Auftritt (Held läuft ein, Gegner landet) und Gegenangriff bei Overkill ----------
-var INTROD={},MOBT=0,ATKT=0;
+var INTROD={},MOBT=0,ATKT=0,ATKLEN={sword:1000,rapier:900,club:1200,bow:1000,staff:1300,kunai:1000,pistol:950};
 function introPlay(stage,busy){
   if(REDUCED||busy||!stage||!stage.animate)return;
   var t=INTROD[date];if(t&&Date.now()-t>1500)return;if(!t)INTROD[date]=Date.now();
@@ -3288,16 +3372,16 @@ function shake(amp,dur){ // Bildschirmwackeln in ganzen Pixeln, klingt ab
   kf.push({transform:"translate(0,0)",offset:1});a.animate(kf,{duration:dur||240});
 }
 function hitstop(c,ms){ // alles im Kampfbild kurz einfrieren, das macht den Treffer „schwer“
-  var as=(c.stage.getAnimations?c.stage.getAnimations({subtree:true}):[]).filter(function(a){return a.playState==="running"});
+  var as=(c.stage.getAnimations?c.stage.getAnimations({subtree:true}):[]).filter(function(a){var t=a.effect&&a.effect.target;return a.playState==="running"&&!(t&&t.classList&&t.classList.contains("fxs"))});
   as.forEach(function(a){a.pause()});setTimeout(function(){as.forEach(function(a){try{a.play()}catch(e){}})},ms);c.frz=ms;
 }
 function chain(c,steps){ // Schritte nacheinander: [Wartezeit, Funktion]; ein Treffer-Stopp schiebt die folgenden Schritte nach hinten
-  var i=0;function nx(extra){if(i>=steps.length)return;var st=steps[i++];setTimeout(function(){if(!alive(c.stage))return;c.frz=0;st[1](c);nx(c.frz)},st[0]+(extra||0))}nx(0);
+  var i=0;function nx(extra){if(i>=steps.length)return;var st=steps[i++];setTimeout(function(){if(!alive(c.stage))return;c.frz=0;try{st[1](c)}catch(e){atkEnd(c);try{finishHit(c.f)}catch(e2){}return}nx(c.frz)},st[0]+(extra||0))}nx(0);
 }
 function atkEnd(c){if(c.rig)c.rig.style.display="none";c.vs.style.visibility=""}
 function atkImpact(c,o){
   o=o||{};var f=c.f,stop=Math.round(Math.min(150,45+f.d/9+(f.crit?40:0)+(o.heavy?30:0)));
-  sfx(o.snd||(o.heavy?"hit2":"hit"));hitstop(c,stop);hitTarget(c.stage,c.fx,c.tg,f,c.col,false,o.amp||(f.crit?7:(f.d>=600?5:2.6)));
+  sfx(o.snd||(o.heavy?"hit2":"hit"));try{if(TON&&!REDUCED&&navigator.vibrate)navigator.vibrate(f.crit?[20,40,20]:12)}catch(e){}hitstop(c,stop);hitTarget(c.stage,c.fx,c.tg,f,c.col,false,o.amp||(f.crit?7:(f.d>=600?5:2.6)));
   var P=relPos(c.tg,c.stage);
   if(o.sp!==false)spr(c.fx,c.u,o.sp||"hit",P.x,P.y,{dur:300,s:(o.ss||1)*(c.sc),crit:f.crit&&!o.plain});
   setTimeout(function(){finishHit(f)},200+stop);
@@ -3317,19 +3401,19 @@ function playAttack(stage,f,wait){ATKT=Date.now()+wait+1800;
     }
     var u=H.h/48,c={stage:stage,fx:fx,hs:hs,vs:vs,rig:rig,tg:tg,f:f,col:col,u:u,sc:f.d>=600?1.3:(f.d<250?.8:1),frz:0};
     var hp=function(lx,ly){var r=relPos(vs,stage);return{x:r.l+lx*u,y:r.t+ly*u}};
-    var mv=function(D,pts){hs.animate(pts.map(function(p){var o={transform:"translate("+p[1]+"px,"+(p[2]||0)+"px)",offset:p[0]/D};if(p[3])o.easing=p[3];return o}),{duration:D})};
+    hs.style.transformOrigin="50% 100%";var mv=function(D,pts){hs.animate(pts.map(function(p){var o={transform:"translate("+p[1]+"px,"+(p[2]||0)+"px)"+(p[4]?" scale("+p[4]+")":""),offset:p[0]/D};if(p[3])o.easing=p[3];return o}),{duration:D})};
     var fr=function(i){return function(){rig.setFrame(i)}};
     var on=function(i){rig.style.cssText="display:block;left:"+vs.offsetLeft+"px;top:"+vs.offsetTop+"px;width:"+vs.offsetWidth+"px;height:"+vs.offsetHeight+"px";vs.style.visibility="hidden";rig.setFrame(i)};
     var reach=function(tipx){return Math.max(30,T.l+T.w*.18-(H.l+tipx*u))};
     var tgp=function(){return relPos(tg,stage)};
     if(wp==="sword"){
-      var dx=reach(58);mv(900,[[0,0],[180,-6,0,"ease-out"],[280,dx,0,"ease-in"],[495,dx],[900,0,0,"ease-in-out"]]);
+      var dx=reach(58);mv(820,[[0,0,0,"","1,1"],[170,-6,0,"ease-out","1.06,.92"],[270,dx,0,"ease-in","1.14,.9"],[330,dx,0,"ease-out",".95,1.06"],[470,dx,0,"","1,1"],[820,0,0,"ease-in-out","1,1"]]);
       chain(c,[[0,function(){on(0)}],[180,function(){fr(1)();sfx("slash")}],[30,function(){var P=tgp();spr(fx,u,"slash",P.x-T.w*.08,P.y-4,{dur:260,s:1.7*c.sc,crit:f.crit})}],[70,function(){atkImpact(c)}],[150,fr(2)],[330,atkEnd]]);
     }else if(wp==="rapier"){
-      var dx=reach(63);mv(800,[[0,0],[150,-5,0,"ease-out"],[240,dx,0,"ease-in"],[360,dx],[800,0,0,"ease-in-out"]]);
+      var dx=reach(63);mv(740,[[0,0,0,"","1,1"],[140,-5,0,"ease-out","1.05,.94"],[225,dx,0,"ease-in","1.16,.88"],[290,dx,0,"ease-out","1,1"],[340,dx],[740,0,0,"ease-in-out","1,1"]]);
       chain(c,[[0,function(){on(0)}],[150,function(){fr(1)();sfx("slash")}],[80,function(){atkImpact(c,{amp:2,ss:.8})}],[110,fr(2)],[300,atkEnd]]);
     }else if(wp==="club"){
-      var dx=reach(50);mv(1100,[[0,0],[275,dx*.6,-30,"ease-out"],[396,dx,0,"ease-in"],[715,dx],[1100,0,0,"ease-in-out"]]);
+      var dx=reach(50);mv(1100,[[0,0,0,"","1,1"],[120,-4,0,"ease-out","1.06,.9"],[275,dx*.6,-30,"ease-out",".94,1.1"],[396,dx,0,"ease-in","1.1,.88"],[460,dx,0,"ease-out","1.15,.86"],[560,dx,0,"","1,1"],[715,dx],[1100,0,0,"ease-in-out","1,1"]]);
       chain(c,[[0,function(){on(0)}],[290,function(){fr(1)();sfx("whoosh")}],[110,function(){var P=tgp();atkImpact(c,{amp:9,heavy:true,ss:1.3});spr(fx,u,"dust",P.x-T.w*.15,P.t+T.h-4,{dur:420,s:1.6})}],[80,fr(2)],[300,atkEnd]]);
     }else if(wp==="bow"){
       mv(800,[[0,0],[300,-3,0,"ease-out"],[480,-3],[540,-7,0,"ease-out"],[800,0,0,"ease-in-out"]]);
@@ -3348,13 +3432,13 @@ function playAttack(stage,f,wait){ATKT=Date.now()+wait+1800;
       mv(800,[[0,0],[200,-4,0,"ease-out"],[260,8,0,"ease-out"],[800,0,0,"ease-in-out"]]);
       chain(c,[[0,function(){on(0)}],[200,function(){
         fr(1)();sfx("throw");var o=hp(38,21),P=tgp(),off=[0,-.7,.7];
-        off.forEach(function(k,i){setTimeout(function(){if(!alive(stage))return;var e=spr(fx,u,"star",o.x,o.y+k*5,{loop:true,dur:110,s:.9});
+        off.forEach(function(k,i){setTimeout(function(){if(!alive(stage))return;var e=spr(fx,u,"star",o.x,o.y+k*5,{loop:true,dur:110,s:1.35});
           fly(e,o.x,o.y+k*5,P.x-T.w*.05,P.y+k*T.h*.22,200,"linear",i?function(){var Q=tgp();spr(fx,u,"hit",Q.x,Q.y+k*T.h*.22,{dur:240,s:.5})}:null)},i*65)})}],
         [210,function(){atkImpact(c,{amp:2,ss:.7})}],[110,fr(2)],[260,atkEnd]]);
     }else{ // pistol
       mv(800,[[0,0],[300,2,0,"ease-out"],[330,-7,0,"ease-out"],[800,0,0,"ease-in-out"]]);
       chain(c,[[0,function(){on(0)}],[300,function(){
-        fr(1)();sfx("shot");var o=hp(46,20),P=tgp();spr(fx,u,"flash",o.x+6,o.y,{dur:170,s:1.2});spr(fx,u,"smoke",o.x+4,o.y-10,{dur:620,s:1.1});
+        fr(1)();sfx("shot");var o=hp(42,20),P=tgp();spr(fx,u,"flash",o.x+6,o.y,{dur:170,s:1.2});spr(fx,u,"smoke",o.x+4,o.y-10,{dur:620,s:1.1});
         var b=spr(fx,u,"bullet",o.x,o.y,{keep:true,s:1.1});fly(b,o.x,o.y,P.x,P.y,140,"linear")}],[150,function(){atkImpact(c,{amp:3,ss:.85})}],[130,fr(2)],[300,atkEnd]]);
     }
   },wait);
@@ -3374,7 +3458,7 @@ function flushFx(M){
   if(q.length&&stage){
     var r0=stage.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-70)try{stage.scrollIntoView({block:"center",behavior:REDUCED?"auto":"smooth"})}catch(e){}
     if(REDUCED){applyFinal(stage)}
-    else q.forEach(function(f,i){playAttack(stage,f,500+i*1250);total=500+i*1250+1150});
+    else{var run=FXBASE?FXBASE.kc:0,t0=500;q.forEach(function(f,i){run+=f.d;f.after=run;f.last=i===q.length-1;playAttack(stage,f,t0);var L=ATKLEN[CLASSES[G().cls].wp]||1100;t0+=L+120;total=t0})};
   }
   if(list.length)setTimeout(function(){enqueueBuffs(list)},REDUCED?150:total+250);
 }
