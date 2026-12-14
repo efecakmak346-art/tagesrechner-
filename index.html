@@ -2418,6 +2418,7 @@ function icon(n,sz,col){return '<svg width="'+(sz||22)+'" height="'+(sz||22)+'" 
 // 3D-Voxel-Grafik (mit Blender gerendert, Ordner app/grafik/). Fehlt ein Bild, wird die Pixel-Zeichnung gezeigt.
 // =====================================================================
 var GRAFIK="grafik/";
+function gurl(f){return (window.__GP&&window.__GP[f])||GRAFIK+f} // __GP: optionales Bilderpaket (nur Test-Version auf claude.ai, dort ist die Dateizahl begrenzt)
 function vimg(file,size,fallbackHtml,cls){
   var w=document.createElement("span");w.className="vimg "+(cls||"");w.style.width=size+"px";w.style.height=size+"px";
   var i=new Image();i.alt="";i.draggable=false;i.decoding="async";i.onerror=function(){w.className="vimg fb "+(cls||"");w.style.width="";w.style.height="";w.innerHTML=fallbackHtml||""};
@@ -3146,7 +3147,7 @@ function finishHit(f){ // HP-Balken und Besiegt-Zustand mit Übergang
 function tf(x,y,r,fl){return "translate("+x+"px,"+y+"px) translate(-50%,-50%) rotate("+(r||0)+"deg)"+(fl<0?" scaleX(-1)":"")}
 function spr(fx,u,name,x,y,o){ // Effekt-Streifen abspielen; o: dur, s (Größe), loop, rot, flip, crit, keep
   o=o||{};var d=FXD[name],n=d[0],e=document.createElement("i"),uu=u*(o.s||1);e.className="fxs"+(o.crit?" crit":"");
-  e.style.cssText="width:"+(d[1]*uu)+"px;height:"+(d[2]*uu)+"px;background-image:url("+GRAFIK+"fx_"+name+".png);background-size:"+(n*100)+"% 100%;transform:"+tf(x,y,o.rot,o.flip);
+  e.style.cssText="width:"+(d[1]*uu)+"px;height:"+(d[2]*uu)+"px;background-image:url("+gurl("fx_"+name+".png")+");background-size:"+(n*100)+"% 100%;transform:"+tf(x,y,o.rot,o.flip);
   fx.appendChild(e);
   var kf=[];for(var i=0;i<n;i++)kf.push({backgroundPosition:(n>1?i/(n-1)*100:0)+"% 0",offset:i/n,easing:"step-end"});kf.push({backgroundPosition:"100% 0",offset:1});
   var a=e.animate(kf,{duration:o.dur||400,iterations:o.loop?Infinity:1,fill:"forwards"});

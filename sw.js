@@ -1,5 +1,5 @@
-// Service Worker: macht die App offlinefaehig. Version 1797234988
-var V="tagesrechner-1797234988";
+// Service Worker: macht die App offlinefaehig. Version 1797235230
+var V="tagesrechner-1797235230";
 self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(V).then(function(c){return c.addAll(["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./fonts/fonts.css"])}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
