@@ -458,7 +458,7 @@ body.px.over #vig{opacity:1;animation:vigp 2.4s ease-in-out infinite}
 .foc{display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);flex-wrap:wrap}
 .foc.on{border-color:var(--carb);background:color-mix(in srgb,var(--carb) 10%,var(--card))}.foc:disabled{opacity:.4}
 .foc small{display:block;width:100%;color:var(--muted);font-size:.7rem}
-@media (prefers-reduced-motion:reduce){.spr,.boss.over .spr,.boss.low .hpbar,body.px.over #vig,.dmg,.boss.shake,.resv{animation:none!important}.hpbar i,.zbar u{transition:none}.dmg{opacity:1}}
+body.anim-aus .spr,body.anim-aus .boss.over .spr,body.anim-aus .boss.low .hpbar,body.anim-aus body.px.over #vig,body.anim-aus .dmg,body.anim-aus .boss.shake,body.anim-aus .resv{animation:none!important}body.anim-aus .hpbar i,body.anim-aus .zbar u{transition:none}body.anim-aus .dmg{opacity:1}
 @media (max-width:360px){.itemgrid{grid-template-columns:1fr 1fr}.stats{gap:6px}}
 
 body.px .toprow{gap:5px}
@@ -498,7 +498,7 @@ body.f2 .vimg img.b,body.f2 .vstack img.b{opacity:1}body.f2 .vimg img.a,body.f2 
 .boss.over .bspr .vimg img,.mob.aggro .vimg img{animation:rage .5s ease-in-out infinite}
 .mob.dead .vimg img{animation:none}
 .ms{line-height:0}
-@media (prefers-reduced-motion:reduce){.bspr .vimg img,.boss.over .bspr .vimg img,.mob.aggro .vimg img{animation:none!important}}
+body.anim-aus .bspr .vimg img,body.anim-aus .boss.over .bspr .vimg img,body.anim-aus .mob.aggro .vimg img{animation:none!important}
 body.px .resv.z-o1 .rbtn,body.px .resv.z-o2 .rbtn,body.px .resv.z-o3 .rbtn{color:var(--ink)}
 
 /* ===== Bühne und Animationen ===== */
@@ -522,7 +522,7 @@ body.px{overflow-x:hidden}
 @keyframes scsnow{to{background-position:0 96px,0 144px}}
 .stage .mob small{color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 2px #000}
 .sc-lbl{position:absolute;right:10px;bottom:4px;font-size:10px;line-height:1;letter-spacing:.02em;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5)}
-@media (prefers-reduced-motion:reduce){.sc-cl canvas,.sc-wx{animation:none!important}}
+body.anim-aus .sc-cl canvas,body.anim-aus .sc-wx{animation:none!important}
 .hstage{flex:0 0 auto;line-height:0;position:relative;z-index:2}
 .hstage svg{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes idle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.015)}}
@@ -565,7 +565,7 @@ body.px{overflow-x:hidden}
 @keyframes bfoc{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 .bhint{margin-top:18px;font-size:.75rem;color:rgba(255,255,255,.55);letter-spacing:.08em}
 .buffov.calm,.buffov.calm *{animation:none!important}
-@media (prefers-reduced-motion:reduce){.buffov,.buffov *,.hstage .vstack,.hstage svg{animation:none!important}}
+body.anim-aus .buffov,body.anim-aus .buffov *,body.anim-aus .hstage .vstack,body.anim-aus .hstage svg{animation:none!important}
 
 /* ===== Rückfragen bei der KI-Schätzung ===== */
 .qbox{margin-top:12px;padding:12px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)}
@@ -773,7 +773,7 @@ details.disc{margin:16px 0 0}
 .hpbar.big[data-ph="3"] .hp{background:linear-gradient(#ff8a7a 0 28%,#e5303a 28% 72%,#8f1d28 72%);animation:phpulse 1s steps(2) infinite}
 @keyframes phpulse{50%{filter:brightness(1.25)}}
 .phbn{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:6;padding:6px 12px;background:rgba(18,13,9,.85);border:2px solid #f2c14e;color:#ffd84d;font-weight:700;font-size:12px;line-height:1;font-family:var(--font-d);white-space:nowrap;border-radius:4px;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.hpbar.big[data-ph="3"] .hp{animation:none}}
+body.anim-aus .hpbar.big[data-ph="3"] .hp{animation:none}
 
 /* Klassisch-Politur: ruhiger, lesbarer, 44px-Ziele (nur Nicht-Pixel-Ansicht) */
 body:not(.px){font-variant-numeric:tabular-nums}
@@ -832,6 +832,10 @@ body:not(.px) #tab-nut td.v b{font-size:1rem;color:var(--ink)}
 body:not(.px) #tab-nut tr.g{display:block}
 body:not(.px) #tab-nut tr.g td{display:block;padding-top:16px}
 body:not(.px) #tab-nut .bar{height:7px}
+
+/* Bewegungs-Schalter in der Arena */
+.anb{position:absolute;right:10px;top:136px;z-index:6;min-height:32px;padding:0 10px;border-radius:8px;background:rgba(10,7,5,.6);border:2px solid rgba(255,255,255,.25);color:#fff;font:700 11px var(--font-d);cursor:pointer;white-space:nowrap}
+.anb:active{transform:translateY(2px)}
 
 /*GAME-CSS-END*/
 </style>
@@ -1049,7 +1053,12 @@ function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
 function fmt(v,d){if(d==null)d=v>=10?0:1;return v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0})}
 function copy(o){return JSON.parse(JSON.stringify(o))}
 function uid(){return String(Date.now())+Math.random().toString(36).slice(2,6)}
-var REDUCED=false;try{var RMQ=window.matchMedia("(prefers-reduced-motion: reduce)");REDUCED=RMQ.matches;var rmf=function(){REDUCED=RMQ.matches;try{render()}catch(e){}};if(RMQ.addEventListener)RMQ.addEventListener("change",rmf);else if(RMQ.addListener)RMQ.addListener(rmf)}catch(e){}
+// Bewegung: "voll", "sanft" (Angriffe und Ton, aber kein Wackeln/Blitzen) oder "aus". Das System-Häkchen „Bewegung reduzieren“ startet auf „sanft“, damit das Spiel nie stumm und tot ist.
+var ANIMKEY="tagesrechner-anim",ANIM=(function(){var v=null;try{v=localStorage.getItem(ANIMKEY)}catch(e){}if(v==="voll"||v==="sanft"||v==="aus")return v;try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches?"sanft":"voll"}catch(e){return"voll"}})();
+var REDUCED=ANIM==="aus",CALM=ANIM!=="voll";
+function animBody(){if(document.body){document.body.classList.toggle("anim-aus",REDUCED);document.body.classList.toggle("anim-sanft",ANIM==="sanft")}}
+function setAnim(m){ANIM=m;REDUCED=m==="aus";CALM=m!=="voll";try{localStorage.setItem(ANIMKEY,m)}catch(e){}animBody()}
+animBody();
 
 // ---------- Zustand ----------
 var S={log:{},weights:[{d:START_D,w:START_W}],offset:0,override:{},done:{},fx:{},badges:null};
@@ -1860,7 +1869,7 @@ function editMult(d){var e=findEntry(editId);if(!e)return;e.mult=Math.max(.25,Ma
 // ---------- KI (sample) ----------
 var SAMPLE=null,CAN_IMG=false;
 function initAI(){
-  function off(){$("aibox").classList.add("hide");$("noai").classList.remove("hide")}
+  function off(){if(typeof aiStandalone==="function"){aiStandalone();return}$("aibox").classList.add("hide");$("noai").classList.remove("hide")}
   try{
     if(!(window.claude&&claude.use)){if(typeof aiStandalone==="function"){aiStandalone();return}throw 0}
     claude.use("sample").then(function(s){
@@ -2719,7 +2728,7 @@ function renderFight(M){
     card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"zu wenig <85 %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
     card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % des Tagesziels · Beute gibt es ab 85 %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
   }
-  arena.appendChild(soundBtn());host.appendChild(arena);host.appendChild(card);scWatch(sn);
+  arena.appendChild(soundBtn());arena.appendChild(animBtn());host.appendChild(arena);host.appendChild(card);scWatch(sn);
   var cmd=h("div",{class:"cmd",role:"group","aria-label":"Mahlzeit angreifen"});
   SLOTKEYS.forEach(function(sk){var sum=slotKcal(date,sk),plan=(PLAN_SLOT[sk]&&!PROF())?Math.round(PLAN_SLOT[sk]*T.kcal/PLAN_SUM/10)*10:0,pp=plan?Math.min(100,sum/plan*100):(sum>0?100:0);
     cmd.appendChild(h("button",{class:"cmdb s-"+sk+(sum>0?" has":""),type:"button","aria-label":SLOTS[sk][0]+" angreifen"+(sum>0?", bisher "+fmt(sum,0)+" kcal":""),onclick:function(){openAdd(sk)}},h("span",{class:"ring",style:"--p:"+pp+"%"},em(SLOTS[sk][1]),h("b",{class:"cpl",text:"+"})),h("small",{text:SLOTS[sk][0].split(" ")[0]})))});
@@ -3279,7 +3288,7 @@ function floatDmg(fx,x,y,f,scale){
 function hitTarget(stage,fx,tg,f,col,last,amp){
   if(!alive(tg))return;
   var P=relPos(tg,stage),img=tg.querySelector(".vimg,.spr");
-  var W="brightness(4) saturate(0)";
+  var W=CALM?"brightness(1.7)":"brightness(4) saturate(0)";
   if(img)img.animate([{filter:W,offset:0,easing:"step-end"},{filter:"none",offset:.22,easing:"step-end"},{filter:W,offset:.34,easing:"step-end"},{filter:"none",offset:.5},{filter:"none",offset:1}],{duration:320});
   tg.style.transformOrigin="50% 100%";
   tg.animate([{transform:"translateX(0) scale(1,1)"},{transform:"translateX(18px) scale(1.25,.7)",offset:.16,easing:"ease-out"},{transform:"translateX(9px) scale(.9,1.14)",offset:.4,easing:"ease-in-out"},{transform:"translateX(-3px) scale(1.03,.97)",offset:.7},{transform:"translateX(0) scale(1,1)"}],{duration:480});
@@ -3326,7 +3335,7 @@ function sfxCtx(){
 var SFXOUT=null;
 // iOS: der Ton darf erst nach einer Berührung starten. Beim ersten Tippen wird er freigeschaltet.
 ["touchend","click"].forEach(function(t){document.addEventListener(t,function u(){var a=sfxCtx();if(a&&a.state==="running")document.removeEventListener(t,u,true)},true)});
-try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once,true);if(TON)try{var a=sfxCtx();if(a){var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}}catch(e){}},true);
 function sfxT(f0,f1,d,type,v,t0){ // Ton mit Frequenzverlauf
   var a=sfxCtx();if(!a)return;var t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();
@@ -3366,7 +3375,16 @@ function soundBtn(){
   var b=h("button",{type:"button",class:"snd"+(TON?"":" off"),"aria-label":TON?"Ton ausschalten":"Ton einschalten","aria-pressed":TON?"true":"false"});
   function draw(){b.className="snd"+(TON?"":" off");b.setAttribute("aria-label",TON?"Ton ausschalten":"Ton einschalten");b.setAttribute("aria-pressed",TON?"true":"false");
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'+(TON?'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'}
-  draw();b.addEventListener("click",function(){TON=!TON;try{localStorage.setItem(TONKEY,TON?"1":"0")}catch(e){}draw();if(TON)sfx("click")});
+  draw();b.addEventListener("click",function(){TON=!TON;try{localStorage.setItem(TONKEY,TON?"1":"0")}catch(e){}draw();if(TON){sfx("click");setTimeout(function(){if(TON&&(!SFXAC||SFXAC.state!=="running"))try{toast("Ton ist an, aber dein Gerät blockiert ihn gerade (Stumm-Schalter oder Lautstärke prüfen).","lock")}catch(e){}else try{toast("Ton an","check-mark-button")}catch(e){}},350)}});
+  return b;
+}
+
+// Bewegung: Voll / Sanft / Aus (merkt sich die Wahl)
+var ANIMN={voll:"Bewegung: voll",sanft:"Bewegung: sanft",aus:"Bewegung: aus"};
+function animBtn(){
+  var b=h("button",{type:"button",class:"anb"});
+  function draw(){b.textContent=ANIMN[ANIM];b.setAttribute("aria-label",ANIMN[ANIM]+". Tippen zum Wechseln (voll, sanft, aus).")}
+  draw();b.addEventListener("click",function(){setAnim(ANIM==="voll"?"sanft":(ANIM==="sanft"?"aus":"voll"));sfx("click");try{toast(ANIM==="voll"?"Bewegung voll: Wackeln und Blitze an":(ANIM==="sanft"?"Bewegung sanft: Angriffe ja, kein Wackeln und Blitzen":"Bewegung aus: alles ruhig"),"glowing-star")}catch(e){}render()});
   return b;
 }
 
@@ -3440,11 +3458,11 @@ function fly(e,x0,y0,x1,y1,dur,ease,cb){
   an.onfinish=function(){e.remove();if(cb)cb()};return an;
 }
 function shake(amp,dur){ // Bildschirmwackeln in ganzen Pixeln, klingt ab
-  var a=document.querySelector("#pxfight .ain");if(!a||REDUCED||!a.animate)return;
+  var a=document.querySelector("#pxfight .ain");if(!a||CALM||!a.animate)return;
   var n=7,kf=[];for(var i=0;i<n;i++){var k=1-i/n;kf.push({transform:"translate("+Math.round((i%2?1:-1)*amp*k)+"px,"+Math.round((i%3===1?-.6:.6)*amp*k)+"px)",offset:i/n,easing:"step-end"})}
   kf.push({transform:"translate(0,0)",offset:1});a.animate(kf,{duration:dur||240});
 }
-function hitstop(c,ms){ // alles im Kampfbild kurz einfrieren, das macht den Treffer „schwer“
+function hitstop(c,ms){ if(CALM)return; // alles im Kampfbild kurz einfrieren, das macht den Treffer „schwer“
   var as=(c.stage.getAnimations?c.stage.getAnimations({subtree:true}):[]).filter(function(a){var t=a.effect&&a.effect.target;return a.playState==="running"&&!(t&&t.classList&&t.classList.contains("fxs"))});
   as.forEach(function(a){a.pause()});setTimeout(function(){as.forEach(function(a){try{a.play()}catch(e){}})},ms);c.frz=ms;
 }
@@ -3498,7 +3516,7 @@ function playAttack(stage,f,wait){ATKT=Date.now()+wait+1800;
       chain(c,[[0,function(){on(0);sfx("charge");var o=hp(28,5);spr(fx,u,"charge",o.x,o.y,{dur:380,s:1.1})}],[380,function(){
           fr(1)();sfx(spell);var o=hp(44,12),P=tgp();
           if(spell==="bolt"){setTimeout(function(){if(!alive(stage))return;var P2=tgp(),bh=FXD.bolt[2]*u*1.2;spr(fx,u,"bolt",P2.x,P2.t+P2.h*.55-bh/2,{dur:380,s:1.2});
-              var fl=document.createElement("div");fl.className="sflash";fx.appendChild(fl);fl.animate([{opacity:0},{opacity:.55,offset:.2},{opacity:0}],{duration:240}).onfinish=function(){fl.remove()}},90)}
+              if(CALM)return;var fl=document.createElement("div");fl.className="sflash";fx.appendChild(fl);fl.animate([{opacity:0},{opacity:.55,offset:.2},{opacity:0}],{duration:240}).onfinish=function(){fl.remove()}},90)}
           else{var e=spr(fx,u,spell,o.x,o.y,{loop:true,dur:180,s:1.1});fly(e,o.x,o.y,P.x,P.y,spell==="fire"?330:260,"ease-in")}}],
         [spell==="bolt"?220:(spell==="fire"?330:260),function(){var P=tgp();atkImpact(c,{amp:5,snd:spell==="bolt"?"hit":spell+"boom",sp:spell==="bolt"?"hit":spell+"boom",plain:true,ss:spell==="fire"?1.15:1.1,heavy:spell==="fire"})}],[110,fr(2)],[330,atkEnd]]);
     }else if(wp==="kunai"){
@@ -3550,7 +3568,7 @@ function diffBuffs(b,a){
 function enqueueBuffs(l){buffQ=buffQ.concat(l);if(!buffBusy)nextBuff()}
 function nextBuff(){
   var b=buffQ.shift();if(!b){buffBusy=false;return}buffBusy=true;
-  var ov=document.createElement("div");ov.className="buffov"+(REDUCED?" calm":"");ov.style.setProperty("--c",b.c);ov.setAttribute("role","status");
+  var ov=document.createElement("div");ov.className="buffov"+(CALM?" calm":"");ov.style.setProperty("--c",b.c);ov.setAttribute("role","status");
   var rays=document.createElement("div");rays.className="rays";ov.appendChild(rays);
   var flash=document.createElement("div");flash.className="bflash";ov.appendChild(flash);
   var box=document.createElement("div");box.className="bbox";
