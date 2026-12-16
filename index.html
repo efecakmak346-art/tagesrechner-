@@ -428,7 +428,7 @@ body.px .meal .em,body.px .planhead .em{image-rendering:auto}
 .node.sel{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
 .node.fut{opacity:.55}
 .node.z-perfect{border-color:var(--carb);color:var(--carb)}.node.z-perfect .nr{color:var(--carb)}
-.node.z-win,.node.z-narrow{border-color:var(--ok);color:var(--ok)}
+.node.z-win,.node.z-narrow,.node.z-hurt{border-color:var(--ok);color:var(--ok)}
 .node.z-o1,.node.z-o2,.node.z-o3{border-color:var(--low);color:var(--low)}
 .node.z-flee{border-color:#6a5a50}
 .ni{display:inline-flex;line-height:0}
@@ -1154,7 +1154,7 @@ var KCAL={ruhe:2321,std:2701,lang:3152}, KCAL_ND={ruhe:2701,std:3152,lang:3152};
 var CARB={ruhe:240,std:315,lang:405}, CARB_ND={ruhe:315,std:405,lang:405};
 var PMIN=110,PMAX=140;
 // Zielbereich am Tagesende (gleiche Grenzen wie die Zonen im Spiel: unter 85 % flieht der Boss, 85–105 % Beute, darüber Overkill)
-var ZLO=85,ZHI=105,ZOV2=115;
+var ZLO=70,ZIN=85,ZHI=110,ZOV2=120;
 var START_W=90.9, START_D="2026-12-09", ND_FROM="2027-01-25", END_D="2027-01-27", MARA="2027-02-06";
 // Wochen ab Montag: Di, Mi, Sa, So (km | "walk" | "M" | "pause" | null = frei)
 var WEEKS=[["2026-12-07",[null,5,9,"walk"]],["2026-12-14",[5,6,11,4]],["2026-12-21",[5,6,14,4]],["2026-12-28",[5,5,10,null]],
@@ -1310,8 +1310,8 @@ function openProfile(first){
       h("b",{text:"So funktioniert's"}),
       h("ul",{style:"margin:4px 0 0 18px;padding:0"},
         h("li",{text:"Dein Tagesziel (kcal) sind die Lebenspunkte des Tagesgegners. Jede Mahlzeit, die du einträgst, macht Schaden."}),
-        h("li",{text:"Landest du am Tagesende bei "+ZLO+"–"+ZHI+" % des Ziels, gibt es Beute (XP und Gold)."}),
-        h("li",{text:"Unter "+ZLO+" % flieht der Boss. Über "+ZHI+" % ist Overkill: weniger Beute, ab "+ZOV2+" % kommt er wütend zurück."}),
+        h("li",{text:"Landest du am Tagesende bei "+ZIN+"–"+ZHI+" % des Ziels, gibt es die volle Beute (XP und Gold), ab "+ZLO+" % schon einen Teil."}),
+        h("li",{text:"Unter "+ZLO+" % flieht der Boss. Über "+ZHI+" % gibt es nur Extra-Schaden: kein Fluch, keine Strafe, die Beute fällt etwas kleiner aus."}),
         h("li",{text:"Mit Beute kaufst du Ausrüstung und schaltest Relikte (Vitamine und Mineralstoffe) frei."}))):h("div",{class:"small muted",style:"margin:6px 0 10px",text:"Hier änderst du dein Tagesziel und dein Protein-Ziel."}),
     h("div",{class:"form2"},
       h("div",{class:"full"},h("label",{for:"pf-kc",text:"Dein Tagesziel (kcal pro Tag) – Pflichtfeld"}),kc),
@@ -1616,7 +1616,7 @@ var PLAN_SUM=0;for(var ps in PLAN_SLOT)PLAN_SUM+=PLAN_SLOT[ps];
 // ---------- Auswertung, Serie, Abzeichen ----------
 function evalDay(ds){
   var es=entries(ds);if(!es.length)return null;var T=targets(ds),tt=totals(ds),pr=tt[0]/T.kcal*100,d=isDone(ds);
-  return{pr:pr,prot:tt[IX.prot],done:d,inPlan:pr>=ZLO&&pr<=ZHI,protOk:tt[IX.prot]>=PMIN};
+  return{pr:pr,prot:tt[IX.prot],done:d,inPlan:pr>=ZIN&&pr<=ZHI,protOk:tt[IX.prot]>=PMIN};
 }
 function okDay(ds){var e=evalDay(ds);return !!(e&&e.done&&e.inPlan)}
 function streakInfo(){
@@ -1770,7 +1770,7 @@ function renderDiary(){
   var b=$("banner"),msg,cls;
   if(!entries(date).length){msg="Noch nichts eingetragen. Tippe unten auf +.";cls="neutral"}
   else if(!done){msg=rest>=0?"Noch "+fmt(rest,0)+" kcal übrig. Protein: "+fmt(tt[IX.prot],0)+" von "+PMIN+"–"+PMAX+" g.":"Schon "+fmt(-rest,0)+" kcal über dem Ziel. Heute nicht mehr groß nachlegen, morgen normal weiter.";cls=rest>=0?"neutral":"mid"}
-  else if(pr<ZLO){msg="Unter dem Ziel ("+fmt(pr,0)+" %). Beim Laufen aufbauen lieber nicht zu wenig essen.";cls="mid"}
+  else if(pr<ZIN){msg="Unter dem Ziel ("+fmt(pr,0)+" %). Beim Laufen aufbauen lieber nicht zu wenig essen.";cls="mid"}
   else if(pr<=ZHI){msg="Tag im Plan ("+fmt(pr,0)+" % vom Ziel).";cls="ok"}
   else if(pr<=ZOV2){msg="Leicht drüber ("+fmt(pr,0)+" %). Kein Problem, der Wochenschnitt zählt.";cls="mid"}
   else{msg="Deutlich über dem Ziel ("+fmt(pr,0)+" %). Der Abnehm-Trend wird dadurch kleiner. Morgen normal essen.";cls="low"}
@@ -1860,7 +1860,7 @@ function renderProgress(){
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Kalorien der letzten 7 Tage im Vergleich zum Ziel">',sumK=0,sumT=0,n=0;
   days.forEach(function(d,i){
     var kc=totals(d)[0],T=targets(d).kcal,x=pl+i*bw+bw*.18,w=bw*.64,e=evalDay(d),col="var(--line)";
-    if(e){n++;sumK+=kc;sumT+=T;col=e.inPlan?"var(--ok)":(e.pr<85?"var(--mid)":(e.pr>ZOV2?"var(--low)":"var(--mid)"))}
+    if(e){n++;sumK+=kc;sumT+=T;col=e.inPlan?"var(--ok)":(e.pr<ZIN?"var(--mid)":(e.pr>ZOV2?"var(--low)":"var(--mid)"))}
     if(kc>0){s+='<rect x="'+x.toFixed(1)+'" y="'+Y(kc).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(kc)).toFixed(1)+'" rx="5" fill="'+col+'"/>';
       s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Y(kc)-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700">'+Math.round(kc/10)*10+'</text>'}
     s+='<line x1="'+(x-3).toFixed(1)+'" x2="'+(x+w+3).toFixed(1)+'" y1="'+Y(T).toFixed(1)+'" y2="'+Y(T).toFixed(1)+'" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2" opacity=".6"/>';
@@ -2373,10 +2373,22 @@ function pxMode(){return document.body.classList.contains("px")}
 function hs(str){var x=2166136261;str=String(str);for(var i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,16777619)}return (x>>>0)/4294967296}
 
 // ---------- Zonen am Tagesende ----------
-function zoneOf(p){return p<85?"flee":(p<90?"win":(p<=100?"perfect":(p<=105?"narrow":(p<=115?"o1":(p<=130?"o2":"o3")))))}
+// Beute gibt es ab 70 %, der Zielbereich (Sieg) ist 85-110 % (wie "Tag im Plan" im klassischen Tracker).
+// Die Belohnung ist gestuft und ohne Klippen: Teiltreffer (70-85 %) steigt stetig bis zum vollen Sieg, Overkill (>110 %) sinkt langsam. Nichts davon bestraft.
+var ZLO=70,ZIN=85,ZHI=110,ZO2=120,ZO3=135;
+function zoneOf(p){if(!(p>=0))p=0;return p<ZLO?"flee":(p<ZIN?"hurt":(p<90?"win":(p<=105?"perfect":(p<=ZHI?"narrow":(p<=ZO2?"o1":(p<=ZO3?"o2":"o3"))))))}
 var ZINFO={
-  flee:{n:"Boss flieht",xp:0,gold:0},win:{n:"Sieg",xp:100,gold:25},perfect:{n:"Perfekter Kill",xp:180,gold:40},narrow:{n:"Knapper Sieg",xp:100,gold:25},
-  o1:{n:"Overkill I",xp:60,gold:10},o2:{n:"Overkill II",xp:40,gold:5},o3:{n:"Overkill III",xp:20,gold:0}};
+  flee:{n:"Boss flieht"},hurt:{n:"Teiltreffer"},win:{n:"Sieg"},perfect:{n:"Perfekter Kill"},narrow:{n:"Knapper Sieg"},
+  o1:{n:"Overkill"},o2:{n:"Mega-Overkill"},o3:{n:"Ultra-Overkill"}};
+function lerp(a,b,t){return a+(b-a)*Math.max(0,Math.min(1,t))}
+function zoneBase(p,z){ // [XP, Gold] vor allen Boni
+  if(z==="flee")return[p>0?10:0,0]; // 10 XP fürs Eintragen
+  if(z==="hurt"){var t=(p-ZLO)/(ZIN-ZLO);return[Math.round(lerp(45,130,t)),Math.round(lerp(8,30,t))]}
+  if(z==="win"||z==="narrow")return[130,30];
+  if(z==="perfect")return[180,40];
+  var u=(p-ZHI)/(ZO3-ZHI);return[Math.round(lerp(130,30,u)),Math.round(lerp(30,3,u))];
+}
+var COMEBACK_XP=40,COMEBACK_GOLD=15;
 
 // ---------- Helden-Klassen (mit echten Boni) ----------
 var CLASSES={
@@ -2386,12 +2398,12 @@ var CLASSES={
   oger:{n:"Oger",skin:"#7fb36b",hair:"#3a5a2a",hs:"bald",col:"#6b4a2b",wp:"club",eye:"#ffe14d",pas:"Startet mit 3 statt 2 Run-Schilden.",pk:"shield"},
   magier:{n:"Magierin",skin:"#d9a07e",hair:"#e8e8f0",hs:"long",col:"#5b3da8",wp:"staff",eye:"#2a1d16",pas:"Relikt-Boni wirken 25 % stärker.",pk:"relic"},
   ninja:{n:"Ninja",skin:"#e8b890",hair:"#1d1d28",hs:"ninja",col:"#2b2b3d",wp:"kunai",eye:"#2a1d16",pas:"Perfekte Kills (90–100 %) geben +25 % XP.",pk:"prec"},
-  pirat:{n:"Pirat",skin:"#d49a74",hair:"#3a2418",hs:"bandana",col:"#8b2b2b",wp:"pistol",eye:"#2a1d16",pas:"Fokus-Treffer bringen +15 Gold extra.",pk:"loot"}
+  pirat:{n:"Pirat",skin:"#d49a74",hair:"#3a2418",hs:"bandana",col:"#8b2b2b",wp:"pistol",eye:"#2a1d16",pas:"Fokus-Treffer bringen +10 Gold extra.",pk:"loot"}
 };
 var CLASSKEYS=["krieger","bogen","prinz","oger","magier","ninja","pirat"];
 
 // ---------- Relikte = Mikronährstoffe aus MICRO ----------
-// b: xp | gold | gar (Garmin-XP) | crit (XP pro Krit) | bless (+1 Segen zur Auswahl) | curse (Fluch schwächer) | guard (Overkill III bricht kein Schild)
+// b: xp | gold | gar (Garmin-XP) | crit (XP pro Krit) | bless (+1 Segen zur Auswahl) | comeback (Comeback-Beute stärker) | regen (Run-Schild wächst schneller nach)
 var RELICS={
   ca:{n:"Knochenpanzer",s:"Ca",c:"#e8e2d0",b:"gold",v:.10,t:"+10 % Gold"},
   mg:{n:"Magnesium-Amulett",s:"Mg",c:"#5fd38a",b:"xp",v:.10,t:"+10 % XP"},
@@ -2406,8 +2418,8 @@ var RELICS={
   b6:{n:"Nerven-Rune",s:"B6",c:"#7fd0e0",b:"xp",v:.05,t:"+5 % XP"},
   b12:{n:"Blut-Rubin",s:"B12",c:"#e5484d",b:"xp",v:.05,t:"+5 % XP"},
   folat:{n:"Blatt-Siegel",s:"Fo",c:"#8fdc6a",b:"xp",v:.05,t:"+5 % XP"},
-  c:{n:"Schild der Abwehr",s:"C",c:"#ff9f4a",b:"curse",v:.25,t:"Fluch nur −25 % statt −50 %"},
-  e:{n:"Phönixfeder",s:"E",c:"#ff7a3d",b:"guard",v:1,t:"Overkill III bricht kein Schild"},
+  c:{n:"Schild der Abwehr",s:"C",c:"#ff9f4a",b:"comeback",v:.5,t:"Comeback-Beute +50 %"},
+  e:{n:"Phönixfeder",s:"E",c:"#ff7a3d",b:"regen",v:1,t:"Run-Schild wächst nach 4 statt 7 Tagen nach"},
   fiber:{n:"Faser-Gürtel",s:"Fa",c:"#c9a46a",b:"xp",v:.05,t:"+5 % XP"}
 };
 var MT={};MICRO.forEach(function(g){g[1].forEach(function(m){MT[m[0]]={tgt:m[1],ul:m[2]}})});
@@ -2417,11 +2429,11 @@ var FOODHINT={ca:"Milch, Joghurt, Käse",mg:"Haferflocken, Nüsse, Banane",zn:"K
 // ---------- Segen (1 aus 3 nach einem Perfekten Kill) ----------
 var BLESS={
   prot:{n:"Protein-Panzer",d:"Morgen zählen Protein-Krits doppelt.",c:"#6ea8ff"},
-  iron:{n:"Eiserner Wille",d:"+1 Run-Schild (fängt einen Overkill ab).",c:"#f2c14e"},
+  iron:{n:"Eiserner Wille",d:"+1 Run-Schild (fängt einen Pausentag ab).",c:"#f2c14e"},
   glut:{n:"Ausdauer-Glut",d:"Der nächste Garmin-Lauf gibt +50 % XP.",c:"#ff7a3d"},
   gold:{n:"Goldrausch",d:"Morgen +50 % Gold.",c:"#f2c14e"},
   wind:{n:"Frischer Wind",d:"Morgen +25 % XP.",c:"#5fd38a"},
-  rein:{n:"Reinigung",d:"Ein Fluch morgen ist sofort wirkungslos.",c:"#b48cff"},
+  rein:{n:"Kraftquelle",d:"Morgen +40 XP on top.",c:"#b48cff"},
   schmied:{n:"Relikt-Schmied",d:"Morgen wirken alle Relikt-Boni 50 % stärker.",c:"#5fd38a"}
 };
 function blessOffer(ds,hasSun){
@@ -2560,6 +2572,8 @@ var ITEMS=[
   {id:"kslop",slot:"back",n:"Seemannsmantel",p:120,t:"r",sh:"cape",c:["#2f5d8a","#1d3a5a"],cl:["pirat"]},
   {id:"kghostw",slot:"back",n:"Geisterschwingen",p:0,t:"l",sh:"wings",c:["#5fe0d0","#e8fff8"],cl:["pirat"]}
 ];
+// Preise: Das Gold fließt reichlicher als früher (breiterer Zielbereich, Teil-Beute, Wochenboss). Mit ×2,5 hält der Laden für einen gleichmäßigen Spieler etwa 8 Wochen, für einen wackeligen länger als 3 Monate.
+var PRICEX=2.5;ITEMS.forEach(function(i){if(i.p>0)i.p=Math.round(i.p*PRICEX/10)*10});
 var ITEM={};ITEMS.forEach(function(i){ITEM[i.id]=i});
 function itemOk(it,cls){return !!it&&(!it.cl||it.cl.indexOf(cls)>=0)}
 var DEFAULT_EQ={head:"h0",body:"b0",legs:"l0",feet:"f0",back:"k0"};
@@ -2570,72 +2584,81 @@ function gmut(fn){var g=(S.game&&typeof S.game==="object")?S.game:(S.game={});if
 function equipFull(g,owned){var e={};SLOTKEYS2.forEach(function(s){var id=(g.equip||{})[s];e[s]=(id&&ITEM[id]&&ITEM[id].slot===s&&itemOk(ITEM[id],g.cls)&&(ITEM[id].p===0&&ITEM[id].t!=="l"||owned[id]))?id:DEFAULT_EQ[s]});return e}
 
 // ---------- Hilfswerte ----------
-function garXp(ds){var d=GA.days[ds];if(!d||!d.acts)return 0;return Math.min(400,Math.round(d.acts.reduce(function(s,a){return s+actNet(a)},0)/4))}
+function garXp(ds){var d=GA.days[ds];if(!d||!d.acts)return 0;return Math.min(200,Math.round(d.acts.reduce(function(s,a){return s+actNet(a)},0)/5))}
 function lvlNeed(L){return 50*L*(L-1)}
-function lvlOf(xp){var L=1;while(xp>=lvlNeed(L+1))L++;return L}
-function critCount(ds){return entries(ds).filter(function(e){return eN(e)[IX.prot]>=20}).length}
-function relicState(tt){ // aktive und vergiftete Relikte für Summen tt
-  var act=[],poi=[],pct={};
-  RKEYS.forEach(function(k){var m=MT[k],v=tt[IX[k]];pct[k]=v/m.tgt*100;if(m.ul&&v>m.ul)poi.push(k);else if(v>=m.tgt)act.push(k)});
+function lvlOf(xp){var L=1;if(!(xp>0))return 1;while(xp>=lvlNeed(L+1))L++;return L}
+function critCount(ds){return Math.min(6,entries(ds).filter(function(e){return eN(e)[IX.prot]>=20}).length)}
+function gtot(ds){return totals(ds).map(function(v){return isFinite(v)?v:0})} // Summen ohne NaN (alte Einträge mit fehlenden Werten)
+// Einträge ohne Mikro-Daten (nm) sollen Relikte nicht unmöglich machen: ihr kcal-Anteil rechnet die Mikro-Summen anteilig hoch (höchstens ×2).
+function microCov(ds){var tot=0,nm=0;entries(ds).forEach(function(e){var k=+eN(e)[0];if(k>0){tot+=k;if(e.nm)nm+=k}});return tot>0?1/(1-Math.min(.5,nm/tot)):1}
+function relicState(tt,ds){ // aktive und vergiftete Relikte für Summen tt (ds: Tag, Standard = angezeigter Tag)
+  var act=[],poi=[],pct={},f=1;try{f=microCov(ds==null?date:ds)}catch(e){f=1}
+  RKEYS.forEach(function(k){var m=MT[k],v=+tt[IX[k]];if(!isFinite(v))v=0;var ve=k==="fiber"?v:v*f;pct[k]=ve/m.tgt*100;if(m.ul&&v>m.ul)poi.push(k);else if(ve>=m.tgt)act.push(k)});
   return{act:act,poi:poi,pct:pct};
 }
-function settledDays(){return Object.keys(S.log).filter(function(ds){return entries(ds).length&&isDone(ds)}).sort()}
+function dayDiff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
+function settledDays(){return Object.keys(S.log).filter(function(ds){return /^\d{4}-\d\d-\d\d$/.test(ds)&&ds<=TODAY&&entries(ds).length&&isDone(ds)}).sort()}
 function mondayOf(ds){return addDays(ds,-((parse(ds).getDay()+6)%7))}
 
 // ---------- Das Modell: läuft alle abgeschlossenen Tage der Reihe nach durch ----------
 var GMC=null;
 function gm(){return GMC||(GMC=buildModel())}
+function focusList(g){var out=[];(g.focus||[]).forEach(function(k){if(RELICS[k]&&MT[k]&&out.indexOf(k)<0&&out.length<3)out.push(k)});return out}
 function buildModel(){
-  var g=G(),cls=CLASSES[g.cls],M={days:{},list:[],xp:0,gold:0,weeks:{},best:{},drops:[]};
-  var owned={},dropped={};g.bought.forEach(function(id){owned[id]=1});
-  var base=2+(cls.pk==="shield"?1:0),shields=base,runNo=1,runDays=0,curseNext=false,boostNext=0,prev=null,prevRec=null,wins=0;
-  var nx={xpm:0,goldm:0,garm:0,critx:1,relicx:1,cleanse:false};
-  var spent=g.bought.reduce(function(s,id){return s+(ITEM[id]?ITEM[id].p:0)},0);
+  var g=G(),cls=CLASSES[g.cls],M={days:{},list:[],xp:0,gold:0,weeks:{},best:{},drops:[]},foc=focusList(g);
+  var owned={},dropped={},spent=0;g.bought.forEach(function(id){if(ITEM[id]&&!owned[id])spent+=ITEM[id].p;owned[id]=1});
+  // Run: zählt eingetragene, abgeschlossene Tage. Ein ausgelassener Tag kostet ein Schild; ohne Schild beginnt ein neuer Run (ganz ohne Drama).
+  // Zu viel essen berührt Run und Schilde nie. Alle 7 Run-Tage wächst ein Schild nach (Maximum: Start + 2).
+  var base=2+(cls.pk==="shield"?1:0),shields=base,runNo=1,runDays=0,boostNext=0,prev=null,prevRec=null,wins=0;
+  var nx={xpm:0,goldm:0,garm:0,critx:1,relicx:1,xpflat:0};
   settledDays().forEach(function(ds){
-    var T=targets(ds),E=encCore(prevRec,ds,wins,T.type),tt=totals(ds),pct=T.kcal>0?Math.round(tt[0]/T.kcal*1e10)/1e8:0,z=zoneOf(pct),zi=ZINFO[z],consec=!!prev&&addDays(prev,1)===ds;
-    var fx=consec?nx:{xpm:0,goldm:0,garm:0,critx:1,relicx:1,cleanse:false};
-    var crits=critCount(ds),rs=relicState(tt),prot=tt[IX.prot]>=PMIN;
-    var rx=(cls.pk==="relic"?1.25:1)*fx.relicx,xpB=0,goldB=0,garB=0,critB=0,sun=false,curseSoft=false,guard=false,lines=[];
+    var T=targets(ds),E=encCore(prevRec,ds,wins,T.type),tt=gtot(ds),pct=T.kcal>0?Math.max(0,Math.round(tt[0]/T.kcal*1e10)/1e8):0,z=zoneOf(pct),zb=zoneBase(pct,z),consec=!!prev&&addDays(prev,1)===ds;
+    var fx=consec?nx:{xpm:0,goldm:0,garm:0,critx:1,relicx:1,xpflat:0};
+    var crits=critCount(ds),rs=relicState(tt,ds),prot=tt[IX.prot]>=PMIN;
+    var rx=(cls.pk==="relic"?1.25:1)*fx.relicx,xpB=0,goldB=0,garB=0,critB=0,sun=false,cbB=0,regen=false,lines=[];
     rs.act.forEach(function(k){var r=RELICS[k];
       if(r.b==="xp")xpB+=r.v*rx;else if(r.b==="gold")goldB+=r.v*rx;else if(r.b==="gar")garB+=r.v*rx;else if(r.b==="crit")critB+=r.v*rx;
-      else if(r.b==="bless")sun=true;else if(r.b==="curse")curseSoft=true;else if(r.b==="guard")guard=true;
+      else if(r.b==="bless")sun=true;else if(r.b==="comeback")cbB=r.v;else if(r.b==="regen")regen=true;
       lines.push(r.n+": "+r.t)});
     var pen=Math.min(.15,.05*rs.poi.length);
     var boost=consec?boostNext:0;
-    var inRange=pct>=85&&pct<=105,curse=false,lifted=false;
-    if(curseNext&&consec){if(inRange)lifted=true;else curse=true}
-    var cf=curse?(curseSoft?.75:.5):1;
+    var inRange=pct>=ZIN&&pct<=ZHI,full=z!=="flee";
+    // Comeback-Quest: nach einem schwierigen Tag (Boss geflohen oder Overkill II/III) gibt es als Einladung einen Bonus, wenn du am Folgetag im Zielbereich landest. Keine Strafe, wer es nicht tut, verliert nichts.
+    var cbQ=consec&&!!prevRec&&(prevRec.z==="flee"||prevRec.z==="o2"||prevRec.z==="o3"),cbWin=cbQ&&inRange;
     var critXp=Math.round(crits*(8+critB)*(cls.pk==="crit"?2:1)*fx.critx);
-    var baseXp=z==="flee"?0:zi.xp+critXp+(prot?20:0);
+    var baseXp=full?zb[0]+critXp+(prot?20:0):zb[0];
     var xpMul=1+xpB+fx.xpm+boost-pen+(cls.pk==="prec"&&z==="perfect"?.25:0);
-    var xp=Math.round(baseXp*xpMul*cf);
-    var gar=Math.round(garXp(ds)*(1+garB+(cls.pk==="gar"?.25:0)+fx.garm));
-    var gold=z==="flee"?0:Math.round(zi.gold*(1+goldB+nx.goldm+(cls.pk==="gold"?.10:0))*cf);
+    var xp=Math.round(baseXp*xpMul)+(full?fx.xpflat:0);
+    var gar=Math.round(garXp(ds)*(1+garB+(cls.pk==="gar"?.25:0)+fx.garm)*(pct>=ZLO?1:.5)); // wer wenig isst, bekommt Training nur halb gewertet: Training braucht Treibstoff
+    var gold=Math.round(zb[1]*(1+goldB+fx.goldm+(cls.pk==="gold"?.10:0)));
     var eb=(1+.25*E.aggro+.15*(E.n-1))*(T.type==="lang"?1.25:1);
     if(z==="win"||z==="perfect"||z==="narrow"){xp=Math.round(xp*eb);gold=Math.round(gold*eb)}
+    var cbXp=0,cbGold=0;
+    if(cbWin){var cm=1+cbB;cbXp=Math.round(COMEBACK_XP*cm);cbGold=Math.round(COMEBACK_GOLD*cm);xp+=cbXp;gold+=cbGold}
     // Fokus-Ziele
     var hits=[],drops=[],fb=0;
-    if(z!=="flee"&&z!=="o2"&&z!=="o3"){g.focus.forEach(function(k){if(rs.act.indexOf(k)>=0){hits.push(k);gold+=20+(cls.pk==="loot"?15:0);fb+=.10;
-      if(hs(ds+k+"L")<.4)drops.push(dropItem(ds+k,false))}});
-      if(g.focus.length>=2&&hits.length===g.focus.length)drops.push(dropItem(ds+"ALL",true))}
+    if(full){foc.forEach(function(k){if(rs.act.indexOf(k)>=0){hits.push(k);gold+=FOCGOLD+(cls.pk==="loot"?10:0);fb+=.10;
+      if(hs(ds+k+"L")<FOCDROP)drops.push(dropItem(ds+k,false))}});
+      if(foc.length>=2&&hits.length===foc.length&&inRange)drops.push(dropItem(ds+"ALL",true))}
     drops=drops.filter(Boolean);
     drops.forEach(function(d){if(d.gold)gold+=d.gold})
-    // Run, Schilde, Fluch
-    var broke=false,ended=false,saved=false;
-    if(z==="o3"){if(guard)saved=true;else if(shields>0){shields--;broke=true}else{ended=true}}
-    if(ended){runNo++;runDays=0;shields=base}else runDays++;
+    // Run und Schilde
+    var frozen=0,fresh=false,gap=prev?dayDiff(prev,ds)-1:0,grew=false;
+    if(gap>0){if(gap<=shields){shields-=gap;frozen=gap}else{runNo++;runDays=0;shields=base;fresh=true}}
+    runDays++;
+    if(runDays%(regen?4:7)===0&&shields<base+2){shields++;grew=true}
     var offer=z==="perfect"?blessOffer(ds,sun):null,choice=offer&&g.bless[ds]&&offer.indexOf(g.bless[ds])>=0?g.bless[ds]:null;
-    var rec={ds:ds,pct:pct,z:z,zn:zi.n,xp:xp,gar:gar,gold:gold,crits:crits,prot:prot,act:rs.act,poi:rs.poi,lines:lines,hits:hits,drops:drops,
-      curse:curse,lifted:lifted,newCurse:(z==="o2"||z==="o3")&&!fx.cleanse,broke:broke,saved:saved,ended:ended,shields:shields,runNo:runNo,runDays:runDays,
-      offer:offer,choice:choice,boost:boost,type:T.type,xpMul:xpMul,cf:cf,lead:E.lead,mob:E.mob,swarm:E.n,aggro:E.aggro,eb:eb};
+    var rec={ds:ds,pct:pct,z:z,zn:ZINFO[z].n,xp:xp,gar:gar,gold:gold,crits:crits,prot:prot,act:rs.act,poi:rs.poi,lines:lines,hits:hits,drops:drops,
+      comeback:cbQ,cbWin:cbWin,cbXp:cbXp,cbGold:cbGold,frozen:frozen,fresh:fresh,grew:grew,shields:shields,runNo:runNo,runDays:runDays,
+      offer:offer,choice:choice,boost:boost,type:T.type,xpMul:xpMul,lead:E.lead,mob:E.mob,swarm:E.n,aggro:E.aggro,eb:eb};
     M.days[ds]=rec;M.list.push(rec);M.xp+=xp+gar;M.gold+=gold;
     drops.forEach(function(d){if(d.id){owned[d.id]=1;M.drops.push(d.id)}});
     // Folgen für morgen
-    curseNext=rec.newCurse;boostNext=Math.min(.3,fb);
-    nx={xpm:0,goldm:0,garm:0,critx:1,relicx:1,cleanse:false};
+    boostNext=Math.min(.3,fb);
+    nx={xpm:0,goldm:0,garm:0,critx:1,relicx:1,xpflat:0};
     if(choice==="iron")shields=Math.min(shields+1,base+2);
     else if(choice==="prot")nx.critx=2;else if(choice==="glut")nx.garm=.5;else if(choice==="gold")nx.goldm=.5;
-    else if(choice==="wind")nx.xpm=.25;else if(choice==="rein")nx.cleanse=true;else if(choice==="schmied")nx.relicx=1.5;
+    else if(choice==="wind")nx.xpm=.25;else if(choice==="rein")nx.xpflat=40;else if(choice==="schmied")nx.relicx=1.5;
     prev=ds;prevRec=rec;if(WINZ[z]&&T.type==="std")wins++;
   });
   function dropItem(seed,legend){
@@ -2645,22 +2668,25 @@ function buildModel(){
     if(owned[it.id])return{gold:30,n:"30 Gold (hattest du schon gekauft)"};
     owned[it.id]=1;return{id:it.id};
   }
-  // Wochenboss: Gewicht gesunken oder gehalten
-  var m0=mondayOf(START_D),lastW=START_W;
-  function wref(m){var a=[START_W];for(var k=1;k<=3;k++){var mm=addDays(m,-7*k),sn=addDays(mm,6);var xs=S.weights.filter(function(x){return x.d>=mm&&x.d<=sn&&x.d!==START_D}).sort(function(p,q){return p.d<q.d?-1:1});if(xs.length)a.push(xs[xs.length-1].w)}return a.length>1?Math.min.apply(null,a.slice(1)):START_W}
+  // Wochenboss: belohnt einen ruhigen Verlauf (Wochenmittel innerhalb von ±1 % der Vorwoche), egal in welche Richtung.
+  // Schnelle Änderungen in beide Richtungen sind kein Sieg, geben aber trotzdem eine kleine Belohnung fürs Wiegen. Kein Gewichtsziel, keine Strafe.
+  var WS=(Array.isArray(S.weights)?S.weights:[]).filter(function(x){return x&&typeof x.d==="string"&&x.w>0&&isFinite(x.w)}).sort(function(a,b){return a.d<b.d?-1:(a.d>b.d?1:0)});
+  function wmean(m){var sn=addDays(m,6),xs=WS.filter(function(x){return x.d>=m&&x.d<=sn&&x.d!==START_D});if(!xs.length)return null;return xs.reduce(function(s,x){return s+x.w},0)/xs.length}
+  function wref(m){for(var k=1;k<=3;k++){var v=wmean(addDays(m,-7*k));if(v!=null)return v}var pw=WS.filter(function(x){return x.d<m}).slice(-1)[0];return pw?pw.w:START_W}
+  var m0=mondayOf(START_D);
   for(var m=m0;m<=TODAY;m=addDays(m,7)){
-    var sun=addDays(m,6),ws=S.weights.filter(function(x){return x.d>=m&&x.d<=sun&&x.d!==START_D}).sort(function(a,b){return a.d<b.d?-1:1});
-    var prevW=S.weights.filter(function(x){return x.d<m}).sort(function(a,b){return a.d<b.d?-1:1}).slice(-1)[0],pw=prevW?prevW.w:START_W;
-    var over=sun<TODAY||(sun===TODAY&&S.done[sun]),w=ws.length?ws[ws.length-1].w:null;
-    var rec2={m:m,sun:sun,w:w,prev:pw,over:over,ok:w!=null&&w<=Math.min(pw,wref(m))+.2,has:w!=null};
-    rec2.won=over&&rec2.ok;M.weeks[m]=rec2;
-    if(rec2.won){M.xp+=300;M.gold+=100}
+    var sun=addDays(m,6),w=wmean(m),ref=wref(m),over=sun<TODAY||(sun===TODAY&&!!S.done[sun]),has=w!=null;
+    var dp=has&&ref>0?(w-ref)/ref*100:0,ok=has&&Math.abs(dp)<=1;
+    var rec2={m:m,sun:sun,w:has?Math.round(w*10)/10:null,prev:Math.round(ref*10)/10,over:over,has:has,dp:dp,ok:ok,won:over&&ok,part:over&&has&&!ok};
+    M.weeks[m]=rec2;
+    if(rec2.won){M.xp+=300;M.gold+=100}else if(rec2.part){M.xp+=100;M.gold+=30}
   }
   M.spent=spent;M.gold=Math.max(0,M.gold-spent);M.xp=Math.max(0,M.xp);
   M.lvl=lvlOf(M.xp);M.lvlFrom=lvlNeed(M.lvl);M.lvlTo=lvlNeed(M.lvl+1);
   M.owned=owned;M.shields=shields;M.base=base;M.runNo=runNo;M.runDays=runDays;M.cls=cls;M.g=g;M.eq=equipFull(g,owned);
-  var last=prev;M.curseToday=!!(curseNext&&last&&addDays(last,1)===TODAY);M.curseNext=curseNext;
-  M.boostToday=(last&&addDays(last,1)===TODAY)?boostNext:0;M.nextFx=nx;
+  var last=prev,yest=!!(last&&addDays(last,1)===TODAY);
+  M.comebackToday=yest&&!!prevRec&&(prevRec.z==="flee"||prevRec.z==="o2"||prevRec.z==="o3");
+  M.boostToday=yest?boostNext:0;M.nextFx=nx;
   // offene Segen (letzte 7 Tage)
   M.pending=null;M.list.forEach(function(r){if(r.offer&&!r.choice&&r.ds>=addDays(TODAY,-7))M.pending=r});
   // Bestiarium
@@ -2668,6 +2694,7 @@ function buildModel(){
   M.list.forEach(function(r){if(r.z==="flee")return;r.mob.forEach(function(k){M.bestiary[k]++});if(r.z==="o1"||r.z==="o2"||r.z==="o3")M.bestiary.zorn++});
   return M;
 }
+var FOCGOLD=12,FOCDROP=.3; // Chance auf Ausrüstung je Fokus-Treffer
 function liveBonus(tt){ // Heutige Relikt-Boni (Vorschau)
   var rs=relicState(tt),g=G(),cls=CLASSES[g.cls],rx=cls.pk==="relic"?1.25:1,o={xp:0,gold:0,gar:0,crit:0,notes:[]};
   rs.act.forEach(function(k){var r=RELICS[k];if(o[r.b]!=null)o[r.b]+=r.v*rx;else o.notes.push(r.t)});
@@ -2678,7 +2705,7 @@ function liveBonus(tt){ // Heutige Relikt-Boni (Vorschau)
 // Boss flieht = er holt Verstärkung (Schwarm 2, dann 3). Die Gesamt-HP bleibt das Kalorienziel, sie wird nur auf alle Gegner verteilt.
 // Pro Extra-Gegner +15 % Beute, wenn du den Schwarm im Zielbereich besiegst.
 var POOL=["golem","skelett","fledermaus","geist","pilz","auge","zimp","kuehl"];
-var WINZ={win:1,perfect:1,narrow:1,o1:1};
+var WINZ={hurt:1,win:1,perfect:1,narrow:1,o1:1};
 var SHARES={1:[1],2:[.6,.4],3:[.5,.3,.2]};
 function encCore(prev,ds,wins,type){
   var consec=!!prev&&addDays(prev.ds,1)===ds,n=1,aggro=0;
@@ -3024,8 +3051,8 @@ function renderFight(M){
     var m=h("div",{class:"mob"+(dead?" dead":"")+(i===0&&E.aggro?" aggro":""),"data-dead":deadNow?"1":"0","data-cum":cum*max,"data-sh":sh*max},h("span",{class:"ms"},bossNode(k,(over||(i===0&&E.aggro))?"angry":"",E.n===1?9:(E.n===2?5.4:4))),
       E.n>1?h("div",{class:"mhp"},h("i",{"data-w":has?remNow*100:100,style:"width:"+(has?remBefore*100:100)+"%"})):null,E.n>1?h("small",{text:BOSSN[k]}):null);mobs.appendChild(m)});
   ain.appendChild(stage);arena.appendChild(sn);arena.appendChild(ain);
-  if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Verstärkung: Gesamt-HP bleibt, Sieg im Zielbereich +"+Math.round(15*(E.n-1))+" % Beute."));
-  if(E.aggro)card.appendChild(h("div",{class:"einfo small agg"},"Wütend (Stufe "+E.aggro+"): Er kommt nach dem Overkill zurück. Besiegst du ihn im Zielbereich: Rache-Beute +"+(25*E.aggro)+" %."));
+  if(E.n>1)card.appendChild(h("div",{class:"einfo small"},"Verstärkung: Gesamt-HP bleibt gleich, Sieg im Zielbereich +"+Math.round(15*(E.n-1))+" % Beute."));
+  if(E.aggro)card.appendChild(h("div",{class:"einfo small agg"},"Rückspiel (Stufe "+E.aggro+"): Der Gegner will eine Revanche. Triffst du heute den Zielbereich, gibt es Revanche-Beute +"+(25*E.aggro)+" %."));
   var base=max-T.adj;
   card.appendChild(h("div",{class:"hpfoot small"},h("span",{class:"muted",text:"Basis "+fmt(base,0)}),
     T.adj>0?h("span",{class:"goldt",text:"+"+fmt(T.adj,0)+" Verstärkung durch Training"}):(T.adj<0?h("span",{class:"muted",text:fmt(T.adj,0).replace("-","−")+" (weniger Training)"}):h("span"))));
@@ -3037,10 +3064,10 @@ function renderFight(M){
   // Zonenstreifen
   if(has){
     var z=zoneOf(pct),pos=Math.min(pct,130)/130*100;
-    var zb=h("div",{class:"zbar"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:15.4%"}),h("i",{class:"zr",style:"width:19.2%"}),h("u",{style:"left:"+pos+"%"}));
+    var zb=h("div",{class:"zbar"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:19.2%"}),h("i",{class:"zr",style:"width:15.4%"}),h("u",{style:"left:"+pos+"%"}));
     card.appendChild(zb);
-    card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"zu wenig <"+ZLO+" %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
-    card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % · Beute ab "+ZLO+" %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
+    card.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"Teil-Beute ab "+ZLO+" %"}),h("span",{class:"okt",text:"Zielbereich"}),h("span",{class:"lowt",text:"Overkill"})));
+    card.appendChild(h("div",{class:"znow small",text:(!fin&&z==="flee")?"Bisher "+fmt(Math.floor(pct*10)/10,1)+" % des Tagesziels · Beute gibt es ab "+ZLO+" %, voll ab "+ZIN+" %":(fin?"Ergebnis: ":"Gerade: ")+ZINFO[z].n+" ("+fmt(pct,0)+" %)"}));
   }
   arena.appendChild(soundBtn());arena.appendChild(animBtn());host.appendChild(arena);host.appendChild(card);scWatch(sn);
   var cmd=h("div",{class:"cmd",role:"group","aria-label":"Mahlzeit angreifen"});
@@ -3056,9 +3083,9 @@ function renderFight(M){
   // Chips: Relikte & Buffs
   var L=liveBonus(tt),chips=h("div",{class:"pchips"});
   L.rs.act.forEach(function(k){chips.appendChild(chip(RELICS[k].n+" aktiv","ok",RELICS[k].t))});
-  L.rs.poi.forEach(function(k){chips.appendChild(chip("Vergiftung: "+NL[k][0],"bad","Über der Obergrenze, der Relikt-Bonus ist aus."))});
+  L.rs.poi.forEach(function(k){chips.appendChild(chip("Obergrenze: "+NL[k][0],"bad","Über der empfohlenen Obergrenze, der Relikt-Bonus ist aus."))});
   RKEYS.map(function(k){return[k,L.rs.pct[k]]}).filter(function(a){return a[1]>=40&&a[1]<100&&L.rs.poi.indexOf(a[0])<0}).sort(function(a,b){return b[1]-a[1]}).slice(0,3).forEach(function(a){chips.appendChild(chip(NL[a[0]][0]+" "+fmt(a[1],0)+" %","dim"))});
-  if(M.curseToday&&date===TODAY)chips.appendChild(chip("Fluch der Trägheit","curse","Heute halbe Beute – außer du landest im Zielbereich ("+ZLO+"–"+ZHI+" %)."));
+  if(M.comebackToday&&date===TODAY)chips.appendChild(chip("Comeback-Quest","gold","Lande heute im Zielbereich ("+ZIN+"–"+ZHI+" %): +"+COMEBACK_XP+" XP und +"+COMEBACK_GOLD+" Gold extra."));
   if(M.boostToday>0&&date===TODAY)chips.appendChild(chip("Kraftschub +"+fmt(M.boostToday*100,0)+" % XP","gold"));
   if(GA.days[date]&&GA.days[date].acts.length)chips.appendChild(chip("Buff Ausdauer","blue"));
   if(chips.childNodes.length)host.appendChild(chips);
@@ -3076,7 +3103,7 @@ function renderFight(M){
     order.forEach(function(k){if(qs.length>=2)return;var p=L.rs.pct[k];if(p<100&&L.rs.poi.indexOf(k)<0&&(p>=20||foc.indexOf(k)>=0))qs.push("Quest: Iss noch etwas mit "+NL[k][0]+" ("+FOODHINT[k]+"), um „"+RELICS[k].n+"“ zu aktivieren ("+fmt(p,0)+" %)."+(foc.indexOf(k)>=0?" ★ Fokus-Ziel":""))});
   }
   if(!has)qs.push("Quest: Dein erster Angriff heute. Tippe unten auf „angreifen“ und spiele eine Karte aus.");
-  if(M.curseToday&&date===TODAY)qs.push("Sühne-Quest: Lande heute im Zielbereich ("+ZLO+"–"+ZHI+" %), dann ist der Fluch sofort weg.");
+  if(M.comebackToday&&date===TODAY)qs.push("Comeback-Quest: Lande heute im Zielbereich ("+ZIN+"–"+ZHI+" %) für +"+COMEBACK_XP+" XP und +"+COMEBACK_GOLD+" Gold extra. Einfach normal essen, mehr braucht es nicht.");
   if(cls_.length||qs.length){
     var cb=h("div",{class:"card coach quests"},h("div",{class:"ch",text:"Tipps für heute"}));
     cls_.forEach(function(c){cb.appendChild(h("div",{class:"cl "+c.t,text:c.x}))});
@@ -3139,23 +3166,23 @@ function renderMap(M){
     var type=dayType(ds),rec=M.days[ds],fut=ds>TODAY,sun=i===6;
     var cls="node"+(ds===TODAY?" today":"")+(ds===date?" sel":"")+(fut?" fut":"")+(rec?" z-"+rec.z:"");
     var ic=sun?"scale":(type==="ruhe"?"flame":(type==="lang"?"skull":"sword"));
-    var res=rec?(rec.z==="perfect"?"★":(rec.z==="flee"?"…":(rec.z.charAt(0)==="o"?"!":"✓"))):"";
+    var res=rec?(rec.z==="perfect"?"★":(rec.z==="flee"?"…":(rec.z==="hurt"?"~":(rec.z.charAt(0)==="o"?"!":"✓")))):"";
     path.appendChild(h("button",{class:cls,"aria-label":DAYN[parse(ds).getDay()]+" "+fmtDay(ds)+", "+(sun?"Wochenboss":TYPES[type])+(rec?", "+rec.zn:""),onclick:function(){date=ds;render();setTab("diary")}},
       h("span",{class:"nl",text:DAYN[parse(ds).getDay()]}),rawH(icon(ic,sun?26:22),"ni"),h("span",{class:"nr",text:res||"·"})));
   })(addDays(mon,i),i)}
   c.appendChild(path);
-  c.appendChild(infoBox("Legende","Flamme = Ruhetag (Lagerfeuer) · Schwert = Standardtag · Totenkopf = Langlauftag (Elite) · Waage = Wochenboss (Wiegen). ★ Perfekt · ✓ Sieg · ! Overkill · … Boss geflohen"));
+  c.appendChild(infoBox("Legende","Flamme = Ruhetag (Lagerfeuer) · Schwert = Standardtag · Totenkopf = Langlauftag (Elite) · Waage = Wochenboss (Wiegen). ★ Perfekt · ✓ Sieg · ~ Teiltreffer · ! Overkill · … Boss geflohen"));
   host.appendChild(c);
   // Wochenboss
   var wb=h("section",{class:"card","data-seg":"woche"});wb.appendChild(h("h3",{class:"pxh",text:"Wochenboss: Waagen-Golem"}));
   var wr=h("div",{class:"row",style:"gap:14px;flex-wrap:nowrap"});wr.appendChild(h("span",{class:"wspr"},plainNode("golem_waage",100,sprite("golem","golemWaage",5))));
   var msg;
   if(!wk)msg="Diese Woche liegt vor dem Start.";
-  else if(wk.won)msg="Besiegt! Gewicht "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+"). Große Truhe: +300 XP, +100 Gold.";
-  else if(wk.over&&wk.has)msg="Der Boss hat gewonnen: "+fmt(wk.w,1)+" kg ist mehr als vorher ("+fmt(wk.prev,1)+" kg). Kein Drama, nächste Woche neuer Versuch.";
+  else if(wk.won)msg="Besiegt! Wochenschnitt "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+" kg): ein ruhiger Verlauf. Große Truhe: +300 XP, +100 Gold.";
+  else if(wk.over&&wk.has)msg="Wochenschnitt "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+" kg): Das war ein größerer Sprung als ±1 %, oft nur Wasser, Salz oder Training. Fürs Wiegen gibt es trotzdem +100 XP und +30 Gold.";
   else if(wk.over)msg="Entkommen: diese Woche gab es kein Wiegen.";
-  else if(wk.has)msg="Gewogen: "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+"). Der Kampf wird am Sonntag gewertet. Gewicht gleich oder höchstens 0,2 kg mehr = Sieg.";
-  else msg="Wiege dich diese Woche (unten bei „Gewicht“). Gewicht gesunken oder gehalten: Akt geschafft, große Truhe.";
+  else if(wk.has)msg="Gewogen: "+fmt(wk.w,1)+" kg (vorher "+fmt(wk.prev,1)+" kg). Gewertet wird am Sonntag: Bleibt dein Wochenschnitt innerhalb von ±1 % der Vorwoche, ist der Boss besiegt.";
+  else msg="Wiege dich diese Woche (unten bei „Gewicht“). Ein ruhiger Verlauf (Wochenschnitt höchstens ±1 % zur Vorwoche) besiegt den Boss: große Truhe. Wiegen allein gibt schon eine kleine Belohnung.";
   wr.appendChild(h("div",{class:"small",text:msg}));wb.appendChild(wr);host.appendChild(wb);
   // Endboss
   if(PROF()){
@@ -3185,13 +3212,13 @@ var resEl=null;
 function closeRes(){if(resEl){var e=resEl;resEl.remove();resEl=null;modalClose(e)}}
 function showResult(ds){
   var M=gm(),r=M.days[ds];if(!r||!pxMode())return;
-  closeRes();var T=targets(ds),tt=totals(ds),bk=r.lead,ovr=r.z.charAt(0)==="o",win=r.z==="win"||r.z==="perfect"||r.z==="narrow",flee=r.z==="flee";
+  closeRes();var T=targets(ds),tt=totals(ds),bk=r.lead,ovr=r.z.charAt(0)==="o",win=r.z==="win"||r.z==="perfect"||r.z==="narrow"||r.z==="hurt",flee=r.z==="flee";
   var wrap=h("div",{class:"resv z-"+r.z,role:"dialog","aria-modal":"true","aria-label":"Ergebnis "+r.zn});
   var inner=h("div",{class:"resin"});
-  var kick=flee?"BOSS GEFLOHEN":(ovr?"GRENZE ÜBERSCHRITTEN":"TAG "+r.runDays+" GESCHAFFT");
+  var kick=flee?"BOSS GEFLOHEN":(ovr?"EXTRA-SCHADEN":"TAG "+r.runDays+" GESCHAFFT");
   inner.appendChild(h("div",{class:"kick",text:kick}));
-  inner.appendChild(h("h1",{class:"rtitle",text:ovr?(r.z==="o1"?"OVERKILL":r.zn.toUpperCase()):r.zn}));
-  var kc=tt[0],sub=flee?(BOSSN[bk]+" bei "+fmt(r.pct,0)+" %: du hast zu wenig gegessen"):(ovr?fmt(kc-T.kcal,0)+" Schaden zu viel":BOSSN[bk]+" bei "+fmt(r.pct,0)+" % besiegt"+(r.z==="perfect"?" · im Zielbereich":""));
+  inner.appendChild(h("h1",{class:"rtitle",text:ovr?r.zn.toUpperCase()+"!":r.zn}));
+  var kc=tt[0],sub=flee?(BOSSN[bk]+" bei "+fmt(r.pct,0)+" %: heute ist er noch entkommen"):(ovr?"+"+fmt(kc-T.kcal,0)+" kcal Extra-Schaden, "+BOSSN[bk]+" liegt trotzdem am Boden":BOSSN[bk]+" bei "+fmt(r.pct,0)+" % "+(r.z==="hurt"?"schwer getroffen":"besiegt")+(r.z==="perfect"?" · im Zielbereich":""));
   inner.appendChild(h("div",{class:"rsub",text:sub}));
   var rs=h("div",{class:"rspr"+(r.swarm>1&&!win?" many":"")});if(win){var rh=h("span",{class:"rhero"},heroNode(M.g.cls,M.eq,144));rs.appendChild(rh);rs.appendChild(plainNode("truhe",150,sprite("truhe","truhe",8)))}else r.mob.forEach(function(k){rs.appendChild(bossNode(k,ovr?"angry":"flee",r.swarm>1?5:8))});inner.appendChild(rs);
   if(ovr&&bk==="golem")inner.appendChild(h("div",{class:"rflav",text:"Der Golem erhebt sich als Zorn-Golem"}));
@@ -3199,27 +3226,26 @@ function showResult(ds){
   chips.appendChild(h("span",{class:"rc cu","data-n":r.xp+r.gar,"data-s":" XP",text:"+"+(r.xp+r.gar)+" XP"}));chips.appendChild(h("span",{class:"rc goldt cu","data-n":r.gold,"data-s":" Gold",text:"+"+r.gold+" Gold"}));if(r.runDays>0)chips.appendChild(h("span",{class:"rc acc",text:"Run "+r.runDays}));
   inner.appendChild(chips);
   var pos=Math.min(r.pct,130)/130*100;
-  inner.appendChild(h("div",{class:"zbar big"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:15.4%"}),h("i",{class:"zr",style:"width:19.2%"}),h("u",{style:"left:"+pos+"%"})));
-  inner.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"Boss flieht (zu wenig)"}),h("span",{class:"okt",text:"Zielbereich "+ZLO+"–"+ZHI+" %"}),h("span",{class:"lowt",text:"Overkill"})));
+  inner.appendChild(h("div",{class:"zbar big"},h("i",{class:"zf",style:"width:65.4%"}),h("i",{class:"zg",style:"width:19.2%"}),h("i",{class:"zr",style:"width:15.4%"}),h("u",{style:"left:"+pos+"%"})));
+  inner.appendChild(h("div",{class:"zlbl small"},h("span",{class:"muted",text:"Teil-Beute ab "+ZLO+" %"}),h("span",{class:"okt",text:"Zielbereich "+ZIN+"–"+ZHI+" %"}),h("span",{class:"lowt",text:"Overkill"})));
   var notes=h("div",{class:"rnotes"});
   function note(title,text,cls,ic){notes.appendChild(h("div",{class:"rnote "+(cls||"")},rawH(icon(ic||"check",24),"rni"),h("div",{},h("b",{text:title}),h("div",{class:"small",text:text}))))}
-  if(flee){note("Freundlicher Hinweis","Heute ging zu wenig rein ("+fmt(r.pct,0)+" %). Beute gibt es erst ab "+ZLO+" %."+(r.type==="lang"?" Das war ein Langlauftag: Du brauchst Energie fürs Training und die Erholung.":(PROF()?" Regelmäßig ausreichend zu essen gehört zu einem guten Plan.":" Für den Marathon-Aufbau ist ausreichend Essen Teil des Plans.")),"soft","flame")}
+  if(flee){note("Kleiner Hinweis","Heute stehen erst "+fmt(r.pct,0)+" % im Tagebuch. Vielleicht fehlt noch eine Mahlzeit? Teil-Beute gibt es ab "+ZLO+" %, voll ab "+ZIN+" %. Für das Eintragen gibt es +10 XP."+(r.type==="lang"?" Das war ein Langlauftag: Du brauchst Energie fürs Training und die Erholung.":(PROF()?" Regelmäßig ausreichend zu essen gehört zu einem guten Plan.":" Für den Marathon-Aufbau ist ausreichend Essen Teil des Plans.")),"soft","flame")}
+  if(r.z==="hurt")note("Teiltreffer","Der Boss ist schwer getroffen. Je näher du an "+ZIN+" % kommst, desto größer die Beute. Das ist keine Strafe, die Beute fällt nur etwas kleiner aus.","soft","flame");
   if(r.swarm>1&&win)note("Schwarm besiegt ×"+r.swarm,r.mob.map(function(k){return BOSSN[k]}).join(", ")+". Beute +"+Math.round(15*(r.swarm-1))+" %.","good","skull");
   if(r.type==="lang"&&win)note("Langlauf-Beute","Der Elite-Gegner gibt +25 % Beute.","good","flame");
-  if(r.aggro&&win)note("Rache-Beute","Der wütende "+BOSSN[r.lead]+" ist besiegt: +"+(25*r.aggro)+" % Beute.","good","flame");
-  if(flee)note("Verstärkung kommt","Der "+BOSSN[r.lead]+" flieht und holt morgen "+(r.swarm>=3?"keine weiteren":"einen weiteren")+" Gegner. Die Gesamt-HP bleibt dein Kalorienziel, sie wird nur auf mehr Gegner verteilt. Iss normal, dann gibt es sogar mehr Beute.","soft","skull");
-  if(r.z==="o2"||r.z==="o3")note("Der Gegner kommt wütend zurück",BOSSN[r.lead]+" erscheint morgen mit Aggro-Stufe "+(r.z==="o3"?2:1)+". Besiege ihn im Zielbereich für Rache-Beute (+"+(r.z==="o3"?50:25)+" %).","warn","flame");
-  if(r.curse)note("Fluch der Trägheit wirkt","Die Beute von heute wurde "+(r.cf<.6?"halbiert":"um 25 % gekürzt")+".","curse","skull");
-  if(r.lifted)note("Fluch gebannt","Du bist im Zielbereich gelandet. Die Sühne-Quest ist erfüllt.","good","check");
-  if(r.z==="o1")note("Nur Effekte","Overkill I hat keinen Fluch und kostet kein Schild, die Beute fällt aber kleiner aus. Schätzungen sind ohnehin ±15–25 % ungenau.","soft","flame");
-  if(r.z==="o2"||r.z==="o3")note("Fluch der Trägheit","Morgen nur halbe Beute (XP und Gold). Läuft nach einem Tag ab.","curse","skull");
-  if(r.broke)note("Run-Schild zerbrochen","Dein Run "+r.runNo+" lebt weiter. Noch "+r.shields+" Schild"+(r.shields===1?"":"e")+" übrig.","warn","shield");
-  if(r.saved)note("Phönixfeder rettet dich","Dank Vitamin E zerbricht kein Schild.","good","shield");
-  if(r.ended)note("Run beendet","Es war kein Schild mehr übrig. Morgen startet Run "+r.runNo+" mit voller Schildzahl.","warn","shield");
-  if(r.z==="o2"||r.z==="o3")note("Sühne-Quest für morgen","Landest du morgen im Zielbereich ("+ZLO+"–"+ZHI+" %), ist der Fluch sofort weg. Kein Extra-Sport und kein Hungern nötig.","good","check");
+  if(r.aggro&&win)note("Revanche-Beute","Das Rückspiel gegen "+BOSSN[r.lead]+" ist gewonnen: +"+(25*r.aggro)+" % Beute.","good","flame");
+  if(flee)note("Verstärkung kommt","Der "+BOSSN[r.lead]+" ist entkommen und bringt morgen "+(r.swarm>=3?"keine weiteren":"einen weiteren")+" Gegner mit. Die Gesamt-HP bleibt dein Kalorienziel, sie wird nur auf mehr Gegner verteilt. Iss normal, dann gibt es sogar mehr Beute.","soft","skull");
+  if(r.z==="o2"||r.z==="o3")note("Revanche-Chance",BOSSN[r.lead]+" will morgen ein Rückspiel. Triffst du morgen den Zielbereich, gibt es Revanche-Beute (+"+(r.z==="o3"?50:25)+" %).","soft","flame");
+  if(r.cbWin)note("Comeback geschafft!","Nach dem schwierigen Tag gestern bist du heute im Zielbereich gelandet: +"+r.cbXp+" XP und +"+r.cbGold+" Gold extra.","good","check");
+  if(r.z==="o1"||r.z==="o2"||r.z==="o3")note("Nur Extra-Schaden","Ein Tag über dem Ziel kostet nichts: kein Fluch, kein Schild, kein Run-Ende. Die Beute fällt nur etwas kleiner aus. Schätzungen sind ohnehin ±15–25 % ungenau.","soft","flame");
+  if(r.z==="o2"||r.z==="o3")note("Comeback-Quest für morgen","Landest du morgen im Zielbereich ("+ZIN+"–"+ZHI+" %), gibt es +"+COMEBACK_XP+" XP und +"+COMEBACK_GOLD+" Gold extra. Einfach normal essen: kein Extra-Sport, kein Hungern, keine Kompensation nötig.","good","check");
+  if(r.frozen)note("Schild hat gehalten","Du hast "+r.frozen+" Tag"+(r.frozen===1?"":"e")+" pausiert. Dein Run lebt weiter, "+r.frozen+" Schild"+(r.frozen===1?"":"e")+" "+(r.frozen===1?"wurde":"wurden")+" eingesetzt. Noch "+r.shields+" übrig.","soft","shield");
+  if(r.fresh)note("Neuer Run","Nach einer längeren Pause beginnt Run "+r.runNo+" mit voller Schildzahl. Schön, dass du wieder da bist.","soft","shield");
+  if(r.grew)note("Schild nachgewachsen","Für deine Serie wächst ein Run-Schild nach. Jetzt "+r.shields+".","good","shield");
   if(r.lines.length&&!flee)note("Relikte aktiv ("+r.act.length+")",r.lines.join(" · "),"good","shield");
-  if(r.poi.length)note("Vergiftung",r.poi.map(function(k){return NL[k][0]}).join(", ")+" über der Obergrenze: kein Relikt-Bonus, −"+Math.min(15,5*r.poi.length)+" % XP.","warn","skull");
-  if(r.hits.length)note("Fokus-Ziele erreicht ("+r.hits.length+")",r.hits.map(function(k){return NL[k][0]}).join(", ")+": +"+(20*r.hits.length)+" Gold und Kraftschub (+"+(10*r.hits.length)+" % XP morgen).","good","flame");
+  if(r.poi.length)note("Obergrenze überschritten",r.poi.map(function(k){return NL[k][0]}).join(", ")+" lag über der empfohlenen Obergrenze (meist durch Präparate): kein Relikt-Bonus, −"+Math.min(15,5*r.poi.length)+" % XP. Das ist ein Sicherheitshinweis, kein Drama.","soft","shield");
+  if(r.hits.length)note("Fokus-Ziele erreicht ("+r.hits.length+")",r.hits.map(function(k){return NL[k][0]}).join(", ")+": +"+(FOCGOLD*r.hits.length)+" Gold und Kraftschub (+"+(10*r.hits.length)+" % XP morgen).","good","flame");
   r.drops.forEach(function(d){if(d.id){var it=ITEM[d.id];var b=h("div",{class:"rnote loot"},h("span",{class:"lthumb"},heroNode(M.g.cls,(function(){var q={};q[it.slot]=it.id;return q})(),84)),h("div",{},h("b",{text:"Beute: "+it.n}),h("div",{class:"small",text:SLOTN[it.slot]+" · jetzt in der Schmiede anlegen"})));notes.appendChild(b)}else note("Beute",d.n,"good","check")});
   if(r.gar)note("Garmin-Training","+"+r.gar+" XP aus deinen Aktivitäten.","blue","pulse");
   var wk=M.weeks[mondayOf(ds)];if(wk&&wk.sun===ds&&wk.has)note("Wochenboss "+(wk.won?"besiegt":"offen"),wk.won?"Gewicht "+fmt(wk.w,1)+" kg: große Truhe, +300 XP, +100 Gold.":"Gewicht "+fmt(wk.w,1)+" kg vs. "+fmt(wk.prev,1)+" kg.","soft","scale");
@@ -3232,7 +3258,7 @@ function showResult(ds){
       blg.appendChild(h("button",{class:"bl"+(sel?" sel":"")+(r.choice&&!sel?" dim":""),style:"--c:"+b.c,"aria-pressed":sel?"true":"false",onclick:function(){gmut(function(g){g.bless[ds]=id});showResult(ds)}},h("i",{class:"blg","aria-hidden":"true",text:"✦"}),h("b",{text:b.n}),h("span",{text:b.d})))});
     inner.appendChild(blg);
   }
-  var label=flee?"Verstanden":(ovr?(r.z==="o1"?"Weiter":"Fluch annehmen"):"Weiter zur Karte");
+  var label=flee?"Verstanden":(ovr?"Weiter":"Weiter zur Karte");
   inner.appendChild(h("button",{class:"btn rbtn",text:label,onclick:function(){closeRes();if(win)setTab("prog");else setTab("diary")}}));
   wrap.appendChild(inner);document.body.appendChild(wrap);resEl=wrap;modalOpen(wrap);wrap._esc=closeRes;wrap.scrollTop=0;resFx(wrap,r,win,flee,ovr);
   var bb=inner.querySelector(".rbtn");if(bb)bb.focus();
@@ -3287,7 +3313,7 @@ function drawHero(sheet){
       sheet.appendChild(grid);
     });
   }else{
-    sheet.appendChild(h("div",{class:"small",style:"margin-bottom:10px",text:"Wähle bis zu 3 Nährstoffe, die dir wichtig sind (z. B. wenig Vitamin D3 oder Magnesium). Erreichst du so ein Ziel an einem Tag: +20 Gold, Kraftschub (+10 % XP morgen) und die Chance auf Gratis-Beute (Hose, Schuhe, …). Alle Fokus-Ziele am selben Tag: garantierte goldene Beute."}));
+    sheet.appendChild(h("div",{class:"small",style:"margin-bottom:10px",text:"Wähle bis zu 3 Nährstoffe, die dir wichtig sind (z. B. wenig Vitamin D3 oder Magnesium). Erreichst du so ein Ziel an einem Tag: +"+FOCGOLD+" Gold, Kraftschub (+10 % XP morgen) und die Chance auf Gratis-Beute (Hose, Schuhe, …). Alle Fokus-Ziele am selben Tag (im Zielbereich): garantierte goldene Beute."}));
     var fl=h("div",{class:"focgrid"});
     RKEYS.forEach(function(k){var on=g.focus.indexOf(k)>=0,full=!on&&g.focus.length>=3;
       fl.appendChild(nz(h("button",{class:"foc"+(on?" on":""),disabled:full?"disabled":null,"aria-pressed":on?"true":"false",onclick:function(){gmut(function(x){var i=x.focus.indexOf(k);if(i>=0)x.focus.splice(i,1);else if(x.focus.length<3)x.focus.push(k)});drawHero(sheet)}},
@@ -3984,11 +4010,11 @@ function flushFx(M){
 function diffBuffs(b,a){
   var out=[];
   a.act.forEach(function(k){if(b.act.indexOf(k)<0){var r=RELICS[k],foc=G().focus.indexOf(k)>=0;
-    out.push({k:"relic",sym:r.s,title:r.n+" aktiv!",big:r.t,sub:NL[k][0]+" "+(MT[k].tgt>=100?fmt(MT[k].tgt,0):fmt(MT[k].tgt,2))+" "+NL[k][1]+" erreicht",foc:foc?"★ Fokus-Ziel: +20 Gold und Kraftschub (+10 % XP morgen) beim Abschluss":"",c:r.c})}});
+    out.push({k:"relic",sym:r.s,title:r.n+" aktiv!",big:r.t,sub:NL[k][0]+" "+(MT[k].tgt>=100?fmt(MT[k].tgt,0):fmt(MT[k].tgt,2))+" "+NL[k][1]+" erreicht",foc:foc?"★ Fokus-Ziel: +"+FOCGOLD+" Gold und Kraftschub (+10 % XP morgen) beim Abschluss":"",c:r.c})}});
   a.poi.forEach(function(k){if(b.poi.indexOf(k)<0)out.push({k:"poison",icon:"skull",title:"Vergiftung: "+NL[k][0],big:"Relikt-Bonus aus",sub:"Über der Obergrenze. Heute davon nichts mehr.",c:"#e5484d"})});
-  if(a.has&&b.pct<85&&a.pct>=85&&a.pct<=105)out.push({k:"zone",icon:"check",title:"Zielbereich erreicht!",big:"85 %",sub:"Ab jetzt gibt es Beute",c:"#5fd38a"});
-  if(b.rest>0&&a.rest<=0&&a.pct<=105)out.push({k:"kill",icon:"sword",title:"Boss besiegt!",big:ZINFO[zoneOf(a.pct)].n,sub:"Tag abschließen für die Beute",c:"#f2c14e"});
-  if(b.pct<=105&&a.pct>105)out.push({k:"over",icon:"flame",title:"OVERKILL!",big:"Zorn-Modus",sub:"Kein Drama, morgen normal weiter",c:"#e5484d"});
+  if(a.has&&b.pct<ZIN&&a.pct>=ZIN&&a.pct<=ZHI)out.push({k:"zone",icon:"check",title:"Zielbereich erreicht!",big:ZIN+" %",sub:"Ab jetzt gibt es die volle Beute",c:"#5fd38a"});
+  if(b.rest>0&&a.rest<=0&&a.pct<=ZHI)out.push({k:"kill",icon:"sword",title:"Boss besiegt!",big:ZINFO[zoneOf(a.pct)].n,sub:"Tag abschließen für die Beute",c:"#f2c14e"});
+  if(b.pct<=ZHI&&a.pct>ZHI)out.push({k:"over",icon:"flame",title:"OVERKILL!",big:"Extra-Schaden",sub:"Kein Drama: Das kostet nichts, morgen einfach normal weiter",c:"#e5484d"});
   var rel=out.filter(function(x){return x.k==="relic"});
   if(rel.length>3){var extra=rel.length-3;out=out.filter(function(x){return x.k!=="relic"}).concat(rel.slice(0,2),[{k:"relic",sym:"+"+extra,title:(extra+1)+" weitere Relikte aktiv!",big:"Starker Tag",sub:rel.slice(2).map(function(x){return x.title.replace(" aktiv!","")}).join(", "),c:"#5fd38a"}])}
   return out;
@@ -4045,8 +4071,8 @@ function coachLines(ds){
     var pr=tt[IX.prot];
     if(isToday&&hr>=17&&pr<PMIN*.6)out.push({t:"warn",x:"Protein hinkt: erst "+fmt(pr,0)+" g, Ziel ab "+fmt(PMIN,0)+" g. Quark, Skyr, Eier oder Hähnchen helfen am Abend am schnellsten."});
     else if(pr>=PMIN)out.push({t:"good",x:"Protein-Ziel erreicht ("+fmt(pr,0)+" g). Gut für Muskeln und Sättigung."});
-    if(pct>105)out.push({t:"warn",x:"Über dem Tagesziel ("+fmt(pct,0)+" %). Einmal ist kein Drama. Morgen einfach wieder normal essen, nicht hungern."});
-    else if(pct>=85&&pct<=105)out.push({t:"good",x:"Du liegst im Zielbereich ("+fmt(pct,0)+" %). Genau richtig."});
+    if(pct>ZHI)out.push({t:"warn",x:"Über dem Tagesziel ("+fmt(pct,0)+" %). Einmal ist kein Drama. Morgen einfach wieder normal essen, nicht hungern."});
+    else if(pct>=ZIN&&pct<=ZHI)out.push({t:"good",x:"Du liegst im Zielbereich ("+fmt(pct,0)+" %). Genau richtig."});
     else if(isToday&&hr>=20&&pct<70)out.push({t:"warn",x:"Erst "+fmt(pct,0)+" % des Ziels und es ist spät. Zu wenig essen bremst Erholung und Training. Iss lieber noch eine volle Mahlzeit."});
     else if(isToday&&hr>=13&&pct<35)out.push({t:"warn",x:"Bisher wenig gegessen ("+fmt(pct,0)+" %). Plane eine ordentliche Mahlzeit ein, damit der Abend nicht überläuft."});
     var fib=tt[IX.fiber];if(isToday&&hr>=18&&fib<18)out.push({t:"warn",x:"Ballaststoffe niedrig ("+fmt(fib,0)+" g). Haferflocken, Linsen, Obst oder Gemüse helfen."});
