@@ -2932,6 +2932,7 @@ function heroNode(clsId,equip,hpx){
   return w;
 }
 // ---------- Angriffs-Rig: gleiche Figur, aber mit Waffenarm-Pose und Waffen-Einzelbildern (Ordner app/grafik: held_*_p0..2, wpn_*_0..n, fx_*) ----------
+var DYNC={ninja:1}; // Klassen mit eigenen Ganzkörper-Angriffsposen (held_<k>_<teil>_d0..2)
 var ATK={sword:{n:3,p:[0,1,2]},rapier:{n:3,p:[0,1,2]},club:{n:3,p:[0,1,2]},bow:{n:4,p:[0,0,0,0]},staff:{n:3,p:[0,1,2]},kunai:{n:3,p:[0,1,2]},pistol:{n:3,p:[0,1,2]}};
 var FXD={slash:[4,40,40],hit:[4,32,32],fire:[3,32,16],fireboom:[5,48,48],ice:[2,32,16],iceboom:[4,40,40],bolt:[4,24,64],star:[2,16,16],arrow:[1,24,8],bullet:[1,12,6],flash:[3,24,24],smoke:[4,24,24],charge:[4,32,32],dust:[4,48,24]};
 var FXPRE=false;
@@ -2941,14 +2942,15 @@ function ensureRig(vs){
   var c=vs.getAttribute("data-c"),wp=c&&CLASSES[c]&&CLASSES[c].wp,A=wp&&ATK[wp];
   if(!A||vs.classList.contains("fb")||!vs.parentNode){vs.__rig=null;return null}
   var names=vs.getAttribute("data-n").split(","),bid=vs.getAttribute("data-b"),r=document.createElement("span"),bad=false;
-  r.className="arig";r.style.display="none";r.bodies=[];r.wps=[];preFx();
+  r.className="arig";r.style.display="none";r.bodies=[];r.wps=[];r.dl=[];preFx();
   function im(file,cl){var i=new Image();i.alt="";i.draggable=false;i.className=cl;i.style.display="none";i.onerror=function(){bad=true};i.src=GRAFIK+file+".png";r.appendChild(i);return i}
   var np=Math.max.apply(null,A.p)+1;
   names.forEach(function(n){
     if(n===bid){for(var k=0;k<np;k++)r.bodies.push(im("held_"+c+"_"+n+"_p"+k,"abd"))}
+    else if(DYNC[c]){var nn=n==="base"?"base_nw":n;for(var k=0;k<np;k++){(r.dl[k]=r.dl[k]||[]).push(im("held_"+c+"_"+nn+"_d"+k,"aly"))}}
     else im("held_"+c+"_"+(n==="base"?"base_nw":n),"aly").style.display="block"});
   for(var i=0;i<A.n;i++)r.wps.push(im("wpn_"+c+"_"+i,"awp"));
-  r.A=A;r.setFrame=function(i){r.bodies.forEach(function(b,k){b.style.display=k===A.p[i]?"block":"none"});r.wps.forEach(function(b,k){b.style.display=k===i?"block":"none"})};
+  r.A=A;r.setFrame=function(i){r.dl.forEach(function(g,k){g.forEach(function(b){b.style.display=k===A.p[i]?"block":"none"})});r.bodies.forEach(function(b,k){b.style.display=k===A.p[i]?"block":"none"});r.wps.forEach(function(b,k){b.style.display=k===i?"block":"none"})};
   r.ready=function(){if(bad)return false;var ok=true;[].forEach.call(r.querySelectorAll("img"),function(i){if(!i.complete||!i.naturalWidth)ok=false});return ok};
   r.setFrame(0);vs.parentNode.appendChild(r);vs.__rig=r;return r;
 }
