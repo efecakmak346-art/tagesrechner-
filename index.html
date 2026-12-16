@@ -3963,8 +3963,9 @@ function playAttack(stage,f,wait){ATKT=Date.now()+wait+1800;
           else{var e=spr(fx,u,spell,o.x,o.y,{loop:true,dur:180,s:1.1});fly(e,o.x,o.y,P.x,P.y,spell==="fire"?330:260,"ease-in")}}],
         [spell==="bolt"?220:(spell==="fire"?330:260),function(){var P=tgp();atkImpact(c,{amp:5,snd:spell==="bolt"?"hit":spell+"boom",sp:spell==="bolt"?"hit":spell+"boom",plain:true,ss:spell==="fire"?1.15:1.1,heavy:spell==="fire"})}],[110,fr(2)],[330,atkEnd]]);
     }else if(wp==="kunai"){
-      mv(800,[[0,0],[200,-4,0,"ease-out"],[260,8,0,"ease-out"],[800,0,0,"ease-in-out"]]);
-      chain(c,[[0,function(){on(0)}],[200,function(){
+      setTimeout(ghost,240);setTimeout(ghost,290);setTimeout(ghost,335);
+      mv(940,[[0,0,0],[160,-3,3,"ease-out"],[360,8,-30,"ease-out"],[540,8,-30,"linear"],[780,0,0,"ease-in"],[940,0,0]]);
+      chain(c,[[0,function(){on(0)}],[360,function(){
         fr(1)();sfx("throw");var o=hp(38,21),P=tgp(),off=[0,-.7,.7];
         off.forEach(function(k,i){setTimeout(function(){if(!alive(stage))return;var e=spr(fx,u,"star",o.x,o.y+k*5,{loop:true,dur:110,s:1.35});
           fly(e,o.x,o.y+k*5,P.x-T.w*.05,P.y+k*T.h*.22,200,"linear",i?function(){var Q=tgp();spr(fx,u,"hit",Q.x,Q.y+k*T.h*.22,{dur:240,s:.5})}:null)},i*65)})}],
