@@ -1043,7 +1043,7 @@ body.px .streak{padding:3px 7px 3px 4px}
     <div class="small muted" id="wnote" style="margin:4px 0 8px">Einmal pro Woche eintragen (mittwochs morgens). Aus dem Trend wird dein Kalorienziel angepasst.</div>
     <form id="wform" class="row">
       <input type="date" id="wdate" style="flex:1;min-width:130px" required aria-label="Datum">
-      <input type="number" id="wval" step="0.1" min="30" max="250" inputmode="decimal" placeholder="kg" style="flex:1;min-width:90px" required aria-label="Gewicht in kg">
+      <input type="text" id="wval" inputmode="decimal" autocomplete="off" placeholder="kg" style="flex:1;min-width:90px" required aria-label="Gewicht in kg">
       <button class="btn" type="submit">Speichern</button>
     </form>
     <div class="svgbox" id="wchart" style="margin-top:8px"></div>
@@ -1182,7 +1182,99 @@ var ATKUNTIL=0,RPEND=false,ATKTM=0,ATKDATE=""; // Kampf-Sperre: solange ein Angr
 
 // ---------- Zustand ----------
 var S={log:{},weights:[{d:START_D,w:START_W}],offset:0,override:{},done:{},fx:{},badges:null};
-try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw&&typeof raw==="object"){for(var k in raw)S[k]=raw[k]}}catch(e){}
+
+// ---------- Prüfen und Reparieren (kaputter, alter oder fremder Speicher darf nie die App lahmlegen) ----------
+// Alles, was aus localStorage, Cloud, Import oder KI kommt, läuft durch diese Funktionen: bekannte Schlüssel, richtige Typen, Zahlen in sinnvollen Grenzen.
+function isDs(s){if(typeof s!=="string"||!/^\d{4}-\d\d-\d\d$/.test(s)||s<"1990-01-01"||s>"2199-12-31")return false;var d=new Date(s+"T12:00:00");return !isNaN(d.getTime())&&iso(d)===s}
+function badKey(k){return k==="__proto__"||k==="constructor"||k==="prototype"}
+function cnum(x,lo,hi,def){x=typeof x==="number"?x:(typeof x==="string"&&x.trim()!==""?Number(x):NaN);if(!isFinite(x))return def;return x<lo?lo:(x>hi?hi:x)}
+function r3(x){return Math.round(x*1000)/1000}
+function sclone(v,d){ // tiefe Kopie ohne gefährliche Schlüssel, mit Grenzen
+  var t=typeof v;if(v==null)return null;
+  if(t==="number")return isFinite(v)?v:0;if(t==="string")return v.length>400?v.slice(0,400):v;if(t==="boolean")return v;
+  if(d>6||t!=="object")return null;
+  if(Array.isArray(v))return v.slice(0,3000).map(function(x){return sclone(x,d+1)});
+  var o={},n=0;for(var k in v){if(!Object.prototype.hasOwnProperty.call(v,k)||badKey(k))continue;if(++n>3000)break;o[k]=sclone(v[k],d+1)}return o;
+}
+function cleanEntry(e,rep){
+  if(!e||typeof e!=="object"||Array.isArray(e)){rep.bad++;return null}
+  var n=[],i;
+  if(Array.isArray(e.n)){for(i=0;i<20;i++)n.push(r3(cnum(e.n[i],0,100000,0)))}
+  else if(typeof e.kcal==="number"&&isFinite(e.kcal)){for(i=0;i<20;i++)n.push(0);n[0]=r3(cnum(e.kcal,0,100000,0));if(typeof e.prot==="number")n[1]=r3(cnum(e.prot,0,100000,0));if(typeof e.carb==="number")n[2]=r3(cnum(e.carb,0,100000,0));if(typeof e.fat==="number")n[3]=r3(cnum(e.fat,0,100000,0))}
+  else{rep.bad++;return null}
+  var slot=typeof e.slot==="string"&&Object.prototype.hasOwnProperty.call(SLOTS,e.slot)?e.slot:"snack";
+  var name=typeof e.name==="string"&&e.name.trim()?e.name.trim().slice(0,120):"Eintrag";
+  return{id:typeof e.id==="string"&&e.id&&e.id.length<=40?e.id:uid(),slot:slot,name:name,desc:typeof e.desc==="string"?e.desc.slice(0,200):"",n:n,mult:cnum(e.mult,.25,100,1),src:e.src==="ai"?"ai":"db",nm:e.nm?1:0};
+}
+function cleanEntries(a,rep){
+  if(!Array.isArray(a)){if(a!=null)rep.bad++;return[]}
+  var out=[],seen={};if(a.length>600){rep.bad++;a=a.slice(0,600)}
+  a.forEach(function(x){var c=cleanEntry(x,rep);if(!c)return;if(seen[c.id])c.id=uid()+out.length;seen[c.id]=1;out.push(c)});
+  return out;
+}
+function cleanWeights(a,rep){
+  var by={};if(!Array.isArray(a)){if(a!=null)rep.bad++;return[]}
+  a.slice(0,5000).forEach(function(x){if(x&&typeof x==="object"&&isDs(x.d)&&typeof x.w==="number"&&isFinite(x.w)&&x.w>=20&&x.w<=400)by[x.d]=Math.round(x.w*10)/10;else rep.bad++});
+  return Object.keys(by).sort().map(function(d){return{d:d,w:by[d]}});
+}
+function cleanGame(g,rep){
+  if(g==null)return null;if(typeof g!=="object"||Array.isArray(g)){rep.bad++;return null}
+  var o=sclone(g,0);
+  if(typeof o.cls!=="string"||o.cls.length>20||(typeof CLASSES!=="undefined"&&CLASSES&&!Object.prototype.hasOwnProperty.call(CLASSES,o.cls)))delete o.cls;
+  function strs(a){return Array.isArray(a)?a.filter(function(x){return typeof x==="string"}).slice(0,500):[]}
+  if("bought" in o)o.bought=strs(o.bought);if("focus" in o)o.focus=strs(o.focus);
+  ["equip","bless"].forEach(function(k){if(k in o){var m={};if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))Object.keys(o[k]).forEach(function(q){if(typeof o[k][q]==="string")m[q]=o[k][q]});o[k]=m}});
+  if(o.prof!=null){var p=o.prof;if(!p||typeof p!=="object"||Array.isArray(p)){delete o.prof;rep.bad++}else{
+    var np={on:p.on?1:0};if(isDs(p.d0))np.d0=p.d0;var w0=cnum(p.w0,20,400,0);if(w0)np.w0=Math.round(w0*10)/10;
+    var kc=cnum(p.kcal,500,10000,0);if(kc)np.kcal=Math.round(kc);var pm=cnum(p.pmin,20,500,0);if(pm)np.pmin=Math.round(pm);
+    if(np.on&&!(np.kcal&&np.d0&&np.w0))np.on=0; // halbes Profil: lieber nach den Eckdaten fragen als mit NaN rechnen
+    o.prof=np}}
+  return o;
+}
+function sanitizeInto(T,raw,rep){ // schreibt nur bekannte, geprüfte Felder in T (T ist ein Zustandsobjekt wie S)
+  T.log={};
+  if(raw.log&&typeof raw.log==="object"&&!Array.isArray(raw.log)){var ks=Object.keys(raw.log);if(ks.length>4000){rep.bad++;ks=ks.slice(0,4000)}
+    ks.forEach(function(ds){if(!isDs(ds)){rep.bad++;return}var l=cleanEntries(raw.log[ds],rep);if(l.length)T.log[ds]=l})}
+  else if(raw.log!=null)rep.bad++;
+  T.weights=cleanWeights(raw.weights,rep);
+  T.offset=Math.round(cnum(raw.offset,-3000,3000,0));
+  T.override={};if(raw.override&&typeof raw.override==="object"&&!Array.isArray(raw.override))Object.keys(raw.override).forEach(function(ds){if(isDs(ds)&&typeof raw.override[ds]==="string"&&Object.prototype.hasOwnProperty.call(TYPES,raw.override[ds]))T.override[ds]=raw.override[ds];else rep.bad++});
+  T.done={};if(raw.done&&typeof raw.done==="object"&&!Array.isArray(raw.done))Object.keys(raw.done).forEach(function(ds){if(isDs(ds)){if(raw.done[ds])T.done[ds]=true}else rep.bad++});
+  T.fx={};if(raw.fx&&typeof raw.fx==="object"&&!Array.isArray(raw.fx))Object.keys(raw.fx).forEach(function(ds){if(!isDs(ds)){rep.bad++;return}var f=raw.fx[ds];if(f&&typeof f==="object"&&!Array.isArray(f)){f=sclone(f,3);if(Object.keys(f).length)T.fx[ds]=f}});
+  T.badges=Array.isArray(raw.badges)?raw.badges.filter(function(x){return typeof x==="string"&&x.length<40}).slice(0,200):null;
+  T.game=cleanGame(raw.game,rep);
+  if(!T.weights.length)T.weights=[{d:START_D,w:START_W}];
+  return T;
+}
+var LSFAIL=false,LSERR=false,RECOV=null,BADKEY=KEY+"-defekt";
+function recoveryBanner(msg,raw){
+  try{
+    var old=$("recmsg");if(old)old.remove();
+    var b=h("div",{id:"recmsg",role:"alert",style:"position:relative;z-index:80;margin:8px auto;max-width:640px;padding:10px 12px;border-radius:14px;background:#fff3cd;color:#4a3b00;border:2px solid #e0b43c;font-size:.9rem;line-height:1.4"},
+      h("b",{text:"Hinweis zu deinen Daten: "}),h("span",{text:msg}),
+      h("div",{class:"row",style:"margin-top:8px;gap:8px"},
+        raw?h("button",{class:"btn sec sm",type:"button",text:"Originaldaten speichern",onclick:function(){saveText(raw,"tagesrechner-original-"+TODAY+".json")}}):null,
+        h("button",{class:"btn sec sm",type:"button",text:"Schließen",onclick:function(){b.remove()}})));
+    document.body.insertBefore(b,document.body.firstChild);
+  }catch(e){}
+}
+function saveText(txt,name){
+  if(window.claude){try{navigator.clipboard.writeText(txt).then(function(){toast("In die Zwischenablage kopiert. Füge es in eine Notiz ein.")},function(){toast("Kopieren nicht erlaubt.")})}catch(e0){toast("Kopieren nicht erlaubt.")}return}
+  try{var b=new Blob([txt],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){toast("Speichern hat nicht geklappt.")}
+}
+(function(){ // beim Start: lesen, prüfen, reparieren
+  var txt=null,raw=null,msg="";
+  try{txt=localStorage.getItem(KEY)}catch(e){LSFAIL=true}
+  if(txt){
+    try{raw=JSON.parse(txt)}catch(e){raw=undefined}
+    var rep={bad:0};
+    if(raw&&typeof raw==="object"&&!Array.isArray(raw)){
+      sanitizeInto(S,raw,rep);
+      if(rep.bad)msg="Ein Teil deiner gespeicherten Daten war beschädigt ("+rep.bad+" Stellen) und wurde repariert oder weggelassen. Der Rest ist unverändert.";
+    }else{rep.bad=1;msg="Deine gespeicherten Daten waren nicht lesbar. Die App startet leer. Die Originaldaten bleiben als Kopie erhalten."}
+    if(rep.bad){RECOV={msg:msg,raw:txt};try{if(localStorage.getItem(BADKEY)==null)localStorage.setItem(BADKEY,txt.length>2500000?txt.slice(0,2500000):txt)}catch(e){}}
+  }else if(LSFAIL)RECOV={msg:"Speichern auf diesem Gerät ist hier gesperrt. Deine Einträge bleiben nur, solange die Seite offen ist. Nutze „Sicherung speichern“ bei Meine Daten.",raw:null};
+})();
 if(!S.weights||!S.weights.length)S.weights=[{d:START_D,w:START_W}];
 
 // ---------- Profil (für Nutzer ohne Plan des Entwicklers) ----------
@@ -1206,12 +1298,12 @@ function profGate(){ // true = Erststart-Dialog ist nötig oder offen
 function openProfile(first){
   var old=$("profscrim");if(old)old.remove();
   var p=PROF()||{},sc=h("div",{class:"scrim",id:"profscrim"}),sh=h("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":first?"Willkommen":"Dein Profil",tabindex:"-1"});
-  var kc=h("input",{type:"number",id:"pf-kc",inputmode:"numeric",min:"1200",max:"6000",placeholder:"z. B. 2200",value:p.kcal?String(p.kcal):""});
-  var wt=h("input",{type:"number",id:"pf-w",inputmode:"decimal",step:"0.1",min:"30",max:"250",placeholder:"z. B. 72,5",value:p.w0?String(p.w0):""});
-  var pr=h("input",{type:"number",id:"pf-p",inputmode:"numeric",min:"30",max:"300",placeholder:"z. B. 110",value:p.pmin?String(p.pmin):""});
+  var kc=h("input",{type:"text",id:"pf-kc",inputmode:"numeric",autocomplete:"off",placeholder:"z. B. 2200",value:p.kcal?String(p.kcal):""});
+  var wt=h("input",{type:"text",id:"pf-w",inputmode:"decimal",autocomplete:"off",placeholder:"z. B. 72,5",value:p.w0?String(p.w0):""});
+  var pr=h("input",{type:"text",id:"pf-p",inputmode:"numeric",autocomplete:"off",placeholder:"z. B. 110",value:p.pmin?String(p.pmin):""});
   var msg=h("div",{class:"small",role:"alert",style:"margin-top:8px;color:var(--low-ink,#c0392b);font-weight:600"});
   if(!first){wt.disabled=true;wt.title="Das Startgewicht bleibt unverändert."}
-  wt.addEventListener("blur",function(){var w=parseFloat(String(wt.value).replace(",","."));if(w>0&&!pr.value)pr.value=String(Math.round(w*1.6))});
+  wt.addEventListener("blur",function(){var w=pn(wt.value);if(w>0&&w<=400&&!pr.value)pr.value=String(Math.round(w*1.6))});
   var rows=[
     h("h2",{text:first?"Willkommen!":"Dein Profil"}),
     first?h("div",{class:"small",style:"margin:6px 0 10px;line-height:1.5"},
@@ -1231,7 +1323,7 @@ function openProfile(first){
   rows.forEach(function(r){sh.appendChild(r)});
   sh.appendChild(h("div",{class:"row",style:"margin-top:12px"},
     h("button",{class:"btn grow",type:"button",text:first?"Los geht's":"Speichern",onclick:function(){
-      var k=parseInt(kc.value,10),w=parseFloat(String(wt.value).replace(",",".")),pm=parseInt(pr.value,10);
+      var k=Math.round(pn(kc.value)),w=pn(wt.value),pm=Math.round(pn(pr.value));
       if(!(k>=1200&&k<=6000)){msg.textContent="Bitte ein Tagesziel zwischen 1200 und 6000 kcal eintragen.";kc.focus();return}
       if(first&&!(w>=30&&w<=250)){msg.textContent="Bitte dein Gewicht in kg eintragen (30 bis 250).";wt.focus();return}
       if(!(pm>=30&&pm<=300)){msg.textContent="Bitte dein Mindest-Protein in g eintragen (30 bis 300).";pr.focus();return}
@@ -1255,20 +1347,42 @@ function exportData(){
   catch(e){try{navigator.clipboard.writeText(txt).then(function(){toast("Sicherung in die Zwischenablage kopiert.")})}catch(e2){toast("Sichern hat nicht geklappt.")}}
 }
 function importData(o){
-  if(!o||typeof o!=="object"||o.app!=="tagesrechner")throw new Error("Das ist keine Tagesrechner-Sicherung.");
-  ["log","override","done","fx"].forEach(function(k){if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))S[k]=o[k]});
-  if(Array.isArray(o.weights))S.weights=o.weights.filter(function(x){return x&&typeof x.d==="string"&&typeof x.w==="number"});
-  if(typeof o.offset==="number")S.offset=o.offset;
-  if(Array.isArray(o.badges))S.badges=o.badges;
-  if(o.game&&typeof o.game==="object")S.game=o.game;
+  if(!o||typeof o!=="object"||Array.isArray(o)||o.app!=="tagesrechner")throw new Error("Das ist keine Tagesrechner-Sicherung.");
+  var rep={bad:0},T=sanitizeInto({},o,rep); // erst in eine Kopie prüfen: ein kaputter Import ändert nichts am Bestehenden
+  if(rep.bad&&!Object.keys(T.log).length&&!Object.keys(T.override).length&&!Object.keys(T.done).length&&T.weights.length<2&&!T.game)throw new Error("In der Datei sind keine lesbaren Daten.");
+  ["log","override","done","fx"].forEach(function(k){if(o[k]!=null&&typeof o[k]==="object"&&!Array.isArray(o[k]))S[k]=T[k]});
+  if(Array.isArray(o.weights))S.weights=T.weights;
+  if(typeof o.offset==="number")S.offset=T.offset;
+  if(Array.isArray(o.badges))S.badges=T.badges;
+  if(o.game&&typeof o.game==="object")S.game=T.game;
   if(!S.weights.length)S.weights=[{d:START_D,w:START_W}];
   GMC=null;applyProf();lsSave();
   Object.keys(S.log).forEach(function(ds){persistDay(ds)});S.weights.forEach(function(x){persistWeight(x.d)});persistSettings();render();
+  return rep.bad;
 }
 applyProf();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
 ["log","override","done","fx"].forEach(function(k){if(!S[k]||typeof S[k]!=="object")S[k]={}});
-var lsErr=false,lsWarned=0;
-function lsSave(){try{localStorage.setItem(KEY,JSON.stringify(S));if(lsErr){lsErr=false;renderSync()}}catch(e){lsErr=true;if(Date.now()-lsWarned>60000){lsWarned=Date.now();toast("Speichern auf diesem Gerät klappt gerade nicht (Speicher voll oder privater Modus). Mach unter Fortschritt eine Sicherung, damit nichts verloren geht.","memo",7000)}try{renderSync()}catch(e2){}}}
+function cleanActs(a){
+  if(!Array.isArray(a))return[];var out=[];
+  a.slice(0,100).forEach(function(x){if(!x||typeof x!=="object"||Array.isArray(x))return;
+    var o={id:typeof x.id==="string"?x.id.slice(0,60):uid(),n:typeof x.n==="string"?x.n.slice(0,60):"Training",t:typeof x.t==="string"?x.t.slice(0,30):"",km:cnum(x.km,0,1000,0),min:cnum(x.min,0,3000,0),kcal:cnum(x.kcal,0,30000,0),hr:cnum(x.hr,0,260,0),d:typeof x.d==="string"?x.d.slice(0,12):""};
+    if(x.m)o.m=1;out.push(o)});
+  return out;
+}
+function cleanGa(days){var o={};if(!days||typeof days!=="object"||Array.isArray(days))return o;
+  Object.keys(days).slice(0,400).forEach(function(ds){var v=days[ds];if(isDs(ds)&&v&&typeof v==="object"&&!Array.isArray(v))o[ds]={acts:cleanActs(v.acts),at:cnum(v.at,0,4e12,0)}});return o}
+function cleanProds(a){
+  if(!Array.isArray(a))return[];var out=[];
+  a.slice(0,3000).forEach(function(m){if(!m||typeof m!=="object"||typeof m.name!=="string"||!m.name.trim()||!Array.isArray(m.v))return;
+    var v=[];for(var i=0;i<20;i++)v.push(r3(cnum(m.v[i],0,100000,0)));
+    out.push({id:typeof m.id==="string"&&m.id&&m.id.length<60?m.id:"p"+uid(),k:"p",bc:typeof m.bc==="string"?m.bc.replace(/\D/g,"").slice(0,14):"",name:m.name.trim().slice(0,70),v:v,sg:cnum(m.sg,0,5000,0)})});
+  return out;
+}
+function lsFail(){if(LSERR)return;LSERR=true;recoveryBanner("Speichern auf diesem Gerät klappt gerade nicht (Speicher voll oder gesperrt). Neue Einträge gehen beim Schließen verloren. Bitte speichere unter Meine Daten eine Sicherung.",null);try{renderSync()}catch(e){}}
+function lsSave(){var s;try{s=JSON.stringify(S)}catch(e){return}
+  try{localStorage.setItem(KEY,s);if(LSERR){LSERR=false;var b=$("recmsg");if(b)b.remove();try{renderSync()}catch(e){}}return}catch(e){}
+  try{localStorage.removeItem(BADKEY);localStorage.setItem(KEY,s);return}catch(e){}  // Platz schaffen: die Kopie defekter Daten opfern
+  lsFail()}
 var TODAY=iso(new Date()),date=TODAY,tab="diary",addSlot="fruehstueck",editId=null;
 var pending=[],photos=[];
 var FM={};FOODS.forEach(function(f){FM[f.id]=f});
@@ -1294,7 +1408,7 @@ function flushDirty(){
 function cj(x){return JSON.stringify(x,function(k,v){if(v&&typeof v==="object"&&!Array.isArray(v)){var o={};Object.keys(v).sort().forEach(function(q){o[q]=v[q]});return o}return v})} // gleiche Daten = gleicher Text, egal in welcher Schlüssel-Reihenfolge die Cloud sie liefert
 function onDays(snap){
   var fc=snap.metadata&&snap.metadata.fromCache,seen={},changed=false;
-  snap.docs.forEach(function(d){var v=d.data();if(!v||!v.date)return;v=copy(v);seen[v.date]=1;if(dirty.days[v.date])return;
+  snap.docs.forEach(function(d){var v=d.data();if(!v||typeof v!=="object"||!isDs(v.date))return;var r0={bad:0};v={date:v.date,entries:cleanEntries(v.entries,r0),done:!!v.done,override:(typeof v.override==="string"&&Object.prototype.hasOwnProperty.call(TYPES,v.override))?v.override:"",fx:(v.fx&&typeof v.fx==="object"&&!Array.isArray(v.fx))?sclone(v.fx,3):{}};seen[v.date]=1;if(dirty.days[v.date])return;
     var before=cj([S.log[v.date]||[],!!S.done[v.date],S.override[v.date]||"",S.fx[v.date]||{}]);
     S.log[v.date]=v.entries||[];if(v.done)S.done[v.date]=true;else delete S.done[v.date];
     if(v.override)S.override[v.date]=v.override;else delete S.override[v.date];S.fx[v.date]=v.fx||{};
@@ -1307,7 +1421,7 @@ function onDays(snap){
 }
 function onWeights(snap){
   var fc=snap.metadata&&snap.metadata.fromCache,list=[];
-  snap.docs.forEach(function(d){var v=d.data();if(v&&v.d&&typeof v.w==="number")list.push({d:v.d,w:v.w})});
+  snap.docs.forEach(function(d){var v=d.data();if(v&&isDs(v.d)&&typeof v.w==="number"&&isFinite(v.w)&&v.w>=20&&v.w<=400)list.push({d:v.d,w:v.w})});
   if(!fc){
     var local=S.weights.filter(function(x){return x.d!==START_D||dirty.weights[x.d]});
     Object.keys(dirty.weights).forEach(function(d){list=list.filter(function(x){return x.d!==d});var w=S.weights.filter(function(x){return x.d===d})[0];if(w)list.push(w)});
@@ -1321,9 +1435,9 @@ function onWeights(snap){
 function onSettings(snap){
   var fc=snap.metadata&&snap.metadata.fromCache;
   snap.docs.forEach(function(d){var v=d.data();if(!v||v.k!=="main")return;
-    if(typeof v.offset==="number"&&!dirty.settings)S.offset=v.offset;
-    if(Array.isArray(v.badges)&&!dirty.settings)S.badges=v.badges.slice();
-    if(v.game&&typeof v.game==="object"&&!dirty.settings)S.game=copy(v.game);applyProf()});
+    if(typeof v.offset==="number"&&!dirty.settings)S.offset=Math.round(cnum(v.offset,-3000,3000,0));
+    if(Array.isArray(v.badges)&&!dirty.settings)S.badges=v.badges.filter(function(x){return typeof x==="string"&&x.length<40}).slice(0,200);
+    if(v.game&&typeof v.game==="object"&&!dirty.settings)S.game=cleanGame(v.game,{bad:0});applyProf()});
   if(!fc){loaded.settings=true;DBSEEN.settings=snap.docs.length;after(true)}
 }
 var DBSEEN={};
@@ -1345,7 +1459,7 @@ function renderSync(){
   if(DB&&dbErr)t="Speichern in der Cloud hat gerade nicht geklappt. Die Daten bleiben auf diesem Gerät. Öffne die Seite später nochmal.";
   else if(DB&&dbReady())t="Gespeichert auf allen deinen Geräten (und Claude kann dein Tagebuch im Chat lesen).";
   else if(DB)t="Verbinde mit dem Speicher …";
-  if(lsErr)t="Achtung: Auf diesem Gerät kann gerade nicht gespeichert werden (Speicher voll oder privater Modus). Speichere unter „Meine Daten“ eine Sicherung.";
+  if(LSERR)t="Achtung: Auf diesem Gerät kann gerade nicht gespeichert werden (Speicher voll oder privater Modus). Speichere unter „Meine Daten“ eine Sicherung.";
   $("syncstat").textContent=t;
 }
 function initDB(){
@@ -1369,7 +1483,7 @@ function initDB(){
 // Im Tagesziel steckt schon ein geplantes Training je Tagestyp (aktiv, ohne Ruhe-Kalorien). Nur der Unterschied zur Realität zählt.
 var PLANNED_NET={ruhe:0,std:380,lang:830},EATBACK=.75,CUT=.5,REST_PER_H=95;
 var GA={days:{},at:0,status:"off",err:"",unwatch:null},MCP=null;
-try{GA.days=JSON.parse(localStorage.getItem("tagesrechner-garmin")||"{}")||{}}catch(e){GA.days={}}
+try{GA.days=cleanGa(JSON.parse(localStorage.getItem("tagesrechner-garmin")||"{}"))}catch(e){GA.days={}}
 function gaSave(){try{localStorage.setItem("tagesrechner-garmin",JSON.stringify(GA.days))}catch(e){}}
 function actNet(a){var n=a.kcal-a.min/60*REST_PER_H;return n>=30?n:0}
 function netOf(ds){var d=GA.days[ds];if(!d)return null;return d.acts.reduce(function(s,a){return s+actNet(a)},0)}
@@ -1410,7 +1524,7 @@ function onGarmin(ev){
   if(raw==null){GA.status="error";GA.err="Antwort nicht lesbar";renderGarmin();return}
   var byDate={};raw.map(normAct).filter(Boolean).forEach(function(a){(byDate[a.d]=byDate[a.d]||[]).push(a)});
   var changed=false,now=Date.now();
-  for(var i=-6;i<=0;i++){var ds=addDays(TODAY,i),fresh=(byDate[ds]||[]).slice(0,20),old=GA.days[ds],manual=old?old.acts.filter(function(a){return a.m}):[];
+  for(var i=-6;i<=0;i++){var ds=addDays(TODAY,i),fresh=cleanActs((byDate[ds]||[]).slice(0,20)),old=GA.days[ds],manual=old?old.acts.filter(function(a){return a.m}):[];
     var acts=fresh.concat(manual);
     if(!old||JSON.stringify(old.acts)!==JSON.stringify(acts)){GA.days[ds]={acts:acts,at:now};changed=true;writeGa(ds)}}
   GA.status="ok";GA.err="";GA.at=now;
@@ -1461,7 +1575,7 @@ function renderGarmin(){
     h("div",{},h("label",{for:"gf-min",text:"Dauer (Min.)"}),h("input",{type:"number",id:"gf-min",inputmode:"numeric",min:"1"})),
     h("div",{},h("label",{for:"gf-kcal",text:"Kalorien laut Uhr"}),h("input",{type:"number",id:"gf-kcal",inputmode:"numeric",min:"1"})),
     h("div",{class:"full"},h("button",{class:"btn grow",style:"width:100%",text:"Aktivität speichern",onclick:function(){
-      var mn=parseInt($("gf-min").value,10),kc=parseInt($("gf-kcal").value,10);if(!(mn>0)||!(kc>0)){$("gf-min").focus();return}
+      var mn=Math.round(pn($("gf-min").value)),kc=Math.round(pn($("gf-kcal").value));if(!(mn>0&&mn<=1440)||!(kc>0&&kc<=20000)){toast("Dauer (1 bis 1440 Min.) und Kalorien (bis 20000) prüfen.");$("gf-min").focus();return}
       var cur=GA.days[date]||{acts:[],at:0};cur.acts=cur.acts.concat([{id:"m"+uid(),n:$("gf-name").value.trim().slice(0,60)||"Training",t:"MANUAL",km:0,min:mn,kcal:kc,hr:0,d:date,m:1}]);cur.at=Date.now();GA.days[date]=cur;gaSave();writeGa(date);render()}})));
   if(typeof adExtra==="function")adExtra(box);
   box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sec sm",text:"Aktivität selbst eintragen",onclick:function(){form.classList.toggle("hide")}})));
@@ -1600,7 +1714,9 @@ function celebrate(msg,icon,more){
 }
 
 // ---------- Rendern ----------
-function renderNow(){renderHead();renderDiary();renderNut();renderProgress();renderGame()}
+var RENDERERR=0;
+function safely(f,name){try{f()}catch(e){RENDERERR++;try{console.error("Anzeige-Fehler in "+name+": "+(e&&e.message))}catch(x){}if(RENDERERR===1)recoveryBanner("Ein Teil der Anzeige konnte nicht aufgebaut werden. Deine Daten sind sicher. Lade die Seite neu, wenn etwas fehlt.",null)}}
+function renderNow(){safely(renderHead,"Kopf");safely(renderDiary,"Tagebuch");safely(renderNut,"Naehrwerte");safely(renderProgress,"Fortschritt");safely(renderGame,"Spiel")}
 function render(){renderNow()}
 function renderForce(){ATKUNTIL=0;clearTimeout(ATKTM);RPEND=false;renderNow()}
 function atkRelease(){ATKUNTIL=0;clearTimeout(ATKTM);if(RPEND){RPEND=false;renderNow()}}
@@ -1836,7 +1952,7 @@ function renderAddHead(){
   var c=$("slotchips");c.textContent="";SLOTKEYS.forEach(function(k){c.appendChild(h("button",{class:"chip"+(k===addSlot?" on":""),type:"button","aria-pressed":k===addSlot?"true":"false",text:SLOTS[k][0],onclick:function(){addSlot=k;renderAddHead()}}))});
   var on=c.querySelector(".on");if(on&&c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,on.offsetLeft-16-(c.clientWidth-on.offsetWidth)/2);
 }
-function pushEntry(o){if(!PRE){PRE=snapDay(date);setTimeout(function(){PRE=null},0)}var ne={id:uid(),slot:o.slot||addSlot,name:o.name,desc:o.desc||"",n:o.n,mult:o.mult||1,src:o.src||"db",nm:o.nm?1:0};(S.log[date]=S.log[date]||[]).push(ne);if(pxMode()&&tab!=="diary")setTab("diary");gameHit(ne)}
+function pushEntry(o){if(!PRE){PRE=snapDay(date);setTimeout(function(){PRE=null},0)}var ne={id:uid(),slot:o.slot||addSlot,name:o.name,desc:o.desc||"",n:o.n.map(function(x){return r3(cnum(x,0,100000,0))}),mult:cnum(o.mult,.25,100,1),src:o.src||"db",nm:o.nm?1:0};(S.log[date]=S.log[date]||[]).push(ne);if(pxMode()&&tab!=="diary")setTab("diary");gameHit(ne)}
 function renderRecents(){
   var seen={},list=[];
   Object.keys(S.log).sort().reverse().some(function(ds){S.log[ds].slice().reverse().some(function(e){var k=e.name+"|"+e.desc;if(!seen[k]){seen[k]=1;list.push(e)}return list.length>=8});return list.length>=8});
@@ -1850,7 +1966,7 @@ function norm(s){return String(s).toLowerCase().replace(/ß/g,"ss").normalize("N
 var FN=FOODS.map(function(f){return norm(f.n+" "+f.a)});
 var PRODS=null,PLOAD=null,PFAIL=false,PBC={},PNORM=[],MYP=[],dirtyProd={};
 var MKEYS=["ca","mg","zn","fe","k","se","jod","cu","d","a","b6","b12","folat","c","e"];
-try{MYP=JSON.parse(localStorage.getItem("tagesrechner-myprods")||"[]")||[]}catch(e){MYP=[]}
+try{MYP=cleanProds(JSON.parse(localStorage.getItem("tagesrechner-myprods")||"[]"))}catch(e){MYP=[]}
 function saveMyp(){try{localStorage.setItem("tagesrechner-myprods",JSON.stringify(MYP))}catch(e){}}
 function bcKey(c){return String(c).replace(/\D/g,"").replace(/^0+/,"")}
 function eanValid(c){c=String(c);if(!/^(\d{8}|\d{12,13})$/.test(c))return false;var d=c.split("").map(Number),chk=d.pop(),s=0;d.reverse().forEach(function(x,i){s+=x*(i%2?1:3)});return (10-s%10)%10===chk}
@@ -1893,8 +2009,8 @@ function addResult(r,g,desc){
 function resultRow(r){
   var ports=h("div",{class:"ports"});
   r.ports.forEach(function(p){ports.appendChild(h("button",{text:p[0]+" · "+fmt(r.v[0]*p[1]/100,0)+" kcal",onclick:function(){addResult(r,p[1],p[0])}}))});
-  var gi=h("input",{type:"number",inputmode:"decimal",min:"1",max:"3000",placeholder:"Menge","aria-label":"Menge in Gramm für "+r.name});
-  var gb=h("button",{class:"btn sec",text:"Hinzufügen",onclick:function(){var g=parseFloat(gi.value);if(!(g>0)){gi.focus();return}addResult(r,g,fmt(g,0)+" g")}});
+  var gi=h("input",{type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"Menge","aria-label":"Menge in Gramm für "+r.name});
+  var gb=h("button",{class:"btn sec",text:"Hinzufügen",onclick:function(){var g=pn(gi.value);if(!(g>0)){gi.focus();gi.setAttribute("aria-invalid","true");toast("Bitte eine Menge in Gramm eintragen, z. B. 150 oder 1,5.");return}if(g>5000){gi.focus();gi.setAttribute("aria-invalid","true");toast("Mehr als 5000 g auf einmal? Bitte prüfe die Menge.");return}addResult(r,g,fmt(g,0)+" g")}});
   return h("div",{class:"rrow"},h("div",{class:"rn"},r.name,r.nm?h("span",{class:"tagx",text:"ohne Mikros"}):null),h("div",{class:"rs",text:r.sub}),ports,h("div",{class:"gram"},gi,h("span",{class:"small muted",text:"g"}),gb));
 }
 function renderResults(){
@@ -1997,7 +2113,7 @@ function flushProd(){var ids=Object.keys(dirtyProd);dirtyProd={};ids.forEach(wri
 function onGarminDocs(snap){
   if(snap.metadata&&snap.metadata.fromCache)return;
   var changed=false;
-  snap.docs.forEach(function(d){var v=d.data();if(!v||!v.date||!Array.isArray(v.acts))return;v=copy(v);var cur=GA.days[v.date];
+  snap.docs.forEach(function(d){var v=d.data();if(!v||!isDs(v.date)||!Array.isArray(v.acts))return;v={date:v.date,acts:cleanActs(v.acts),at:cnum(v.at,0,4e12,0)};var cur=GA.days[v.date];
     if(!cur||(v.at||0)>(cur.at||0)){GA.days[v.date]={acts:v.acts,at:v.at||0};changed=true}});
   if(dbReady()){Object.keys(GA.days).forEach(function(ds){var s=snap.docs.filter(function(d){var v=d.data();return v&&v.date===ds})[0];if(!s||(GA.days[ds].at||0)>(s.data().at||0))writeGa(ds)})}
   if(changed){gaSave();render()}
@@ -2005,13 +2121,13 @@ function onGarminDocs(snap){
 function onProducts(snap){
   if(snap.metadata&&snap.metadata.fromCache)return;
   var list=[],ids={};
-  snap.docs.forEach(function(d){var v=d.data();if(v&&v.id&&v.name&&Array.isArray(v.v)){v=copy(v);list.push(v);ids[v.id]=1}});
+  cleanProds(snap.docs.map(function(d){return d.data()})).forEach(function(v){list.push(v);ids[v.id]=1});
   MYP.forEach(function(m){if(!ids[m.id]){list.push(m);dirtyProd[m.id]=1}});
   MYP=list;saveMyp();if(dbReady())flushProd();
 }
 function showProductForm(init){
   var box=showScan(),F={};
-  function fld(key,label,type,val,full,step){var i=h("input",{type:type,id:"pf-"+key,value:val==null||val===0||val===""?"":String(val),step:step||"any",inputmode:type==="number"?"decimal":"text"});F[key]=i;return h("div",{class:full?"full":""},h("label",{for:"pf-"+key,text:label}),i)}
+  function fld(key,label,type,val,full,step){var i=h("input",{type:"text",id:"pf-"+key,value:val==null||val===0||val===""?"":String(val),autocomplete:"off",inputmode:type==="number"?"decimal":"text"});F[key]=i;return h("div",{class:full?"full":""},h("label",{for:"pf-"+key,text:label}),i)}
   box.appendChild(h("div",{style:"font-weight:700",text:"Eigenes Produkt"}));
   if(init.msg)box.appendChild(h("div",{class:"small muted",text:init.msg}));
   var form=h("div",{class:"form2"},fld("name","Name","text",init.name,true),
@@ -2022,12 +2138,12 @@ function showProductForm(init){
   var st=h("div",{class:"small",role:"alert",style:"color:var(--low-ink);font-weight:600;margin-top:6px"});
   box.appendChild(st);
   box.appendChild(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn grow",text:"Speichern und hinzufügen",onclick:function(){
-    var name=F.name.value.trim(),k=parseFloat(F.kcal.value);
+    var name=F.name.value.trim(),k=pn(F.kcal.value);
     if(!name){st.textContent="Gib dem Produkt einen Namen.";return}
-    if(!(k>=0)){st.textContent="Gib die kcal pro 100 g ein.";return}
-    var g=parseFloat(F.eat.value);if(!(g>0)){st.textContent="Gib an, wie viel Gramm du gegessen hast.";return}
-    var v=[k,num(F.prot.value),num(F.carb.value),num(F.fat.value),num(F.fiber.value)];while(v.length<20)v.push(0);
-    var p={id:"p"+uid(),k:"p",bc:F.bc.value.replace(/\D/g,""),name:name.slice(0,70),v:v,sg:num(F.sg.value)};
+    if(!(k>=0&&k<=1000)){st.textContent="Gib die kcal pro 100 g ein (0 bis 1000).";return}
+    var g=pn(F.eat.value);if(!(g>0&&g<=5000)){st.textContent="Gib an, wie viel Gramm du gegessen hast (bis 5000 g).";return}
+    var v=[k,num(pn(F.prot.value)),num(pn(F.carb.value)),num(pn(F.fat.value)),num(pn(F.fiber.value))].map(function(x){return Math.min(x,1000)});while(v.length<20)v.push(0);
+    var p={id:"p"+uid(),k:"p",bc:F.bc.value.replace(/\D/g,""),name:name.slice(0,70),v:v,sg:Math.min(5000,num(pn(F.sg.value)))};
     addMyProduct(p);addResult(resFromMy(p),g,fmt(g,0)+" g");
   }})));
 }
@@ -2051,7 +2167,7 @@ function renderEdit(){
   var m=e.mult||1,n=eN(e);$("edmult").textContent="×"+fmt(m,2);
   var g=$("ednut");g.textContent="";[["kcal",n[0]],["Protein",n[IX.prot]],["KH",n[IX.carb]],["Fett",n[IX.fat]]].forEach(function(x){g.appendChild(h("div",{},h("b",{text:fmt(x[1],0)}),h("span",{text:x[0]+(x[0]==="kcal"?"":" g")})))});
 }
-function editMult(d){var e=findEntry(editId);if(!e)return;e.mult=Math.max(.25,Math.round(((e.mult||1)+d)*100)/100);commitDay(date);renderEdit()}
+function editMult(d){var e=findEntry(editId);if(!e)return;e.mult=Math.min(100,Math.max(.25,Math.round(((e.mult||1)+d)*100)/100));commitDay(date);renderEdit()}
 
 // ---------- KI (sample) ----------
 var SAMPLE=null,CAN_IMG=false;
@@ -2078,7 +2194,9 @@ function renderThumbs(){
   var t=$("thumbs");t.textContent="";
   photos.forEach(function(p,i){t.appendChild(h("div",{},h("img",{src:p.url,alt:"Foto"}),h("button",{text:"×","aria-label":"Foto entfernen",onclick:function(){URL.revokeObjectURL(p.url);photos.splice(i,1);renderThumbs()}})))});
 }
-function num(x){x=Number(x);return isFinite(x)&&x>=0?x:0}
+function num(x){x=Number(x);return isFinite(x)&&x>=0?Math.min(x,100000):0}
+// Zahl aus Texteingabe: Komma oder Punkt, 1.500,5 oder 1,5; ungültig = NaN (nie 0 oder Infinity)
+function pn(s){s=String(s==null?"":s).trim();if(s.indexOf(",")>=0&&s.indexOf(".")>=0)s=s.replace(/\./g,"");s=s.replace(",",".");if(!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))return NaN;var v=Number(s);return isFinite(v)?v:NaN}
 var QR={round:0,qs:[],ans:[],busy:false},QMAX=3;
 function qClean(r){
   var qs=(r&&Array.isArray(r.fragen))?r.fragen:[];
@@ -2113,7 +2231,7 @@ function runEstimate(isRefine){
   var opts={modelTier:"default"};if(photos.length&&CAN_IMG)opts.images=photos.map(function(p){return p.blob});
   SAMPLE.json(prompt,opts).then(function(r){
     if(gen!==QR.gen)return;
-    var items=(r&&r.items)||[];
+    var items=(r&&Array.isArray(r.items)?r.items:[]).slice(0,25);
     pending=items.filter(function(i){return i&&i.name}).map(function(i){return{name:String(i.name).slice(0,60),desc:String(i.portion||"").slice(0,80),n:NK.map(function(k){return num(i[k])}),mult:1,src:"ai"}});
     QR.qs=QR.round>=QMAX?[]:qClean(r);QR.ans=[];
     $("aistat").textContent=pending.length?"Prüfe die Schätzung."+(QR.qs.length?" Mit ein paar Antworten wird sie genauer.":" Ändere sie mit − / + und füge sie dann hinzu.")+(r.confidence?" Sicherheit: "+String(r.confidence).slice(0,10)+(QR.round?" (Runde "+(QR.round+1)+")":"")+".":""):"Ich konnte nichts erkennen. Beschreib es genauer oder nutze die Suche.";
@@ -2143,7 +2261,7 @@ function renderPending(hint){
   var box=$("airesult");box.textContent="";if(!pending.length)return;
   pending.forEach(function(e,i){
     box.appendChild(h("div",{class:"pitem"},h("div",{class:"nm"},h("b",{text:e.name}),h("span",{class:"small muted",text:e.desc+(e.mult!==1?" ×"+fmt(e.mult,2):"")})),
-      h("div",{class:"step"},h("button",{text:"−","aria-label":"weniger",onclick:function(){e.mult=Math.max(.25,e.mult-.25);renderPending(hint)}}),h("button",{text:"+","aria-label":"mehr",onclick:function(){e.mult+=.25;renderPending(hint)}}),h("button",{text:"×","aria-label":"entfernen",onclick:function(){pending.splice(i,1);renderPending(hint)}})),
+      h("div",{class:"step"},h("button",{text:"−","aria-label":"weniger",onclick:function(){e.mult=Math.max(.25,e.mult-.25);renderPending(hint)}}),h("button",{text:"+","aria-label":"mehr",onclick:function(){e.mult=Math.min(100,e.mult+.25);renderPending(hint)}}),h("button",{text:"×","aria-label":"entfernen",onclick:function(){pending.splice(i,1);renderPending(hint)}})),
       h("b",{text:fmt(e.n[0]*e.mult,0)+" kcal"})));
   });
   var tot=pending.reduce(function(a,e){return a+e.n[0]*e.mult},0),pp=pending.reduce(function(a,e){return a+e.n[1]*e.mult},0);
@@ -2228,7 +2346,7 @@ $("eddel").onclick=function(){var sn=snapDay(date);S.log[date]=entries(date).fil
 var qt=0;$("q").oninput=function(){clearTimeout(qt);qt=setTimeout(renderResults,120)};
 $("dexp").onclick=exportData;
 $("profbtn").onclick=function(){openProfile(false)};
-$("dimp").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{importData(JSON.parse(String(r.result)));$("dmsg").textContent="Sicherung geladen."}catch(e){$("dmsg").textContent="Das hat nicht geklappt: "+(e&&e.message||"Datei nicht lesbar")}};r.onerror=function(){$("dmsg").textContent="Datei nicht lesbar."};r.readAsText(f)};
+$("dimp").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;if(f.size>30000000){$("dmsg").textContent="Die Datei ist viel zu groß für eine Sicherung.";return}var r=new FileReader();r.onload=function(){try{var bad=importData(JSON.parse(String(r.result)));$("dmsg").textContent="Sicherung geladen."+(bad?" ("+bad+" unlesbare Stellen wurden weggelassen.)":"")}catch(e){$("dmsg").textContent="Das hat nicht geklappt: "+(e&&e.message||"Datei nicht lesbar")}};r.onerror=function(){$("dmsg").textContent="Datei nicht lesbar."};r.readAsText(f)};
 $("selfadd").onclick=function(){showProductForm({})};
 $("bcfile").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(f)scanFile(f)};
 $("lblfile").onchange=function(ev){var f=ev.target.files[0];ev.target.value="";if(f)readLabel(f)};
@@ -2242,7 +2360,7 @@ $("analyze").onclick=analyze;$("askai").onclick=askAI;
 $("offm").onclick=function(){S.offset=Math.max(PROF()?-1500:-400,S.offset-50);persistSettings();render()};
 $("offp").onclick=function(){S.offset=Math.min(PROF()?1500:400,S.offset+50);persistSettings();render()};
 $("wdate").value=TODAY;
-$("wform").onsubmit=function(e){e.preventDefault();var d=$("wdate").value,w=parseFloat($("wval").value);if(!d||isNaN(w))return;
+$("wform").onsubmit=function(e){e.preventDefault();var d=$("wdate").value,w=pn($("wval").value);if(!isDs(d)){toast("Bitte ein gültiges Datum wählen.");return}if(!(w>=20&&w<=400)){toast("Bitte ein Gewicht zwischen 20 und 400 kg eintragen, z. B. 72,5.");$("wval").focus();return}w=Math.round(w*10)/10;
   S.weights=S.weights.filter(function(x){return x.d!==d});S.weights.push({d:d,w:w});S.weights.sort(function(a,b){return a.d<b.d?-1:1});$("wval").value="";persistWeight(d);var fresh=checkBadges();render();if(fresh.length)celebrate("Neues Abzeichen: "+fresh[0].t,fresh[0].icon)};
 /*GAME-JS-START*/
 // =====================================================================
@@ -4272,10 +4390,32 @@ function voiceStandalone(){
 
 
 /*GAME-JS-END*/
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&iso(new Date())!==TODAY){try{location.reload()}catch(e){}}});
-buildPresets();
-if(S.badges==null&&!window.claude)S.badges=unlockedIds();
-setTab("diary");render();renderSync();initAI();initDict();initDB();initGarmin();
+// Mitternacht bei offener App: TODAY wird per Takt, beim Zurückkehren und bei Fokus neu gelesen (nicht während Angriff oder offenem Dialog)
+function dayRoll(){
+  var n=iso(new Date());if(n===TODAY)return;
+  if(!$("addscrim").classList.contains("hide")||!$("editscrim").classList.contains("hide")||Date.now()<ATKUNTIL)return;
+  var was=(date===TODAY);TODAY=n;if(was)date=TODAY;
+  $("wdate").value=TODAY;GMC=null;renderForce();
+  if(MCP){try{startWatch()}catch(e){}}
+}
+setInterval(dayRoll,30000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")dayRoll()});
+window.addEventListener("focus",dayRoll);window.addEventListener("pageshow",dayRoll);
+// zweiter Tab: Änderungen des anderen Tabs übernehmen statt sie später zu überschreiben
+window.addEventListener("storage",function(e){
+  if(e.key!==KEY||!e.newValue)return;
+  var raw;try{raw=JSON.parse(e.newValue)}catch(x){return}
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return;
+  var T=sanitizeInto({},raw,{bad:0});
+  ["log","weights","offset","override","done","fx","badges","game"].forEach(function(k){S[k]=T[k]});
+  GMC=null;applyProf();render();
+});
+function safeInit(f,name){try{f()}catch(e){try{console.error("Start-Fehler in "+name+": "+(e&&e.message))}catch(x){}}}
+safeInit(buildPresets,"presets");
+safeInit(function(){if(S.badges==null&&!window.claude)S.badges=unlockedIds()},"badges");
+safeInit(function(){setTab("diary")},"tab");render();safeInit(renderSync,"sync");
+safeInit(initAI,"ai");safeInit(initDict,"dict");safeInit(initDB,"db");safeInit(initGarmin,"garmin");
+if(RECOV)recoveryBanner(RECOV.msg,RECOV.raw);
 })();
 </script>
 </body>
