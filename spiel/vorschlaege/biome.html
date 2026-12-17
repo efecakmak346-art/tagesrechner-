@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Vorschläge: Biome</title>
+<style>body{margin:0;background:#17141f}canvas{image-rendering:pixelated;display:block}</style>
+<canvas id="c" width="960" height="540"></canvas>
+<!-- Der freigegebene Kachel-Maler bleibt unverändert: hier werden nur seine Farben und Dinge ausgetauscht.
+     Aufruf: biome.html?b=wald&v=a  (b: wald wueste schnee strand gebirge ruine vulkan, v: a oder b) -->
+<script src="../kacheln.js"></script>
+<script src="../licht.js"></script>
+<script>
+var wahl = new URLSearchParams(location.search), B = wahl.get("b") || "wald", V = wahl.get("v") || "a";
+function R(r, g, b) { return rampe([r, g, b]); }
+
+// ---------- neue Dinge (Fußpunkt unten Mitte, Licht oben links) ----------
+function kaktus(s) { return ding(96, 176, function (f) {
+  var G = R(62, 128, 72);
+  function saeule(x, y, b, h) { f(G[2], x, y + 4, b, h - 4); f(G[2], x + 3, y, b - 6, 6); f(G[3], x + 2, y + 5, Math.round(b * .3), h - 8); f(G[1], x + Math.round(b * .65), y + 5, Math.round(b * .35), h - 6); for (var j = y + 10; j < y + h - 4; j += 12) { f(G[4], x + 3, j, 2, 2); f(G[0], x + b - 4, j + 5, 2, 2); } }
+  saeule(36, 24 + s * 16, 24, 146 - s * 16);
+  saeule(12, 62 + s * 10, 16, 54); f(G[2], 24, 100 + s * 10, 14, 16); f(G[1], 24, 112 + s * 10, 14, 4);
+  saeule(68, 46 + s * 24, 16, 56); f(G[2], 58, 86 + s * 24, 14, 16); f(G[1], 58, 98 + s * 24, 14, 4);
+  if (s) { bueschel(f, 48, 24 + s * 16, 6, BLUETEN[1]); }
+}, 170, [[20, 4, 40, 14]]); }
+function palme(s) { return ding(240, 300, function (f) {
+  var H = R(140, 108, 68), L = R(64, 138, 62), i, k;
+  for (i = 0; i < 20; i++) { var y = 286 - i * 10, x = 112 + Math.round(Math.sin(i / 14) * (s ? -30 : 26)); f(H[2], x, y - 8, 20, 11); f(H[3], x, y - 8, 6, 11); f(H[1], x + 13, y - 8, 7, 11); f(H[0], x, y + 1, 20, 2); }
+  var cx = 122 + Math.round(Math.sin(19 / 14) * (s ? -30 : 26)), cy = 86;
+  [[-100, 10, 0], [-76, -44, 1], [-10, -66, 0], [66, -50, 1], [100, 6, 0], [-64, 46, 1], [70, 44, 0]].forEach(function (z, n) {
+    for (k = 0; k <= 24; k++) { var t = k / 24, px = Math.round(cx + z[0] * t), py = Math.round(cy + z[1] * t + 26 * t * t), br = Math.round(14 * (1 - t) + 4);
+      f(L[n % 2 ? 1 : 2], px - br, py - 3, br * 2, 7); f(L[3], px - br, py - 4, br, 2); f(L[0], px - 2, py + 4, br, 2); }
+  });
+  [[-12, 4], [6, 8], [-2, -6]].forEach(function (n) { bueschel(f, cx + n[0], cy + n[1], 9, R(118, 82, 46)); });
+}, 290, [[30, 6, 80, 26], [6, 0, 26, 9]]); }
+function totbaum(s) { return ding(192, 250, function (f) {
+  var H = s ? R(52, 40, 46) : R(120, 100, 84);
+  function ast(x, y, dx, dy, b) { var n = Math.ceil(Math.hypot(dx, dy) / 3); for (var i = 0; i <= n; i++) { var w = Math.max(2, Math.round(b * (1 - .65 * i / n))), px = Math.round(x + dx * i / n - w / 2), py = Math.round(y + dy * i / n); f(H[2], px, py, w, 5); f(H[3], px, py, 2, 5); f(H[1], px + w - Math.ceil(w / 3), py, Math.ceil(w / 3), 5); } }
+  ast(96, 240, 0, -120, 30); ast(96, 130, -62, -56, 18); ast(34, 74, -18, -36, 8); ast(60, 92, -4, -48, 8); ast(96, 124, 56, -70, 17); ast(152, 54, 24, -18, 7); ast(130, 82, 40, -4, 7); ast(96, 122, -6, -92, 14); ast(92, 70, 24, -44, 8);
+  f(H[2], 74, 236, 16, 8); f(H[1], 104, 236, 18, 8); if (s) { f("#f27a2a", 92, 196, 3, 14); f("#ffd23c", 93, 200, 1, 6); }
+}, 244, [[24, 4, 60, 18], [6, 0, 30, 9]]); }
+function mauer(s) { return ding(96, 132, function (f) {
+  var S = R(128, 124, 132), oben = s === 2 ? 20 : s === 1 ? 62 : 40;
+  for (var y = oben, z = 0; y < 126; y += 14, z++) for (var x = -(z % 2) * 16; x < 96; x += 32) {
+    var a = Math.max(0, x), b = Math.min(96, x + 31) - a;
+    if (z === 0 && streu(x, s, 9) > .5) continue;
+    f(S[2], a, y, b, 13); f(S[3], a, y, b, 3); f(S[1], a, y + 10, b, 3); f(S[0], a + b - 2, y, 2, 13);
+    if (streu(a, y, 77) > .72) f(MOOS[2], a + 2, y, Math.min(14, b - 4), 4);
+  }
+}, 126, [[10, 0, 56, 12]]); }
+function saeule(s) { return ding(80, 190, function (f) {
+  var S = R(188, 180, 164), top = s ? 80 : 16;
+  f(S[2], 24, top, 32, 160 - top); f(S[3], 27, top, 7, 160 - top); f(S[1], 44, top, 12, 160 - top);
+  [30, 38, 49].forEach(function (x) { f(S[0], x, top + 4, 2, 154 - top); });
+  f(S[2], 14, 160, 52, 14); f(S[3], 14, 160, 52, 4); f(S[1], 14, 170, 52, 6); f(S[2], 8, 174, 64, 12); f(S[1], 8, 182, 64, 4);
+  if (s) { f(S[4], 24, 78, 14, 6); f(S[2], 38, 72, 10, 10); f(MOOS[2], 24, 84, 20, 5); } else { f(S[2], 16, 6, 48, 14); f(S[3], 16, 6, 48, 4); f(S[1], 16, 16, 48, 4); }
+}, 184, [[14, 2, 40, 12]]); }
+function kristall(s, farbe) { return ding(64, 90, function (f) {
+  var K = farbe;
+  [[22, 14, 18, 66], [8, 42, 14, 40], [40, 32 + s * 8, 14, 50]].forEach(function (k) {
+    for (var j = 0; j < k[3]; j++) { var w = j < 12 ? Math.max(2, Math.round(k[2] * j / 12)) : k[2], x = k[0] + Math.round((k[2] - w) / 2); f(K[2], x, k[1] + j, w, 1); f(K[4], x, k[1] + j, Math.max(1, w >> 2), 1); f(K[1], x + Math.round(w * .6), k[1] + j, w - Math.round(w * .6), 1); }
+  });
+}, 84, [[6, 0, 24, 8]]); }
+// Schnee: auf alles, was nach oben zeigt, eine weiße Kappe
+function verschneit(c, dick) {
+  var g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height).data;
+  function a(x, y) { return y < 0 ? 0 : d[(y * c.width + x) * 4 + 3]; }
+  for (var x = 0; x < c.width; x++) for (var y = 0; y < c.height; y++) {
+    if (!a(x, y)) continue;
+    var i = (y * c.width + x) * 4, oben = !a(x, y - 1), hellKante = y > 2 && d[i] + d[i + 1] + d[i + 2] < 120 && a(x, y - 2);
+    if (oben) { var n = dick + Math.floor(streu(x >> 2, y >> 3, 5) * dick); for (var k = 1; k <= n && a(x, y + k); k++) { g.fillStyle = k > n - 2 ? "#b8cce8" : "#f4f8ff"; g.fillRect(x, y + k, 1, 1); } }
+  }
+  return c;
+}
+function platz(c, y) { c.fussY = y; return c; }
+
+// ---------- Biome: Farben, Gegenstände, Karte ----------
+var karte, dinge = [], licht = [], titel, helden = [[430, 330, "unten"], [620, 470, "seite"]];
+function leer(z) { var k = []; for (var y = 0; y < 12; y++) k.push(new Array(20).fill(z)); return k; }
+function r(z, x, y, b, h) { for (var j = y; j < y + h; j++) for (var i = x; i < x + b; i++) if (karte[j] && i < 20) karte[j][i] = z; }
+function d(bild, x, y) { dinge.push({ bild: bild, x: x, y: y }); }
+function streuDinge(mache, orte) { orte.forEach(function (o, i) { d(mache(i), o[0], o[1]); }); }
+var zwei = V === "b";
+karte = leer(".");
+
+if (B === "wald") {
+  titel = zwei ? "Wald B: Herbstwald, goldenes Licht" : "Wald A: tiefer Nadelwald";
+  if (zwei) { GRAS = R(128, 112, 48); HALM = R(176, 140, 56); WALD = R(104, 70, 40); MOOS = R(150, 104, 44); LAUB = R(214, 120, 44); LAUB2 = R(176, 70, 40); TANNE = R(52, 90, 50); }
+  else { GRAS = R(44, 92, 56); WALD = R(28, 62, 46); HALM = R(62, 118, 64); }
+  r(":", 0, 0, 6, 12); r(":", 14, 0, 6, 12); r(",", 8, 0, 2, 12); r(",", 8, 6, 8, 2); r("m", 4, 8, 1, 1); r("m", 15, 3, 1, 1); r("W", 2, 9, 3, 2);
+  if (zwei) { streuDinge(function () { return DINGE.baum(); }, [[110, 440], [860, 380]]); streuDinge(function (i) { return DINGE.tanne(i % 3); }, [[230, 250], [720, 200], [950, 560], [40, 260]]); }
+  else streuDinge(function (i) { return DINGE.tanne(i % 3); }, [[60, 280], [200, 230], [100, 470], [270, 420], [720, 250], [880, 290], [800, 470], [930, 540], [640, 190]]);
+  d(DINGE.stumpf(), 300, 520); d(DINGE.busch(), 560, 180); d(DINGE.busch(), 620, 210); d(DINGE.fels(), 300, 150);
+  licht = [[440, 300, 140, 20], [200, 500, 100, 12]];
+} else if (B === "wueste") {
+  titel = zwei ? "Wüste B: rote Felsenwüste" : "Wüste A: heller Sand mit Oase";
+  if (zwei) { GRAS = R(186, 110, 70); HALM = R(150, 112, 62); ERDE = R(132, 62, 46); FELS = R(160, 82, 62); WEG = R(214, 150, 98); r("K", 0, 0, 20, 3); r("T", 9, 0, 2, 3); }
+  else { GRAS = R(222, 190, 124); HALM = R(172, 150, 84); ERDE = R(170, 128, 80); FELS = R(176, 146, 110); WEG = R(204, 164, 104); r("W", 13, 2, 5, 4); r("F", 12, 6, 2, 1); }
+  r(",", 0, 8, 20, 2);
+  streuDinge(function (i) { return kaktus(i % 2); }, [[110, 270], [250, 520], [880, 520]]);
+  if (!zwei) { d(palme(0), 600, 260); d(palme(1), 920, 310); d(palme(0), 700, 120); } else { streuDinge(function () { return totbaum(0); }, [[760, 340], [200, 200]]); streuDinge(function (i) { return kaktus(i % 2); }, [[640, 220], [930, 250]]); }
+  streuDinge(function () { return DINGE.fels(); }, [[330, 220], [360, 250], [760, 560], [170, 560]]);
+  UMGEBUNG.schleier = .7;
+} else if (B === "schnee") {
+  titel = zwei ? "Schnee B: Eisnacht (blau, Eiskristalle)" : "Schnee A: heller Wintertag";
+  GRAS = R(214, 226, 240); HALM = R(170, 190, 196); WALD = R(176, 196, 222); MOOS = R(236, 244, 250); LAUBERDE = R(150, 160, 176); ERDE = R(128, 120, 140); WEG = R(170, 176, 196); WASSER = R(120, 180, 214); FELS = R(150, 156, 176); TANNE = R(44, 92, 84); BLUETEN = [R(255, 255, 255), R(190, 220, 255), R(255, 255, 255), R(190, 220, 255), R(255, 255, 255)];
+  r(":", 15, 0, 5, 12); r(",", 0, 6, 20, 2); r("W", 3, 8, 6, 3); r("K", 0, 0, 9, 2);
+  [[800, 250], [900, 330], [760, 470], [880, 560], [70, 280]].forEach(function (p, i) { d(platz(verschneit(DINGE.tanne(i % 3), 5), [410, 438, 402][i % 3]), p[0], p[1]); });
+  [[300, 200], [340, 230], [600, 150]].forEach(function (p) { d(platz(verschneit(DINGE.busch(), 7), 44), p[0], p[1]); });
+  [[560, 540], [120, 560]].forEach(function (p) { d(platz(verschneit(DINGE.fels(), 6), 43), p[0], p[1]); });
+  if (zwei) { streuDinge(function (i) { return kristall(i % 2, R(120, 200, 240)); }, [[520, 200], [640, 280], [200, 260], [660, 560]]); UMGEBUNG.farbe = "#8ca0dc"; }
+  UMGEBUNG.schleier = .6;
+} else if (B === "strand") {
+  titel = zwei ? "Strand B: Abendrot" : "Strand A: heller Mittag";
+  GRAS = R(230, 204, 146); HALM = R(96, 150, 78); ERDE = R(176, 140, 94); WEG = R(196, 170, 120); WASSER = zwei ? R(92, 96, 170) : R(40, 164, 190);
+  r("W", 12, 0, 8, 12); r("W", 10, 8, 2, 4); r("W", 11, 4, 1, 4); r("b", 12, 6, 4, 2); r(",", 0, 6, 12, 2);
+  d(palme(0), 110, 260); d(palme(1), 330, 210); d(palme(0), 160, 520); d(DINGE.fels(), 470, 190); d(DINGE.fels(), 520, 540); d(DINGE.stumpf(), 300, 500); d(DINGE.busch(), 60, 420); d(DINGE.busch(), 250, 180);
+  if (zwei) { UMGEBUNG.farbe = "#ffb48c"; }
+  UMGEBUNG.schleier = .5;
+} else if (B === "gebirge") {
+  titel = zwei ? "Gebirge B: grüne Almwiese unter Fels" : "Gebirge A: karger Stein";
+  if (!zwei) { GRAS = R(126, 124, 124); HALM = R(120, 132, 88); ERDE = R(100, 92, 96); WEG = R(170, 156, 134); }
+  else { GRAS = R(86, 146, 70); ERDE = R(108, 100, 108); }
+  r("K", 0, 0, 20, 3); r("T", 9, 0, 2, 3); r("K", 14, 6, 6, 2); r(",", 9, 3, 2, 9); r("W", 1, 8, 4, 3); r("F", 12, 4, 2, 1);
+  streuDinge(function () { return DINGE.fels(); }, [[100, 230], [150, 250], [330, 190], [700, 230], [760, 500], [820, 530], [300, 540], [880, 220]]);
+  streuDinge(function (i) { return DINGE.tanne(i % 3); }, zwei ? [[60, 380], [740, 300], [900, 540]] : [[900, 540]]);
+  if (!zwei) streuDinge(function () { return totbaum(0); }, [[190, 420]]);
+} else if (B === "ruine") {
+  titel = zwei ? "Burgruine B: überwachsen" : "Burgruine A: Steinhof";
+  if (zwei) { GRAS = R(70, 118, 64); FELS = R(132, 128, 120); WEG = R(150, 144, 136); ERDE = R(104, 96, 92); r(":", 0, 0, 5, 12); r("F", 14, 9, 3, 1); }
+  else { GRAS = R(118, 112, 118); HALM = R(104, 122, 82); MOOS = R(96, 128, 84); WEG = R(158, 146, 128); ERDE = R(92, 82, 86); }
+  r(",", 8, 0, 4, 12); r(",", 4, 4, 12, 4); r("K", 0, 0, 6, 2); r("K", 14, 0, 6, 2);
+  streuDinge(function (i) { return mauer([2, 0, 1, 0, 2, 1][i]); }, [[48, 230], [144, 230], [240, 230], [720, 230], [816, 230], [912, 230]]);
+  streuDinge(function (i) { return saeule([0, 1, 0, 1][i]); }, [[250, 340], [710, 340], [250, 530], [710, 530]]);
+  d(mauer(1), 60, 500); d(mauer(0), 890, 450); d(DINGE.fels(), 560, 190); d(DINGE.fels(), 140, 300);
+  if (zwei) { d(DINGE.baum(), 880, 560); streuDinge(function () { return DINGE.busch(); }, [[190, 250], [760, 250], [300, 540], [660, 380]]); }
+  else UMGEBUNG.farbe = "#d8d0e8";
+} else {
+  titel = zwei ? "Vulkan B: Aschefeld mit Glutkristallen" : "Vulkan A: Lavaströme";
+  GRAS = R(62, 50, 58); HALM = R(110, 70, 56); WALD = R(48, 38, 48); ERDE = R(78, 44, 44); FELS = R(86, 72, 84); WEG = R(116, 92, 90); WASSER = R(232, 104, 30); SCHAUM = R(255, 210, 90); MOOS = R(150, 60, 36);
+  BLUETEN = [R(255, 160, 40), R(255, 90, 40), R(255, 220, 90), R(255, 120, 40), R(255, 180, 60)];
+  if (!zwei) { r("W", 13, 0, 3, 12); r("W", 2, 8, 6, 3); r("b", 13, 6, 3, 2); r(",", 0, 6, 13, 2); r(",", 16, 6, 4, 2); r("K", 0, 0, 13, 2); }
+  else { r("K", 0, 0, 20, 3); r("T", 9, 0, 2, 3); r(",", 9, 3, 2, 9); r("W", 15, 8, 3, 2); r("F", 4, 8, 2, 1); streuDinge(function (i) { return kristall(i % 2, R(240, 90, 40)); }, [[220, 260], [700, 270], [840, 500], [120, 540], [330, 520]]); }
+  streuDinge(function () { return totbaum(1); }, [[100, 300], [330, 210], [880, 300], [760, 560]]);
+  streuDinge(function () { return DINGE.fels(); }, [[240, 180], [560, 200], [520, 560], [580, 540]]);
+  UMGEBUNG.farbe = "#f0c8b4"; UMGEBUNG.schleier = .3;
+}
+
+var ninja = {}, offen = 2;
+["unten", "seite"].forEach(function (n) { var i = new Image(); i.onload = function () { if (!--offen) male(); }; i.src = "../grafik/ninja_lauf_" + n + ".png"; ninja[n] = i; });
+function male() {
+  helden.forEach(function (h) { d(heldMitLicht(ninja[h[2]], 0, 0), h[0], h[1]); });
+  var g = document.getElementById("c").getContext("2d");
+  g.imageSmoothingEnabled = false;
+  zeichneSzene(g, function (x, y) { return karte[Math.max(0, Math.min(11, y))][Math.max(0, Math.min(19, x))]; }, 960, 576, dinge, licht, 0, 0);
+  g.fillStyle = "#17141f"; g.fillRect(0, 512, 960, 28);
+  g.fillStyle = "#f2e9d8"; g.font = "bold 16px monospace"; g.fillText(titel, 12, 531);
+}
+</script>

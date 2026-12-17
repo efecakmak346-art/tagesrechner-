@@ -2,7 +2,12 @@
 // Braucht: held.js (bewegeHeld, blickNach), pfad.js (findePfad, sichtfrei), animdaten.js (ANIM).
 var REICHWEITE = 78, WAFFE_WEG = 4, WIEDER_DA = 5, GRUPPE_NEU = 25;
 var GEGNER_ARTEN = {
-  skelett: { name: "Skelett", bild: "skelett", leben: 40, schaden: [3, 6], tempo: 85, sicht: 250, reich: 72, ausholen: .45, erholen: .4, pause: 1, funken: "#e8dcb8", ep: 12 }
+  skelett: { name: "Skelett", bild: "skelett", leben: 40, schaden: [3, 6], tempo: 85, sicht: 250, reich: 72, ausholen: .45, erholen: .4, pause: 1, funken: "#e8dcb8", ep: 12, gang: "wippen", tod: "fallen" },
+  // Vorschläge (nur mit ?gruppen=neu im Spiel)
+  schleim: { name: "Schleim", bild: "schleim", leben: 30, schaden: [2, 5], tempo: 60, sicht: 220, reich: 64, ausholen: .6, erholen: .5, pause: 1.2, funken: "#8ae07a", ep: 9, gang: "huepfen", tod: "aufloesen" },
+  pilz: { name: "Pilz", bild: "pilz", leben: 55, schaden: [4, 7], tempo: 55, sicht: 200, reich: 70, ausholen: .7, erholen: .5, pause: 1.4, funken: "#f27a5a", ep: 15, gang: "beine", tod: "fallen" },
+  fledermaus: { name: "Fledermaus", bild: "fledermaus", leben: 18, schaden: [2, 4], tempo: 140, sicht: 300, reich: 64, ausholen: .3, erholen: .3, pause: .8, funken: "#b07ae0", ep: 8, gang: "schweben", tod: "zerfallen" },
+  geist: { name: "Geist", bild: "geist", leben: 45, schaden: [5, 9], tempo: 70, sicht: 260, reich: 72, ausholen: .55, erholen: .5, pause: 1.3, funken: "#cfe8ff", ep: 18, gang: "schweben", tod: "aufloesen" }
 };
 
 function neueLage(zufall) {

@@ -179,7 +179,7 @@ const ganz = () => { const h = neuerHeld(500, 500); h.besitz = B.neuerBesitz(); 
   assert(a.leben < a.max && b.leben < b.max && !h.schlag, "Wirbel trifft beide");
 }
 
-for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "kampf", "beute", "stufen", "hud", "spiel"]) {
+for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "bewegung", "kampf", "beute", "stufen", "hud", "spiel"]) {
   for (const m of fs.readFileSync(path.join(__dirname, f + ".js"), "utf8").matchAll(/^(?:function\s+|var\s+)(\w+)/gm)) {
     assert(!namen[m[1]], m[1] + " doppelt: " + namen[m[1]] + " und " + f); namen[m[1]] = f;
   }

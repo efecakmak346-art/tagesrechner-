@@ -9,7 +9,7 @@ Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kle
 - [x] D: HUD (Kugeln, Gürtel 1–4, Fertigkeitenleiste, Erfahrungsleiste)
 - [x] E: Gold, Gegenstände (weiß/blau/gelb/goldbraun), Inventar, Ausrüstung, Beute
 - [x] F: Stufen, Attribute, Fertigkeitenbaum mit 6 Fertigkeiten
-- [ ] Teil 2: Vorschläge in `vorschlaege/` + `VORSCHLAEGE.md` (HUD, Fenster, Gegner, Biome)
+- [x] Teil 2: `VORSCHLAEGE.md` (HUD, Fenster, Gegner, Biome)
 - [ ] Verbesserungsphase bis mindestens 20:00 (mit `date` prüfen), dann Abschlussbericht in STAND.md und Chat
 
 Zusatz vom Nutzer: NICHT vor 20:00 aufhören. Nach Teil 2: Liste "Verbesserungen" anlegen (nach Wirkung sortiert, meckernder Spieler), je ein kleiner Punkt: testen, committen, abhaken. Nur Eigenes ändern; an Freigegebenem nur Vorschläge. Messen: Bilder pro Sekunde, Konsole, Speichern/Laden, Alt/Tab/F1-F8, Tod, Trinken im Kampf, Zoom, kleines Fenster.

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Vorschläge: Gegner</title>
+<style>body{margin:0 12px 12px;background:#232846;color:#e8f4ff;font:14px system-ui,sans-serif}canvas{image-rendering:pixelated;display:block}h2{margin:10px 0 4px;font-size:16px}</style>
+<p>Aus jedem Gegner-Bild der App werden Gang, Angriff und Tod per Programm erzeugt. Reihen: die Gang-Varianten. Jede Figur läuft, holt aus, schlägt, wird getroffen und stirbt, dann von vorn. Ganz rechts die Todes-Varianten einzeln.</p>
+<div id="liste"></div>
+<script src="../kacheln.js"></script>
+<script src="../bewegung.js"></script>
+<script>
+var ARTEN = ["skelett", "schleim", "pilz", "fledermaus", "geist", "zimp", "auge", "golem", "kuehl", "drache"];
+var NAMEN = { kuehl: "Kühlschrank-Monster", zimp: "Teufelchen" };
+var wahl = new URLSearchParams(location.search), nur = wahl.get("nur"), fest = wahl.get("t");
+var felder = [];
+(nur ? nur.split(",") : ARTEN).forEach(function (art) {
+  var img = new Image(), bild = null, h = document.createElement("h2"), c = document.createElement("canvas");
+  h.textContent = NAMEN[art] || art.charAt(0).toUpperCase() + art.slice(1);
+  c.width = 1180; c.height = 170;
+  document.getElementById("liste").append(h, c);
+  img.onload = function () { bild = wesenBild(img); };
+  img.src = "../../grafik/gegner_" + art + ".png";
+  felder.push({ c: c, bild: function () { return bild; } });
+});
+function zustand(t) { // 6 s: laufen, ausholen, schlagen, getroffen, sterben
+  var o = { platz: 0, spiegel: false, blink: 0, geht: 0, tot: false, zustand: "jagt", t: 0 };
+  if (t < 2) o.geht = 1;
+  else if (t < 2.45) { o.zustand = "holt_aus"; o.t = t - 2; }
+  else if (t < 2.9) { o.zustand = "erholt"; o.t = t - 2.45; }
+  else if (t < 3.2) { o.zustand = "getroffen"; o.t = t - 2.9; o.blink = t < 3.02 ? 1 : 0; }
+  else if (t > 3.5) { o.tot = true; o.t = t - 3.5; }
+  return o;
+}
+function male(zeit) {
+  felder.forEach(function (f) {
+    var g = f.c.getContext("2d"), b = f.bild();
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = "#6f9b63"; g.fillRect(0, 0, 1180, 170);
+    if (!b) return;
+    g.font = "12px system-ui"; g.textAlign = "center";
+    function stelle(x, gang, tod, t, text) {
+      g.fillStyle = "rgba(20,10,40,.25)"; g.beginPath(); g.ellipse(x, 140, 30, 9, 0, 0, 7); g.fill();
+      g.save(); g.translate(x, 140); maleWesen(g, b, zustand(t), zeit, gang, tod, .45); g.restore();
+      g.fillStyle = "#17141f"; g.fillText(text, x, 164);
+    }
+    Object.keys(GANG_ARTEN).forEach(function (k, i) { stelle(80 + i * 170, k, "fallen", zeit % 6, "Gang " + "ABCD"[i] + ": " + GANG_ARTEN[k].split(" (")[0]); });
+    Object.keys(TOD_ARTEN).forEach(function (k, i) { stelle(780 + i * 160, "wippen", k, 3.5 + zeit % 2.5, "Tod " + (i + 1) + ": " + ["Umfallen", "Zerfallen", "Auflösen"][i]); });
+  });
+}
+var start = null;
+function lauf(j) { if (start === null) start = j; male(fest !== null ? +fest : (j - start) / 1000); requestAnimationFrame(lauf); }
+requestAnimationFrame(lauf);
+</script>

@@ -71,38 +71,19 @@ function neuesSpiel() {
   lage.beimTod = function (g) { lasseFallen(lage, g, frei); gibErfahrung(held, GEGNER_ARTEN[g.art].ep, lage); };
 }
 neuesSpiel();
+// Skelett-Gruppen; ?gruppen=neu stellt zum Ausprobieren andere Gegner aus der App auf
+(wahl.get("gruppen") === "neu" ? [[23, 15.5, 3, "schleim"], [19, 27, 3, "pilz"], [35, 20.5, 4, "fledermaus"], [20, 11, 2, "geist"]] : [[23, 15.5, 4, "skelett"], [19, 27, 3, "skelett"], [35, 20.5, 5, "skelett"]])
+  .forEach(function (p) { neueGruppe(lage, p[3], p[0] * 48, p[1] * 48, p[2], frei); });
 var gegnerRoh = {}, gegnerBilder = {};
 Object.keys(GEGNER_ARTEN).forEach(function (art) { gegnerRoh[art] = new Image(); gegnerRoh[art].src = "../grafik/gegner_" + GEGNER_ARTEN[art].bild + ".png"; });
-[[23 * 48, 15.5 * 48, 4], [19 * 48, 27 * 48, 3], [35 * 48, 20.5 * 48, 5]].forEach(function (p) { neueGruppe(lage, "skelett", p[0], p[1], p[2], frei); });
 
-// Gegnerbild auf halbe Größe, je Art einmal; "weiss" für das Blinken
-function gegnerBild(art) {
-  if (gegnerBilder[art]) return gegnerBilder[art];
-  var img = gegnerRoh[art], c = leinwand(120, 120), w = leinwand(120, 120), g = c.getContext("2d"), v = w.getContext("2d");
-  g.imageSmoothingEnabled = v.imageSmoothingEnabled = false;
-  g.drawImage(img, 0, 0, 120, 120);
-  v.drawImage(c, 0, 0); v.globalCompositeOperation = "source-in"; v.fillStyle = "#fff"; v.fillRect(0, 0, 120, 120);
-  return gegnerBilder[art] = { normal: c, weiss: w };
-}
-// Gang, Ausholen, Treffer und Umfallen entstehen hier per Programm
+function gegnerBild(art) { return gegnerBilder[art] = gegnerBilder[art] || wesenBild(gegnerRoh[art]); }
+// ?gang=wippen|beine|huepfen|schweben und ?tod=fallen|zerfallen|aufloesen überschreiben die Vorgabe je Art
 function maleGegner(g, o) {
-  var a = GEGNER_ARTEN[o.art], b = gegnerBild(o.art), dreh = 0, dx = 0, dy = 0, alpha = 1;
-  var seite = o.spiegel ? -1 : 1;
-  if (o.tot) {
-    dreh = -seite * Math.min(1, Math.floor(o.t * 14) / 4) * Math.PI / 2;
-    alpha = o.t > 7 ? Math.max(0, (9 - o.t) / 2) : 1;
-  } else if (o.zustand === "holt_aus") { dreh = -seite * .22 * Math.min(1, o.t / a.ausholen * 1.6); dy = -2; }
-  else if (o.zustand === "erholt" && o.t < .16) { dx = seite * 16; dreh = seite * .25; }
-  else if (o.zustand === "getroffen") { dx = Math.round(Math.sin(o.t * 90) * 3); dreh = -seite * .1; }
-  else if (o.geht > 0) { dy = -Math.round(Math.abs(Math.sin(lage.zeit * 9 + o.platz)) * 5); dreh = Math.sin(lage.zeit * 9 + o.platz) * .07; }
-  else dy = Math.round(Math.sin(lage.zeit * 3 + o.platz));
+  var a = GEGNER_ARTEN[o.art];
   g.save();
-  g.globalAlpha = alpha;
-  g.translate(Math.round(o.x - cam.x + dx), Math.round(o.y - cam.y + dy - (o.tot ? 14 * Math.min(1, o.t * 4) : 0)));
-  g.rotate(dreh);
-  if (o.spiegel) g.scale(-1, 1);
-  g.drawImage(o.blink > 0 ? b.weiss : b.normal, -60, -113);
-  if (o.tot) { g.globalAlpha = alpha * .35; g.globalCompositeOperation = "multiply"; g.drawImage(b.normal, -60, -113); }
+  g.translate(Math.round(o.x - cam.x), Math.round(o.y - cam.y));
+  maleWesen(g, gegnerBild(o.art), o, lage.zeit, GANG_ARTEN[wahl.get("gang")] ? wahl.get("gang") : a.gang, TOD_ARTEN[wahl.get("tod")] ? wahl.get("tod") : a.tod, a.ausholen);
   g.restore();
 }
 // Funken, Schadenszahlen und der Lebensbalken des Ziels
