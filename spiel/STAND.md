@@ -1,3 +1,15 @@
+# Abschlussbericht (17.12., 20:02)
+
+**Fertig:** Animationen des Ninjas, Kampf, Skelett-Gruppen, Anzeige unten, Beute und Inventar, Stufen mit 6 Fertigkeiten, Design-Vorschläge (`VORSCHLAEGE.md`). Tests bestehen. Alles committet, nichts gepusht.
+
+**In der Verbesserungsphase geändert:** Browser fängt F-Tasten/Tab nicht mehr ab; Gegner zappeln nicht und verdecken den Ninja weniger; Trank geht auch mitten im Schlag; kleines Fenster und Zoom sauber; Speichern/Laden; Pause-Menü, Karte, Shift-Angriff, Klänge; Klickring, härtere Treffer, Todes-Text, Stufen-Lichtring; Kachel-Blatt je Biom.
+
+**Offen:** Stadt, Händler, Heilerin, Wegpunkte, Stadtportal, weitere Zonen und Bosse (Schritte 6–7); Touch (Schritt 8); Blockchance und Widerstände; Ausrüstung verändert das Aussehen nicht; beim Tod bleibt die Ausrüstung nicht am Todesort; Anzeige, Gegner und Biome sind vorläufig.
+
+**Deine Entscheidungen (`VORSCHLAEGE.md`):** 1. Optik unten (Empfehlung B), 2. Fenster (Pergament), 3. Gang/Tod je Gegner, 4. Biome A/B, 5. neue Effekte behalten oder nicht, 6. Gürteltasche auf die richtige Seite setzen?
+
+**Start:** Doppelklick auf `spiel\index.html`. **Zuerst testen:** `index.html?neu=1`, zum Skelett laufen und angreifen (gedrückt halten), Trank mit 1, Beute anklicken, I / C / T, K (Tod), Seite neu laden. Danach `zeichnen\kampf_vorschau.html` für die Animationen.
+
 # Stand (zuerst lesen)
 
 Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kleine Etappen, oft committen (nie pushen), diese Datei aktuell halten.
@@ -10,7 +22,7 @@ Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kle
 - [x] E: Gold, Gegenstände (weiß/blau/gelb/goldbraun), Inventar, Ausrüstung, Beute
 - [x] F: Stufen, Attribute, Fertigkeitenbaum mit 6 Fertigkeiten
 - [x] Teil 2: `VORSCHLAEGE.md` (HUD, Fenster, Gegner, Biome)
-- [ ] Verbesserungsphase bis mindestens 20:00 (mit `date` prüfen), dann Abschlussbericht in STAND.md und Chat
+- [x] Verbesserungsphase bis 20:00, Abschlussbericht (unten)
 
 Zusatz vom Nutzer: NICHT vor 20:00 aufhören. Nach Teil 2: Liste "Verbesserungen" anlegen (nach Wirkung sortiert, meckernder Spieler), je ein kleiner Punkt: testen, committen, abhaken. Nur Eigenes ändern; an Freigegebenem nur Vorschläge. Messen: Bilder pro Sekunde, Konsole, Speichern/Laden, Alt/Tab/F1-F8, Tod, Trinken im Kampf, Zoom, kleines Fenster.
 
@@ -34,7 +46,7 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
 
 ## Commits
 - siehe `git log`: 318a98a (Schritt 1), 2a412be (Aktionsblatt), fdc5ae1 + 1e781c5 (Teil A), danach B+C
-- Weck-Aufgabe (Cron): 942344da (stündlich :23) und eine einmalige um 20:02 für den Abschlussbericht; danach beide löschen
+- Weck-Aufgaben nach dem Bericht gelöscht. Nichts gepusht.
 
 ## Zum Prüfen (nur per Auge geprüft)
 - Kopfform und Schal-nicht-im-Gesicht in den Zwischenbildern
@@ -73,6 +85,5 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
 - [x] 27. Skelette schieben sich stark übereinander (Mindestabstand vergrößern).
 - Durchgang mit echter Maus/Tastatur (13:10): Laufen, Kampf, Trank im Kampf, Gold/Trank aufheben, Stufe, Punkte, Fertigkeit, Tod, Aufstehen, Neuladen – alles ging, keine Fehler. Ausrüstung fiel dabei nicht (Zufall), Anlegen ist nur im Test geprüft. Nach Neuladen stehen alle Gegner wieder da.
 
-## Nächster kleiner Punkt (je Weckruf höchstens einer)
-- nichts Sinnvolles offen; nichts ändern, bis 20:00 warten (außer ein echter Fehler fällt auf).
+## Verbesserungen (Nachtrag)
 - [x] 28. Rote Schadenszahl des Ninjas seitlich versetzt.
