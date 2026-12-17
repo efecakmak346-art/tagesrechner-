@@ -59,5 +59,5 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 23. Rechtsklick ohne gelernte Fertigkeit/ohne Mana tut stumm nichts.
 - [x] 24. Zwei Hilfezeilen oben wirken wie ein Testbild; Tasten gehören ins Pause-Menü.
 - [x] 25. Stufenaufstieg ist nur Text; ein sichtbarer Lichtring fehlt.
-- [ ] 26. Gegner hinter Baumkronen sind unsichtbar.
+- [x] 26. Gegner hinter Baumkronen sind unsichtbar.
 - [x] 19. (Probelauf im Zeitraffer: 12 Skelette in ~35 s, kein Tod; Balance ok.)

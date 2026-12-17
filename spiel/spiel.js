@@ -158,6 +158,12 @@ function zeichne(ctx) {
   // Steht ein Gegner davor, bleibt der Ninja schwach sichtbar
   if (!held.tot && lage.gegner.some(function (o) { return !o.tot && o.y > hy && o.y < hy + 110 && Math.abs(o.x - hx) < 60; })) { g.globalAlpha = .45; g.drawImage(bild, hl - cam.x, ho - cam.y); g.globalAlpha = 1; }
 
+  // Gegner hinter Krone oder Dach schimmern durch, sonst wird man von Unsichtbaren getroffen
+  lage.gegner.forEach(function (o) {
+    if (o.tot || !welt.dinge.some(function (d) { var l = d.x - d.bild.fussX, o2 = d.y - d.bild.fussY; return d.durchsichtig && d.y > o.y && Math.abs(o.x - d.x) < d.bild.width / 2 && o.y - 100 < o2 + d.durchsichtig && o.y > o2; })) return;
+    g.globalAlpha = .45; maleGegner(g, o); g.globalAlpha = 1;
+  });
+
   // Wo Krone oder Dach den Ninja verdecken, und nur dort, scheint er durch
   if (davor.length) {
     var v = verdeckt.getContext("2d");
