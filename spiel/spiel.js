@@ -261,7 +261,7 @@ canvas.addEventListener("mousedown", function (e) {
     if (!nutzeFertigkeit(held, lage, z, frei) && !held.akt) melde(!f ? "Erst eine aktive Fertigkeit lernen (T)" : held.mana < f.mana ? "Zu wenig Mana" : !z && held.rechts !== "wirbel" ? "Auf einen Gegner zielen" : "Zu weit weg");
     return;
   }
-  if (e.shiftKey && !z) return schlageHier(p.x / zoom + cam.x, p.y / zoom + cam.y);
+  if (e.shiftKey) return schlageHier(p.x / zoom + cam.x, p.y / zoom + cam.y); // Shift: nie loslaufen
   maus = p; neuPlanen = .12; held.schlag = null;
   maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
   var sache = !z && beuteBei(p.x, p.y);
@@ -288,9 +288,6 @@ addEventListener("keydown", function (e) {
   // F-Tasten und Tab gehören dem Spiel: F5 würde neu laden, F1/F3 öffnen Hilfe/Suche
   if (/^(F[1-8]|Tab)$/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  var nr = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code), fk = ["F1", "F2", "F3"].indexOf(e.code);
-  if (nr >= 0) trinkeAusGuertel(held, nr);
-  if (fk >= 0 && held.faehig[AKTIVE[fk]]) held.rechts = AKTIVE[fk];
   weckeTon();
   if (e.code === "Escape") { // erst Fenster schließen, sonst Pause
     if (karteOffen || offen.inventar || offen.werte || offen.baum) karteOffen = offen.inventar = offen.werte = offen.baum = false; else { pause = !pause; neuSicher = false; }
@@ -298,6 +295,9 @@ addEventListener("keydown", function (e) {
   }
   if (e.code === "KeyM") tonAn = !tonAn;
   if (pause) return;
+  var nr = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code), fk = ["F1", "F2", "F3"].indexOf(e.code);
+  if (nr >= 0) trinkeAusGuertel(held, nr);
+  if (fk >= 0 && held.faehig[AKTIVE[fk]]) held.rechts = AKTIVE[fk];
   if (e.code === "Tab") karteOffen = !karteOffen;
   if (e.code === "KeyI") offen.inventar = !offen.inventar;
   if (e.code === "KeyC") { offen.werte = !offen.werte; offen.baum = false; }

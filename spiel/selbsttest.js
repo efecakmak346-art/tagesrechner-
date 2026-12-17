@@ -39,6 +39,10 @@ if (new URLSearchParams(location.search).has("selbsttest")) (function pruefe() {
   taste("Tab"); ok(karteOffen, "Tab öffnet die Karte"); zeichne(canvas.getContext("2d")); taste("Escape"); ok(!karteOffen && !pause, "Esc schließt die Karte");
   neu(); var r = canvas.getBoundingClientRect(); canvas.dispatchEvent(new MouseEvent("mousedown", { clientX: r.left + r.width * .8, clientY: r.top + r.height / 2, button: 0, shiftKey: true, cancelable: true }));
   ok(!held.weg.length && held.akt && /^angriff/.test(held.akt.rolle), "Shift schlägt auf der Stelle");
+  neu(); taste("Escape"); var guertel = JSON.stringify(held.besitz.guertel); taste("Digit1"); ok(JSON.stringify(held.besitz.guertel) === guertel && !held.akt, "in der Pause wird nichts getrunken"); taste("Escape");
+  neu(); lage.gegner.push(neuerGegner("skelett", held.x + 260, held.y, 0)); zeichne(canvas.getContext("2d")); var o = lage.gegner[0];
+  canvas.dispatchEvent(new MouseEvent("mousedown", { clientX: r.left + (o.x - cam.x) * r.width / canvas.width, clientY: r.top + (o.y - 60 - cam.y) * r.height / canvas.height, button: 0, shiftKey: true, cancelable: true }));
+  ok(!held.weg.length && !held.ziel, "Shift auf fernen Gegner läuft nicht los"); maustaste("mouseup", 0, 0);
   neu(); lage.zahlen.push({ wert: "+5 Gold", x: 0, y: 0, t: 0 }); ok(klingen(lage, held).indexOf("gold") >= 0, "Klang bei Gold");
 
   // Zeit je Bild mit vielen Gegnern (Chrome ohne Grafikkarte, also kein echter FPS-Wert)
