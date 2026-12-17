@@ -1,8 +1,8 @@
 // Kampfregeln ohne Zeichnen (mit node testbar): Held-Zustände, Gegner, Schaden. Zeiten in Sekunden.
 // Braucht: held.js (bewegeHeld, blickNach), pfad.js (findePfad, sichtfrei), animdaten.js (ANIM).
-var REICHWEITE = 78, WAFFE_WEG = 4, WIEDER_DA = 5, GRUPPE_NEU = 25;
+var REICHWEITE = 90, WAFFE_WEG = 4, WIEDER_DA = 5, GRUPPE_NEU = 25;
 var GEGNER_ARTEN = {
-  skelett: { name: "Skelett", bild: "skelett", leben: 40, schaden: [3, 6], tempo: 85, sicht: 250, reich: 72, ausholen: .45, erholen: .4, pause: 1, funken: "#e8dcb8", ep: 12, gang: "wippen", tod: "fallen" },
+  skelett: { name: "Skelett", bild: "skelett", leben: 40, schaden: [3, 6], tempo: 85, sicht: 250, reich: 82, ausholen: .45, erholen: .4, pause: 1, funken: "#e8dcb8", ep: 12, gang: "wippen", tod: "fallen" },
   // Vorschläge (nur mit ?gruppen=neu im Spiel)
   schleim: { name: "Schleim", bild: "schleim", leben: 30, schaden: [2, 5], tempo: 60, sicht: 220, reich: 64, ausholen: .6, erholen: .5, pause: 1.2, funken: "#8ae07a", ep: 9, gang: "huepfen", tod: "aufloesen" },
   pilz: { name: "Pilz", bild: "pilz", leben: 55, schaden: [4, 7], tempo: 55, sicht: 200, reich: 70, ausholen: .7, erholen: .5, pause: 1.4, funken: "#f27a5a", ep: 15, gang: "beine", tod: "fallen" },
