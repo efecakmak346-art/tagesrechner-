@@ -18,8 +18,15 @@ Zusatz vom Nutzer: NICHT vor 20:00 aufhören. Nach Teil 2: Liste "Verbesserungen
 Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Welt). `index.html` der App nicht ändern. Kein Push/PR, nichts bezahlen, keine persönlichen Daten in Dateien/Dienste, nichts installieren außer lokal für Tests. Höchstens 2 andere Versuche, dann weiter und hier notieren. Design-Fragen nur vorschlagen. Sparsam mit dem Nutzungslimit. Alles auf Deutsch, einfache Sprache. `PROMPT_SPIEL.md` gilt weiter.
 
 ## Testen
-- Animationen: Doppelklick `spiel\zeichnen\kampf_vorschau.html`
-- Spiel: Doppelklick `spiel\index.html`
+Alles per Doppelklick; Parameter in der Adresszeile anhängen.
+- Spiel: `spiel\index.html` (Tasten: Esc)
+  - `?neu=1` von vorn anfangen · `?zoom=0.75` · `?b=1280&h=720` Bildgröße · `?schleier=0.5` Dunst
+  - `?hud=a|b|c` Optik der Anzeige · `?stopp=0` ohne Einfrieren beim Treffer
+  - `?gruppen=neu` neue Gegner · `?gang=wippen|beine|huepfen|schweben` · `?tod=fallen|zerfallen|aufloesen`
+  - `?demo=kampf|trank|tod|abgang|fenster|beute&t=2` Vorführung ohne Maus (speichert nicht)
+  - `?selbsttest=1` Ergebnis im Tab-Titel
+- Animationen: `spiel\zeichnen\kampf_vorschau.html`
+- Vorschläge: `spiel\VORSCHLAEGE.md`, `spiel\vorschlaege\gegner.html`, `spiel\vorschlaege\biome.html?b=wald&v=a` (`&blatt=1` Kachel-Blatt)
 - Prüfen: `node spiel/test.js`
 
 ## Offene Fragen
@@ -27,7 +34,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 
 ## Commits
 - siehe `git log`: 318a98a (Schritt 1), 2a412be (Aktionsblatt), fdc5ae1 + 1e781c5 (Teil A), danach B+C
-- Weck-Aufgabe (Cron): 942344da (nach dem Abschlussbericht ab 20:00 löschen)
+- Weck-Aufgabe (Cron): 942344da (stündlich :23) und eine einmalige um 20:02 für den Abschlussbericht; danach beide löschen
 
 ## Zum Prüfen (nur per Auge geprüft)
 - Kopfform und Schal-nicht-im-Gesicht in den Zwischenbildern
@@ -65,3 +72,6 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - Unter 960×540 wird das Bild verkleinert; kleine Schrift ist dann schlecht lesbar (Grenze, kein Fehler).
 - [x] 27. Skelette schieben sich stark übereinander (Mindestabstand vergrößern).
 - Durchgang mit echter Maus/Tastatur (13:10): Laufen, Kampf, Trank im Kampf, Gold/Trank aufheben, Stufe, Punkte, Fertigkeit, Tod, Aufstehen, Neuladen – alles ging, keine Fehler. Ausrüstung fiel dabei nicht (Zufall), Anlegen ist nur im Test geprüft. Nach Neuladen stehen alle Gegner wieder da.
+
+## Nächster kleiner Punkt (je Weckruf höchstens einer)
+- Schadenszahl des Ninjas (rot) kann den Gegnernamen überdecken: seitlich versetzen. Sonst: "nichts Sinnvolles", nichts ändern, bis 20:00 warten.
