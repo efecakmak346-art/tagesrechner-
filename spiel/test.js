@@ -14,7 +14,7 @@ assert.strictEqual(lauf({ oben: true }, 0.1, l).blick, "oben");
 assert.strictEqual(lauf({ links: true, unten: true }, 0.1, l).blick, "links");
 assert(!lauf({}, 0.1, l).laeuft);
 assert.strictEqual(faktor(1920, 1080, 1), 2);
-assert.strictEqual(faktor(400, 300, 1), 1);
+assert.strictEqual(faktor(400, 300, 1), 400 / 960); // kleines Fenster: verkleinern, nichts abschneiden
 
 // Blickrichtung flackert nicht um 45 Grad
 let blick = "rechts"; const folge = [];

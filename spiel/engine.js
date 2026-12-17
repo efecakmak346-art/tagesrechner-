@@ -7,9 +7,10 @@ var TASTEN = {
   Space: "aktion", Enter: "aktion", KeyJ: "aktion", KeyR: "rennen"
 };
 
-// Größter ganzzahliger Faktor in echten Bildschirmpixeln (mindestens 1).
+// Größter ganzzahliger Faktor in echten Bildschirmpixeln. Ist das Fenster kleiner als das Spiel, wird verkleinert statt abgeschnitten.
 function faktor(fensterB, fensterH, dpr) {
-  return Math.max(1, Math.floor(Math.min(fensterB * dpr / BREITE, fensterH * dpr / HOEHE)));
+  var k = Math.min(fensterB * dpr / BREITE, fensterH * dpr / HOEHE);
+  return k < 1 ? k : Math.floor(k);
 }
 
 function starte(canvas, aktualisiere, zeichne) {
