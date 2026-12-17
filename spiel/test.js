@@ -200,7 +200,7 @@ const ganz = () => { const h = neuerHeld(500, 500); h.besitz = B.neuerBesitz(); 
   assert.deepStrictEqual([b.stufe, b.besitz.gold, b.attr.staerke, b.x], [4, 77, 3, 321]);
   for (const kaputt of [null, "", "{", "{}", JSON.stringify({ v: 1, stufe: 9 }), Sp.spielstand(a).replace('"gold":77', '"gold":"viel"')]) { const c = ganz(); assert(!Sp.ladeSpielstand(c, kaputt) && c.stufe === 1 && c.besitz.gold === 0, "angenommen: " + kaputt); }
 }
-for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "bewegung", "kampf", "beute", "stufen", "speicher", "hud", "spiel"]) {
+for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "bewegung", "kampf", "beute", "stufen", "speicher", "hud", "menue", "spiel", "selbsttest"]) {
   for (const m of fs.readFileSync(path.join(__dirname, f + ".js"), "utf8").matchAll(/^(?:function\s+|var\s+)(\w+)/gm)) {
     assert(!namen[m[1]], m[1] + " doppelt: " + namen[m[1]] + " und " + f); namen[m[1]] = f;
   }

@@ -173,6 +173,7 @@ function hudKlick(h, lage, x, y, rechts) {
   for (var i = hudFelder.length - 1; i >= 0; i--) {
     var f = hudFelder[i];
     if (x < f.x || y < f.y || x >= f.x + f.b || y >= f.y + f.h) continue;
+    if (f.art === "menue") menueWahl(f.name);
     if (f.art === "guertel") trinkeAusGuertel(h, f.i);
     if (f.art === "wechsel") wechsleRechts(h, 1);
     if (f.art === "attr") verteile(h, f.name);

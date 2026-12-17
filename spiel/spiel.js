@@ -181,9 +181,11 @@ function anzeige(ctx) {
   maleHud(ctx, held, BREITE, HOEHE);
   maleFenster(ctx, held, BREITE, HOEHE, zeiger);
   if (fehlt) { ctx.font = "13px monospace"; ctx.fillStyle = "#f27a5a"; ctx.fillText("Bild fehlt: " + fehlt, 12, 52); }
-  if (offen.inventar || offen.werte || offen.baum) return; // Hilfe nicht über die Fenster schreiben
+  if (karteOffen) maleKarte(ctx, held, lage, BREITE, HOEHE);
+  if (pause) maleMenue(ctx, BREITE, HOEHE);
+  if (pause || karteOffen || offen.inventar || offen.werte || offen.baum) return; // Hilfe nicht über die Fenster schreiben
   ctx.textAlign = "left"; ctx.font = "13px monospace"; ctx.fillStyle = "#f2e9d8";
-  ctx.fillText("Klick: laufen/angreifen · Rechtsklick: Fertigkeit · 1-4: Trank · I C T: Fenster · R: rennen · Alt: Namen · +/-: Zoom " + zoom, 12, 18);
+  ctx.fillText("Klick: laufen/angreifen · Rechtsklick: Fertigkeit · 1-4: Trank · I C T Tab Esc · Shift: stehen · R: rennen · Alt: Namen · +/-: Zoom " + zoom, 12, 18);
   ctx.fillText("Test:  H: Treffer   K: Tod   P: Abgang   N: Stufe", 12, 34);
 }
 
@@ -227,11 +229,12 @@ var zeiger = null;
 function geheZuMaus() { if (!held.tot) held.weg = findePfad(gitter, held, { x: maus.x / zoom + cam.x, y: maus.y / zoom + cam.y }); }
 canvas.addEventListener("mousedown", function (e) {
   if (e.button !== 0 && e.button !== 2 || !gitter) return;
-  e.preventDefault();
+  e.preventDefault(); weckeTon();
   var p = zeiger = mausOrt(e), rechts = e.button === 2;
-  if (hudKlick(held, lage, p.x, p.y, rechts) || held.tot) return;
+  if (hudKlick(held, lage, p.x, p.y, rechts) || held.tot || pause) return;
   var z = gegnerBei(lage, p.x / zoom + cam.x, p.y / zoom + cam.y);
   if (rechts) return nutzeFertigkeit(held, lage, z, frei);
+  if (e.shiftKey && !z) return schlageHier(p.x / zoom + cam.x, p.y / zoom + cam.y);
   maus = p; neuPlanen = .12; held.schlag = null;
   maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
   var sache = !z && beuteBei(p.x, p.y);
@@ -261,17 +264,34 @@ addEventListener("keydown", function (e) {
   var nr = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code), fk = ["F1", "F2", "F3"].indexOf(e.code);
   if (nr >= 0) trinkeAusGuertel(held, nr);
   if (fk >= 0 && held.faehig[AKTIVE[fk]]) held.rechts = AKTIVE[fk];
+  weckeTon();
+  if (e.code === "Escape") { // erst Fenster schließen, sonst Pause
+    if (karteOffen || offen.inventar || offen.werte || offen.baum) karteOffen = offen.inventar = offen.werte = offen.baum = false; else { pause = !pause; neuSicher = false; }
+    return;
+  }
+  if (e.code === "KeyM") tonAn = !tonAn;
+  if (pause) return;
+  if (e.code === "Tab") karteOffen = !karteOffen;
   if (e.code === "KeyI") offen.inventar = !offen.inventar;
   if (e.code === "KeyC") { offen.werte = !offen.werte; offen.baum = false; }
   if (e.code === "KeyT") { offen.baum = !offen.baum; offen.werte = false; }
-  if (e.code === "Escape") offen.inventar = offen.werte = offen.baum = false;
   if (e.code === "KeyN") gibErfahrung(held, epBis(held.stufe) - held.ep, lage);
   if (e.code === "KeyH" && !held.tot) heldSchaden(held, lage, 14);
   if (e.code === "KeyK" && !held.tot) stirb(held, "tod");
   if (e.code === "KeyP" && !held.tot) stirb(held, "abgang");
 });
 
+// Shift + Klick: stehen bleiben und in die Richtung schlagen
+function schlageHier(x, y) {
+  if (held.akt || held.tot) return;
+  var d = Math.hypot(x - held.x, y - held.y) || 1, vx = held.x + (x - held.x) / d * 50, vy = held.y + (y - held.y) / d * 50;
+  held.weg = []; held.ziel = gegnerBei(lage, vx, vy - 40) || lage.gegner.filter(function (o) { return !o.tot && Math.hypot(o.x - vx, o.y - vy) < 60; })[0] || null;
+  held.blick = blickNach(held.blick, x - held.x, y - held.y); held.waffe = true; held.ruhe = 0;
+  starteAkt(held, held.linkerDolch ? "angriffB" : "angriffA"); held.linkerDolch = !held.linkerDolch;
+}
 function takt(ein, dt) {
+  if (pause) return;
+  merkeGesehen(held);
   if (held.tot || held.akt) neuPlanen = Math.min(neuPlanen, 0);
   if (maus && !maus_ziel && (neuPlanen -= dt) <= 0) { neuPlanen = .12; geheZuMaus(); } // gedrückt halten
   ein.haelt = !!(maus && maus_ziel);
@@ -281,6 +301,7 @@ function takt(ein, dt) {
   heldTakt(held, lage, ein, dt, frei, gitter);
   gegnerTakt(lage, held, dt, frei, gitter);
   beuteTakt(lage, held, dt);
+  klingen(lage, held);
   effektTakt(lage, dt);
 }
 

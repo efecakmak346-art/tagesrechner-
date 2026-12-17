@@ -48,7 +48,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 12. Kachel-Blatt je Biom (beschriftete Kacheln und Dinge mit Ninja), nicht nur eine Szene.
 - [x] 13. VORSCHLAEGE.md: Gang B ist ein Ausschnitt-Trick, keine "echten" Laufbilder.
 - [x] 14. Gegner neu (`?gruppen=neu`) im Spiel noch nicht angesehen.
-- [ ] 15. Shift = auf der Stelle angreifen; Esc-Menü; Tab-Karte (stehen in PROMPT_SPIEL).
+- [x] 15. Shift = auf der Stelle angreifen; Esc-Menü; Tab-Karte (stehen in PROMPT_SPIEL).
 - [ ] 16. Ton (Treffer, Gold, Stufe) per WebAudio, ohne Dateien, abschaltbar.
 - [x] 17. Neue Gegner sind alle gleich groß (Fledermaus so groß wie ein Geist).
 - Messung 17.12. (Chrome ohne Grafikkarte, echtes Tempo): 60 Bilder/s, längstes Bild 17 ms, Zeichnen 5 ms; Welt vorbereiten ca. 0,9 s. Selbsttest: `index.html?selbsttest=1` (Ergebnis im Tab-Titel). Speichern: alle 3 s und beim Schließen; `?neu=1` fängt neu an.

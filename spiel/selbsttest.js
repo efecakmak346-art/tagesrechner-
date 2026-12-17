@@ -32,6 +32,15 @@ if (new URLSearchParams(location.search).has("selbsttest")) (function pruefe() {
   klick(f.x + 10, f.y + 10); ok(held.akt && held.akt.rolle === "trinkenRot" && !held.weg.length, "Klick auf den Gürtel trinkt");
   ["KeyC", "KeyT"].forEach(function (c) { taste(c); }); ok(offen.baum && !offen.werte, "C und T"); taste("Escape"); ok(!offen.baum && !offen.werte, "Esc schließt");
 
+  neu(); var vor = held.x; taste("Escape"); ok(pause, "Esc pausiert");
+  takt({ rechts: true }, .5); ok(held.x === vor, "in der Pause bewegt sich nichts");
+  klick(700, 250); ok(!held.weg.length, "Klick in der Pause läuft nicht");
+  zeichne(canvas.getContext("2d")); var w = hudFelder.filter(function (f) { return f.name === "weiter"; })[0]; klick(w.x + 5, w.y + 5); ok(!pause, "Weiter");
+  taste("Tab"); ok(karteOffen, "Tab öffnet die Karte"); zeichne(canvas.getContext("2d")); taste("Escape"); ok(!karteOffen && !pause, "Esc schließt die Karte");
+  neu(); var r = canvas.getBoundingClientRect(); canvas.dispatchEvent(new MouseEvent("mousedown", { clientX: r.left + r.width * .8, clientY: r.top + r.height / 2, button: 0, shiftKey: true, cancelable: true }));
+  ok(!held.weg.length && held.akt && /^angriff/.test(held.akt.rolle), "Shift schlägt auf der Stelle");
+  neu(); lage.zahlen.push({ wert: "+5 Gold", x: 0, y: 0, t: 0 }); ok(klingen(lage, held).indexOf("gold") >= 0, "Klang bei Gold");
+
   // Zeit je Bild mit vielen Gegnern (Chrome ohne Grafikkarte, also kein echter FPS-Wert)
   neu(); neueGruppe(lage, "skelett", held.x + 120, held.y, 8, frei);
   var t0 = performance.now(), n = 120;
