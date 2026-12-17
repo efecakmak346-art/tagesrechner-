@@ -1,8 +1,9 @@
 // Held: Bewegung und Zeichnen der Ninja-Bilder (erzeugt von zeichnen/animation.js).
 // Je Richtung ein Streifen: Spalten 0-3 Stehen, 4-7 Laufen; Zeilen: Augen offen, halb, zu.
 var HELD_B = 96, HELD_H = 144, FUSS_X = 48, FUSS_Y = 140;
-var TEMPO = 120; // Pixel pro Sekunde: der stehende Fuß wandert 31 px in 2 Bildern, so rutschen die Füße nicht
-var LAUF_BILD = 0.13, STEH_BILD = 0.325, BLINZELN = 0.18;
+var TEMPO = 170; // Pixel pro Sekunde, etwa 3,5 Kacheln
+// Der stehende Fuß wandert 15,5 px je Laufbild: 15.5 / TEMPO, dann rutschen die Füße nicht.
+var LAUF_BILD = 15.5 / TEMPO, STEH_BILD = 0.325, BLINZELN = 0.18;
 
 function neuerHeld(x, y, zufall) {
   zufall = zufall || Math.random;

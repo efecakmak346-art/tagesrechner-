@@ -35,7 +35,7 @@ function reihe(titel, datei, spiegeln) {
       var d = t - zu, augen = !zu || d > 180 ? 0 : d < 50 || d > 130 ? 1 : 2;
       ctx.clearRect(0, 0, c.width, c.height);
       bild(ctx, Math.floor(t / 325) % 4, augen, 0);
-      bild(ctx, 4 + Math.floor(t / 130) % 4, augen, 1);
+      bild(ctx, 4 + Math.floor(t / 91) % 4, augen, 1);
       requestAnimationFrame(lauf);
     })();
   };
