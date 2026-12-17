@@ -428,7 +428,10 @@ const EXTRA = { // Tränke groß in der Hand-Grafik und der Effekt danach
   Effekt: (() => { const b = stehen("vorn"); [[38, 8, 4], [60, 6, 5], [52, 2, 3], [66, 18, 3], [33, 20, 3]].forEach(([x, y, n]) => stern(b, [x, y + 2], n, "ffffff", "f27a5a")); return b; })()
 };
 
-module.exports = { ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, liegen, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH };
+const palette = new Set(["ffffff"]);
+for (const n of ["l0", "f0", "b0", "base"]) D.alt(n).forEach(c => c && palette.add(c));
+[0, 1, 2].forEach(i => ebene("wpn_ninja_" + i).b.forEach(c => c && palette.add(c)));
+module.exports = { palette, ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, liegen, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH };
 if (require.main !== module) return;
 
 // ---------- Blatt: vorn, hinten, Profil, Sturz und Tränke; 3-fach ----------
@@ -436,9 +439,6 @@ const Z = 3, ZB = 160, SPALTEN = ["Stehen", "Kampf", "Ziehen", "Angriff", "Treff
 const zeilen = [SPALTEN.map(n => POSEN.vorn[n]), SPALTEN.map(n => POSEN.hinten[n]), SPALTEN.map(n => POSEN.rechts[n]),
   [...Object.values(STURZ), ...Object.values(EXTRA)], ABGANG_VORN, ABGANG_SEITE];
 
-const palette = new Set(["ffffff"]);
-for (const n of ["l0", "f0", "b0", "base"]) D.alt(n).forEach(c => c && palette.add(c));
-[0, 1, 2].forEach(i => ebene("wpn_ninja_" + i).b.forEach(c => c && palette.add(c)));
 const fremd = new Set();
 zeilen.forEach((z, j) => z.forEach((b, i) => b.forEach((c, k) => { if (!c) return; const x = k % B - (B - ZB) / 2, y = Math.floor(k / B);
   if (!palette.has(c)) fremd.add(c);

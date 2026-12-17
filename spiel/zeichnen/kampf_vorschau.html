@@ -32,7 +32,7 @@
     RICHTUNG.forEach(function (r) {
       var blatt = r[1], spiegel = r[0] === "links";
       if (!ANIM.reihen[blatt][quelle]) blatt = "seite";                                   // links ohne eigenes Blatt: Seite gespiegelt
-      if (!ANIM.reihen[blatt][quelle] || (quelle === "tod" && blatt !== "seite")) blatt = "seite"; // Tod und Abgang: nach oben gilt die Seite
+      if (!ANIM.reihen[blatt][quelle]) blatt = "seite"; // Abgang: nach oben gilt die Seite
       var fig = document.createElement("figure"), c = document.createElement("canvas");
       c.width = ANIM.zelle[0] * 2; c.height = ANIM.zelle[1] * 2;
       fig.appendChild(c); fig.appendChild(document.createElement("figcaption")).textContent = r[0];

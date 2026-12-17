@@ -135,7 +135,7 @@ const dolchRechts = b => dolch(b, 66, 136);
 const ABGANG_UNTEN = [ABGANG_VORN[0], ABGANG_VORN[1],
   (() => { const b = kniend(6, [{ aus: 30, knick: -14, dy: 40 }, { aus: 30, knick: -14, dy: 40 }], null, false, 4); dolchRechts(b); return b; })(),
   ABGANG_VORN[2], ABGANG_VORN[3], kniend(3, haltend, halten, false, 2), ABGANG_VORN[4],
-  kniend(10, haltend, halten, false, 10), ABGANG_VORN[5], nieder(115, 89), ABGANG_VORN[6]];
+  kniend(10, haltend, halten, false, 10), nieder(99, 66), ABGANG_VORN[5], nieder(115, 89), ABGANG_VORN[6]];
 const ABGANG_PROFIL = [ABGANG_SEITE[0], ABGANG_SEITE[1],
   seite({ schulter: [62, 98], hals: [67, 94], kopfGrad: 35, haende: [[68, 118], [76, 130], [68, 120], [81, 134]], amBoden: [[84, 135]] }),
   ABGANG_SEITE[2], ABGANG_SEITE[3], ABGANG_SEITE[4],
@@ -152,12 +152,12 @@ const ABLAUF = [
   ["ziehen", [90, 90, 110, 110], null, false], ["treffer", [120, 90, 90], null, false],
   ["trinkenRot", [120, 100, 100, 260, 120, 140, 160], null, false], ["trinkenBlau", [120, 100, 100, 260, 120, 140, 160], null, false],
   ["tod", [200, 140, 140, 160, 600], null, false], ["abgang", null, null, false]];
-const vornHinten = a => ({ kampfStand: kampfStand(a), kampfLauf: kampfLaufVorn(a), angriffA: angriffVorn(a, true), angriffB: angriffVorn(a, false), ziehen: ziehenVorn(a), treffer: trefferVorn(a), trinkenRot: trinkenVorn(a, "rot"), trinkenBlau: trinkenVorn(a, "blau") });
+const vornHinten = a => ({ kampfStand: kampfStand(a), kampfLauf: kampfLaufVorn(a), angriffA: angriffVorn(a, true), angriffB: angriffVorn(a, false), ziehen: ziehenVorn(a), treffer: trefferVorn(a), trinkenRot: trinkenVorn(a, "rot"), trinkenBlau: trinkenVorn(a, "blau"), tod: [POSEN[a].Sinken, ...TOD.slice(1)] });
 const ANSICHT = {
   unten: { ...vornHinten("vorn"), abgang: ABGANG_UNTEN },
   oben: vornHinten("hinten"),
   seite: { kampfStand: sKampfStand(false), kampfLauf: kampfLaufSeite(), angriffA: angriffSeite(false, false), angriffB: angriffSeite(true, false), ziehen: ziehenSeite(), treffer: trefferSeite(false), trinkenRot: trinkenSeite("rot"), trinkenBlau: trinkenSeite("blau"), tod: TOD, abgang: ABGANG_PROFIL },
-  seite_links: { kampfStand: sKampfStand(true), angriffA: angriffSeite(false, true), angriffB: angriffSeite(true, true), treffer: trefferSeite(true) }
+  seite_links: { kampfStand: sKampfStand(true), ziehen: ziehenSeite().slice(0, 3).concat([sKampfStand(true)[0]]), angriffA: angriffSeite(false, true), angriffB: angriffSeite(true, true), treffer: trefferSeite(true) }
 };
 
 // ---------- Prüfen ----------
@@ -176,6 +176,9 @@ for (const [v, male] of Object.entries(laufbild)) for (let i = 0; i < 4; i++) {
   let n = 0; alt.forEach((c, k) => { if (c === "120a18" && Math.floor(k / 96) > 128) { n++; assert(neu[Math.floor(k / 96) * B + k % 96 + 48] === c, v + " Bild " + i + ": Sohle anders als beim Laufen"); } });
   assert(n > 10, "keine Sohle gefunden");
 }
+
+for (const [v, abl] of Object.entries(ANSICHT)) for (const n of ["ziehen", "treffer"]) if (abl[n]) gleich(abl[n][abl[n].length - 1], abl.kampfStand[0], v + " Ende " + n);
+for (const [v, abl] of Object.entries(ANSICHT)) for (const [n, liste] of Object.entries(abl)) liste.forEach((b, s) => b.forEach(c => assert(!c || K.palette.has(c) || Object.values(EFFEKT).includes(c), v + " " + n + " " + s + ": fremde Farbe " + c)));
 
 // ---------- Speichern ----------
 const daten = { zelle: [B, H], fuss: [96, 140], ablauf: {}, reihen: {} };
