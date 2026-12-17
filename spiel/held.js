@@ -18,7 +18,8 @@ function augenZeile(h) {
 }
 
 // x/y ist der Punkt zwischen den Füßen.
-function bewegeHeld(h, ein, dt) {
+// darf(x, y): passt der Fußpunkt dorthin? (kommt aus welt.js)
+function bewegeHeld(h, ein, dt, darf) {
   var dx = (ein.rechts ? 1 : 0) - (ein.links ? 1 : 0);
   var dy = (ein.unten ? 1 : 0) - (ein.oben ? 1 : 0);
   var laenge = Math.sqrt(dx * dx + dy * dy);
@@ -29,9 +30,17 @@ function bewegeHeld(h, ein, dt) {
   if (!h.laeuft) return;
   if (dx) h.blick = dx < 0 ? "links" : "rechts"; // schräg zählt die Seite
   else h.blick = dy < 0 ? "oben" : "unten";
-  // Ränder so, dass auch das gespiegelte Bild ganz sichtbar bleibt.
-  h.x = Math.max(FUSS_X, Math.min(BREITE - FUSS_X, h.x + dx / laenge * TEMPO * dt));
-  h.y = Math.max(FUSS_Y, Math.min(HOEHE - (HELD_H - FUSS_Y), h.y + dy / laenge * TEMPO * dt));
+  // Erst x, dann y: so gleitet man an Wänden entlang.
+  schiebe(h, "x", dx / laenge * TEMPO * dt, darf);
+  schiebe(h, "y", dy / laenge * TEMPO * dt, darf);
+}
+
+// Volle Strecke, sonst pixelweise kürzer, damit man bündig an der Wand steht.
+function schiebe(h, achse, weg, darf) {
+  for (var s = weg; Math.abs(s) > 0.001; s = Math.abs(s) > 1 ? s - Math.sign(s) : 0) {
+    var x = achse === "x" ? h.x + s : h.x, y = achse === "y" ? h.y + s : h.y;
+    if (!darf || darf(x, y)) { h.x = x; h.y = y; return; }
+  }
 }
 
 // Lädt die drei Streifen (links ist die gespiegelte Seite). fehler() meldet eine fehlende Datei.
@@ -52,9 +61,7 @@ function zeichneHeld(ctx, h, bilder) {
   ctx.save();
   ctx.translate(Math.round(h.x), Math.round(h.y));
   ctx.fillStyle = "rgba(0,0,0,.3)";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(-18, -5, 36, 10); ctx.fillRect(-24, -3, 48, 6); // Pixel-Schatten ohne weiche Kanten
   if (h.blick === "links") ctx.scale(-1, 1);
   // Die Dateien sind doppelt groß (2×2-Blöcke): halbe Größe ist verlustfrei.
   if (img.complete && img.naturalWidth) {

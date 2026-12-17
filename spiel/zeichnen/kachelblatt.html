@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kachelblatt 2: Wiese und Wald mit Tiefe</title>
+<style>body{margin:0;background:#17141f;color:#eee;font:14px monospace}canvas{image-rendering:pixelated;display:block}</style>
+<canvas id="blatt" width="1008" height="2630"></canvas>
+<pre id="pruef"></pre>
+<script src="../kacheln.js"></script>
+<script src="../licht.js"></script>
+<script>
+var cv = document.getElementById("blatt"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+cv.style.width = cv.width * 2 + "px";
+g.fillStyle = "#17141f"; g.fillRect(0, 0, cv.width, cv.height);
+function text(t, x, y) { g.fillStyle = "#f2e9d8"; g.font = "bold 14px monospace"; g.fillText(t, x, y); }
+function karteAus(z) { return function (x, y) { x = Math.max(0, Math.min(z[0].length - 1, x)); y = Math.max(0, Math.min(z.length - 1, y)); return z[y][x]; }; }
+function feld(b, h, z) { var r = []; for (var i = 0; i < h; i++) r.push(new Array(b + 1).join(z)); return r; }
+function setze(r, x, y, teil) { r[y] = r[y].slice(0, x) + teil + r[y].slice(x + teil.length); }
+function stelle(bild, x, y) { return { bild: bild, x: x, y: y }; }
+function haus(x, y) { var d = stelle(DINGE.haus(), x, y); d.haus = true; return d; }
+function szene(titel, z, dinge, px, py, licht) {
+  text(titel, px, py - 8);
+  zeichneSzene(g, karteAus(z), z[0].length * 48, z.length * 48, dinge, licht, px, py);
+}
+
+var bilder = {}, offen = 3;
+["unten", "oben", "seite"].forEach(function (n) { var i = new Image(); i.onload = function () { if (!--offen) male(); }; i.src = "../grafik/ninja_lauf_" + n + ".png"; bilder[n] = i; });
+
+function male() {
+  function held(x, y, blick, spalte) { return stelle(heldMitLicht(bilder[blick || "unten"], spalte || 0, 0), x, y); }
+
+  // 1) Gelände
+  szene("Boden mit Flecken, Blumen", ["....F.", "..F...", "......", "F....F", "......"], [held(100, 200)], 24, 30);
+  szene("Weg (liegt tiefer, Trittspuren)", [".......", ".,,,,..", ".,.....", ".,,,,,,", "......."], [held(230, 190, "seite", 4)], 336, 30);
+  szene("Klippe: Graskante, Wand, Schatten", [".......", "KKKTTKK", "KKKTTKK", "KKKTTKK", ".,,,,,.", "......."], [held(90, 268)], 24, 300);
+  szene("Wasser: Tiefe, Spiegelung, Schaum", [".......", ".WWWWW.", ".WWWWW.", ".WWW...", ".WWW...", "......."],
+    [held(264, 190), stelle(DINGE.busch(), 150, 50), stelle(DINGE.fels(), 216, 48)], 384, 300);
+  szene("Brücke", ["WWW", "bbb", "WWW"], [], 744, 300);
+
+  // 2) Kleine Dinge
+  var teile = [held(80, 190)];
+  [0, 1, 2].forEach(function (i) { teile.push(stelle(hecke(i > 0, i < 2, false, false, i), 180 + i * 48, 184)); teile[teile.length - 1].bild = heckeBild(i); });
+  [0, 1, 2, 3].forEach(function (i) { teile.push(stelle(DINGE.zaun(i > 0, i < 3), 370 + i * 48, 182)); });
+  teile.push(stelle(DINGE.busch(), 620, 186), stelle(DINGE.fels(), 710, 186), stelle(DINGE.stumpf(), 800, 186), held(880, 196, "seite"));
+  szene("Hecke, Zaun, Busch, Fels, Stumpf (mit Höhe und Schatten)", feld(20, 5, "."), teile, 24, 626);
+
+  // 3) Haus
+  var h = feld(20, 12, "."); setze(h, 5, 10, ","); setze(h, 2, 11, ",,,,,,,,,,,,,,,");
+  szene("Haus: Tür 180 px = 1,3 x Ninja. Links DAVOR, rechts HINTER dem Haus", h,
+    [haus(264, 500), held(330, 540), held(480, 240), held(600, 500, "seite")], 24, 898);
+
+  // 4) Bäume
+  var b = feld(20, 11, "."); for (var y = 0; y < 11; y++) setze(b, 11, y, ":::::::::");
+  szene("Bäume: 3 bis 3,3 x Ninja. Ninja einmal HINTER, einmal DAVOR", b,
+    [stelle(DINGE.baum(), 220, 480), held(130, 400), held(330, 505), stelle(DINGE.tanne(0), 640, 470), held(585, 440), stelle(DINGE.tanne(1), 830, 490), stelle(DINGE.tanne(2), 740, 420), held(720, 510, "oben")],
+    24, 1506, [[220, 500, 130, 26], [700, 480, 150, 14]]);
+
+  // 5) Ausschnitt in Spielgröße 960 x 540
+  var z = feld(20, 12, ".");
+  for (y = 0; y < 3; y++) setze(z, 0, y, "KKKKKKKKKTTKKKKKKKKK");
+  for (y = 3; y < 12; y++) setze(z, 15, y, ":::::");
+  setze(z, 9, 3, ",,"); setze(z, 9, 4, ",,"); setze(z, 0, 5, ",,,,,,,,,,,,,,,,,"); setze(z, 0, 6, ",,,,,,,,,,,,,,,,,,");
+  setze(z, 16, 7, ",,"); setze(z, 16, 8, ",,"); setze(z, 7, 8, "WWWWW"); for (y = 9; y < 12; y++) setze(z, 6, y, "WWWWWW");
+  setze(z, 2, 9, "F.F"); setze(z, 13, 4, "F"); setze(z, 18, 4, "m"); setze(z, 15, 9, "m");
+  var d = [stelle(DINGE.baum(), 120, 470), stelle(DINGE.tanne(0), 800, 290), stelle(DINGE.tanne(1), 920, 420), stelle(DINGE.tanne(2), 880, 200), stelle(DINGE.tanne(0), 955, 560),
+    stelle(DINGE.busch(), 300, 196), stelle(DINGE.busch(), 345, 214), stelle(DINGE.fels(), 640, 196), stelle(DINGE.stumpf(), 700, 500), stelle(DINGE.busch(), 300, 560), held(468, 330), held(600, 440, "seite")];
+  [0, 1, 2, 3].forEach(function (i) { d.push(stelle(DINGE.zaun(i > 0, i < 3), 600 + i * 48, 200)); });
+  szene("SO KÖNNTE ES IM SPIEL AUSSEHEN (ein ganzer Bildschirm, 960 x 540)", z, d, 24, 2072, [[140, 470, 160, 30], [780, 380, 120, 16]]);
+  pruefe();
+}
+// Hecke als aufrechtes Ding: Fußpunkt und Schatten ergänzen
+function heckeBild(i) { var c = hecke(i > 0, i < 2, false, false, i); c.fussX = 24; c.fussY = 62; c.schatten = [[10, 0, 30, 9]]; return c; }
+
+// Selbsttest
+function pruefe() {
+  var fehler = [];
+  function pixel(c) { return c.getContext("2d").getImageData(0, 0, c.width, c.height).data; }
+  function bild(z) { var c = leinwand(48, 48); maleKachel(c.getContext("2d"), karteAus(z), 1, 1, 0, 0); return pixel(c); }
+  function hex(d, i) { return "#" + [d[i], d[i + 1], d[i + 2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }
+  [".", "F", ":", "m", ",", "W", "K", "T", "b"].forEach(function (z) {
+    var k = [z + z + z, z + z + z, z + z + z], d = bild(k), farben = {}, fremd = 0;
+    for (var i = 0; i < d.length; i += 4) { var h = hex(d, i); farben[h] = 1; if (!PALETTE[h] || d[i + 3] !== 255) fremd++; }
+    if (fremd) fehler.push(z + ": " + fremd + " fremde Pixel");
+    if (Object.keys(farben).length < 3) fehler.push(z + ": flach");
+    if (String(d) !== String(bild(k))) fehler.push(z + ": nicht wiederholbar");
+  });
+  [["busch"], ["fels"], ["baum"], ["tanne", 0], ["tanne", 1], ["tanne", 2]].forEach(function (n) {
+    var c = DINGE[n[0]](n[1]), d = pixel(c), s = [0, 0], a = [0, 0], oben = c.height, unten = 0;
+    for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+      var i = (y * c.width + x) * 4; if (d[i + 3] !== 255) continue;
+      oben = Math.min(oben, y); unten = Math.max(unten, y);
+      var h = x / c.width + y / c.height < 1 ? 0 : 1; s[h] += d[i] + d[i + 1] + d[i + 2]; a[h]++;
+    }
+    if (s[0] / a[0] <= s[1] / a[1]) fehler.push(n + ": Licht nicht oben links");
+    var mal = (unten - oben) / 136;
+    if ((n[0] === "baum" || n[0] === "tanne") && (mal < 2.8 || mal > 4)) fehler.push(n + ": " + mal.toFixed(2) + " x Ninja");
+  });
+  var s = leinwand(60, 40), t = s.getContext("2d");
+  t.fillStyle = "#fff"; t.fillRect(0, 0, 60, 40); t.globalCompositeOperation = "darken";
+  schattenForm(t, 25, 20, 16, 10); var einmal = String(t.getImageData(30, 20, 1, 1).data);
+  schattenForm(t, 35, 20, 16, 10); if (String(t.getImageData(30, 20, 1, 1).data) !== einmal) fehler.push("Schatten addieren sich");
+  document.getElementById("pruef").textContent = "PRUEF " + (fehler.join("; ") || "ok");
+}
+</script>
