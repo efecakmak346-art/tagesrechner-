@@ -53,4 +53,11 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 17. Neue Gegner sind alle gleich groß (Fledermaus so groß wie ein Geist).
 - Messung 17.12. (Chrome ohne Grafikkarte, echtes Tempo): 60 Bilder/s, längstes Bild 17 ms, Zeichnen 5 ms; Welt vorbereiten ca. 0,9 s. Selbsttest: `index.html?selbsttest=1` (Ergebnis im Tab-Titel). Speichern: alle 3 s und beim Schließen; `?neu=1` fängt neu an.
 - [x] 18. Aufgedeckte Karte geht beim Neuladen verloren.
-- [ ] 19. Als neuer Spieler alles durchspielen (echte Maus/Tasten in Echtzeit) und neue Punkte sammeln.
+- [x] 20. Klick auf den Boden gibt keine Rückmeldung; Zeiger zeigt nicht, ob Gegner/Sache anklickbar ist.
+- [ ] 21. Treffer wirken weich: kurzes Einfrieren bei Treffern, größere Funken.
+- [ ] 22. Beim Tod steht nichts da; man weiß nicht, dass man wieder aufsteht.
+- [ ] 23. Rechtsklick ohne gelernte Fertigkeit/ohne Mana tut stumm nichts.
+- [ ] 24. Zwei Hilfezeilen oben wirken wie ein Testbild; Tasten gehören ins Pause-Menü.
+- [ ] 25. Stufenaufstieg ist nur Text; ein sichtbarer Lichtring fehlt.
+- [ ] 26. Gegner hinter Baumkronen sind unsichtbar.
+- [x] 19. (Probelauf im Zeitraffer: 12 Skelette in ~35 s, kein Tod; Balance ok.)

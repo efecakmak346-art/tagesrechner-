@@ -63,7 +63,7 @@ function ninja(b) { // b.blatt: Kampfbild (192 breit), sonst Laufstreifen
 ["unten", "oben", "seite", "seite_links"].forEach(function (n) { roh["kampf_" + n] = new Image(); roh["kampf_" + n].src = "grafik/ninja_kampf_" + n + ".png"; });
 
 // ---------- Kampf ----------
-var lage, maus_ziel = false, altGedrueckt = false, beuteSchilder = [];
+var klickRing = null, lage, maus_ziel = false, altGedrueckt = false, beuteSchilder = [];
 held.besitz = neuerBesitz(); ruesteStufen(held); ruesteHeld(held); rechneBonus(held); held.heim = { x: START.x, y: START.y };
 waehleStil(wahl.get("hud"));
 function neuesSpiel() {
@@ -168,6 +168,12 @@ function zeichne(ctx) {
   }
   atmosphaere(g, vb, vh);
   maleBeute(g);
+  if (klickRing) {
+    var alter = (performance.now() - klickRing.t) / 350;
+    if (alter >= 1) klickRing = null;
+    else { g.strokeStyle = "rgba(255,226,150," + (1 - alter) + ")"; g.lineWidth = 3; g.beginPath(); g.ellipse(klickRing.x - cam.x, klickRing.y - cam.y, 18 - alter * 12, 9 - alter * 6, 0, 0, 7); g.stroke(); }
+  }
+  if (zeiger) canvas.style.cursor = gegnerBei(lage, zeiger.x / zoom + cam.x, zeiger.y / zoom + cam.y) ? "crosshair" : beuteBei(zeiger.x, zeiger.y) || hudFelder.some(function (f) { return f.art !== "flaeche" && zeiger.x >= f.x && zeiger.y >= f.y && zeiger.x < f.x + f.b && zeiger.y < f.y + f.h; }) ? "pointer" : "default";
   lage.funken.forEach(function (f) { g.fillStyle = f.farbe; g.fillRect(Math.round(f.x - cam.x), Math.round(f.y - cam.y), 3, 3); });
   if (lage.wirbel) { g.strokeStyle = "#ffe296"; g.lineWidth = 4; g.beginPath(); g.ellipse(lage.wirbel.x - cam.x, lage.wirbel.y - 40 - cam.y, 70 + lage.wirbel.t * 160, 36 + lage.wirbel.t * 80, 0, lage.wirbel.t * 25, lage.wirbel.t * 25 + 4.5); g.stroke(); }
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
@@ -239,7 +245,7 @@ canvas.addEventListener("mousedown", function (e) {
   maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
   var sache = !z && beuteBei(p.x, p.y);
   if (sache && sache.art === "ding") { held.hol = sache; maus = null; held.weg = findePfad(gitter, held, sache); }
-  else if (!z) geheZuMaus();
+  else if (!z) { geheZuMaus(); klickRing = { x: p.x / zoom + cam.x, y: p.y / zoom + cam.y, t: performance.now() }; }
 });
 addEventListener("mousemove", function (e) { zeiger = mausOrt(e); if (maus) maus = zeiger; });
 addEventListener("mouseup", function (e) { if (e.button === 0) maus = null; });
