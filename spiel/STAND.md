@@ -4,8 +4,8 @@ Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kle
 
 ## Aufgaben
 - [x] A: Zwischenbilder (Angriff, Ziehen, Treffer, Tod, Seppuku, Trinken, Kampf-Stehen/-Laufen). `zeichnen/kampf_animation.js`
-- [ ] B: ins Spiel einbauen (Klick auf Gegner, Trefferbild = Schaden, Wegstecken, Testtasten)
-- [ ] C: Skelett (Wahrnehmen, Verfolgen, Angriff, Reaktion, Tod/Wrack, Balken, Zahlen, Gruppen die umringen)
+- [x] B: ins Spiel einbauen (Klick auf Gegner, Trefferbild = Schaden, Wegstecken, Testtasten)
+- [x] C: Skelett (Wahrnehmen, Verfolgen, Angriff, Reaktion, Tod/Wrack, Balken, Zahlen, Gruppen die umringen)
 - [ ] D: HUD (Kugeln, Gürtel 1–4, Fertigkeitenleiste, Erfahrungsleiste)
 - [ ] E: Gold, Gegenstände (weiß/blau/gelb/goldbraun), Inventar, Ausrüstung, Beute
 - [ ] F: Stufen, Attribute, Fertigkeitenbaum mit 6 Fertigkeiten
@@ -24,4 +24,9 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - Gürteltasche sitzt in Rückansicht und Profil rechts auf der falschen Seite (auch in den Laufbildern). Nicht geändert.
 
 ## Commits
-- siehe `git log`; bisher: 318a98a (Schritt 1), 2a412be (Aktionsblatt), danach Teil A
+- siehe `git log`: 318a98a (Schritt 1), 2a412be (Aktionsblatt), fdc5ae1 + 1e781c5 (Teil A), danach B+C
+- Weck-Aufgabe (Cron): b0a9fc42 (am Ende löschen)
+
+## Zum Prüfen (nur per Auge geprüft)
+- Kopfform und Schal-nicht-im-Gesicht in den Zwischenbildern
+- Testtasten im Spiel: 1/2 Trank, H Treffer, K Tod, P Abgang; Demo ohne Maus: `index.html?demo=kampf&t=2`

@@ -21,18 +21,19 @@ function schattenForm(g, cx, cy, rx, ry) {
 var HELD_SCHATTEN = [[12, 0, 34, 11], [2, -1, 24, 8]];
 
 // Ninja mit warmem Randlicht oben links (Bilddatei bleibt unverändert, ohne getImageData)
-function heldMitLicht(img, spalte, zeile, spiegel) {
-  function bild() { var c = leinwand(96, 144), g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; }
+function heldMitLicht(img, spalte, zeile, spiegel, zb) {
+  zb = zb || 96; // Zellbreite: 96 beim Laufen, 192 bei den Kampfbildern
+  function bild() { var c = leinwand(zb, 144), g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; }
   var q = bild(); // erst spiegeln, dann beleuchten: das Licht bleibt links
-  if (spiegel) { q[1].translate(96, 0); q[1].scale(-1, 1); }
-  q[1].drawImage(img, spalte * 192, zeile * 288, 192, 288, 0, 0, 96, 144);
+  if (spiegel) { q[1].translate(zb, 0); q[1].scale(-1, 1); }
+  q[1].drawImage(img, spalte * zb * 2, zeile * 288, zb * 2, 288, 0, 0, zb, 144);
   var a = bild(), kante = bild();
   kante[1].drawImage(q[0], 0, 0);
-  kante[1].globalCompositeOperation = "source-in"; kante[1].fillStyle = "#ffe6a8"; kante[1].fillRect(0, 0, 96, 144);
+  kante[1].globalCompositeOperation = "source-in"; kante[1].fillStyle = "#ffe6a8"; kante[1].fillRect(0, 0, zb, 144);
   kante[1].globalCompositeOperation = "destination-out"; kante[1].drawImage(q[0], 1, 1);
   a[1].drawImage(q[0], 0, 0);
   a[1].globalAlpha = .55; a[1].drawImage(kante[0], 0, 0);
-  a[0].fussX = 48; a[0].fussY = 140; a[0].schatten = HELD_SCHATTEN;
+  a[0].fussX = zb / 2; a[0].fussY = 140; a[0].schatten = HELD_SCHATTEN;
   return a[0];
 }
 

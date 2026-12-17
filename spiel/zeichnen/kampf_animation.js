@@ -203,5 +203,5 @@ for (const [v, abl] of Object.entries(ANSICHT)) {
   schreibe(path.join(__dirname, "../grafik/ninja_kampf_" + v + ".png"), out);
   console.log(v.padEnd(12), namen.map(n => n + " " + abl[n].length).join(", "));
 }
-fs.writeFileSync(path.join(__dirname, "../animdaten.js"), "// Erzeugt von zeichnen/kampf_animation.js, nicht von Hand ändern.\nvar ANIM = " + JSON.stringify(daten) + ";\n");
+fs.writeFileSync(path.join(__dirname, "../animdaten.js"), "// Erzeugt von zeichnen/kampf_animation.js, nicht von Hand ändern.\nvar ANIM = " + JSON.stringify(daten) + ";\nif (typeof module !== \"undefined\") module.exports = ANIM;\n");
 console.log("fertig: spiel/grafik/ninja_kampf_*.png und spiel/animdaten.js");

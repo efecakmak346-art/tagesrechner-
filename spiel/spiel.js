@@ -56,13 +56,72 @@ function backe(fertig) {
 
 // ---------- Ninja: jedes Bild einmal mit Randlicht vorbereiten ----------
 var roh = ladeHeld(function (datei) { fehlt = datei; }), heldBilder = {};
-function ninja(b) {
-  var k = b.ansicht + b.spalte + "," + b.zeile + (b.spiegel ? "s" : "");
-  return heldBilder[k] = heldBilder[k] || heldMitLicht(roh[b.ansicht], b.spalte, b.zeile, b.spiegel);
+function ninja(b) { // b.blatt: Kampfbild (192 breit), sonst Laufstreifen
+  var quelle = b.blatt ? "kampf_" + b.blatt : b.ansicht, k = quelle + b.spalte + "," + b.zeile + (b.spiegel ? "s" : "");
+  return heldBilder[k] = heldBilder[k] || heldMitLicht(roh[quelle], b.spalte, b.zeile, b.spiegel, b.blatt ? 192 : 96);
+}
+["unten", "oben", "seite", "seite_links"].forEach(function (n) { roh["kampf_" + n] = new Image(); roh["kampf_" + n].src = "grafik/ninja_kampf_" + n + ".png"; });
+
+// ---------- Kampf ----------
+var lage = neueLage(), maus_ziel = false;
+ruesteHeld(held); held.heim = { x: START.x, y: START.y };
+var gegnerRoh = {}, gegnerBilder = {};
+Object.keys(GEGNER_ARTEN).forEach(function (art) { gegnerRoh[art] = new Image(); gegnerRoh[art].src = "../grafik/gegner_" + GEGNER_ARTEN[art].bild + ".png"; });
+[[23 * 48, 15.5 * 48, 4], [19 * 48, 27 * 48, 3], [35 * 48, 20.5 * 48, 5]].forEach(function (p) { neueGruppe(lage, "skelett", p[0], p[1], p[2], frei); });
+
+// Gegnerbild auf halbe Größe, je Art einmal; "weiss" für das Blinken
+function gegnerBild(art) {
+  if (gegnerBilder[art]) return gegnerBilder[art];
+  var img = gegnerRoh[art], c = leinwand(120, 120), w = leinwand(120, 120), g = c.getContext("2d"), v = w.getContext("2d");
+  g.imageSmoothingEnabled = v.imageSmoothingEnabled = false;
+  g.drawImage(img, 0, 0, 120, 120);
+  v.drawImage(c, 0, 0); v.globalCompositeOperation = "source-in"; v.fillStyle = "#fff"; v.fillRect(0, 0, 120, 120);
+  return gegnerBilder[art] = { normal: c, weiss: w };
+}
+// Gang, Ausholen, Treffer und Umfallen entstehen hier per Programm
+function maleGegner(g, o) {
+  var a = GEGNER_ARTEN[o.art], b = gegnerBild(o.art), dreh = 0, dx = 0, dy = 0, alpha = 1;
+  var seite = o.spiegel ? -1 : 1;
+  if (o.tot) {
+    dreh = -seite * Math.min(1, Math.floor(o.t * 14) / 4) * Math.PI / 2;
+    alpha = o.t > 7 ? Math.max(0, (9 - o.t) / 2) : 1;
+  } else if (o.zustand === "holt_aus") { dreh = -seite * .22 * Math.min(1, o.t / a.ausholen * 1.6); dy = -2; }
+  else if (o.zustand === "erholt" && o.t < .16) { dx = seite * 16; dreh = seite * .25; }
+  else if (o.zustand === "getroffen") { dx = Math.round(Math.sin(o.t * 90) * 3); dreh = -seite * .1; }
+  else if (o.geht > 0) { dy = -Math.round(Math.abs(Math.sin(lage.zeit * 9 + o.platz)) * 5); dreh = Math.sin(lage.zeit * 9 + o.platz) * .07; }
+  else dy = Math.round(Math.sin(lage.zeit * 3 + o.platz));
+  g.save();
+  g.globalAlpha = alpha;
+  g.translate(Math.round(o.x - cam.x + dx), Math.round(o.y - cam.y + dy - (o.tot ? 14 * Math.min(1, o.t * 4) : 0)));
+  g.rotate(dreh);
+  if (o.spiegel) g.scale(-1, 1);
+  g.drawImage(o.blink > 0 ? b.weiss : b.normal, -60, -113);
+  if (o.tot) { g.globalAlpha = alpha * .35; g.globalCompositeOperation = "multiply"; g.drawImage(b.normal, -60, -113); }
+  g.restore();
+}
+// Funken, Schadenszahlen und der Lebensbalken des Ziels
+function maleKampfAnzeige(g) {
+  lage.funken.forEach(function (f) { g.fillStyle = f.farbe; g.fillRect(Math.round(f.x - cam.x), Math.round(f.y - cam.y), 3, 3); });
+  var ziel = held.ziel || maus && gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y) || zeiger && gegnerBei(lage, zeiger.x / zoom + cam.x, zeiger.y / zoom + cam.y);
+  g.textAlign = "center";
+  lage.gegner.forEach(function (o) {
+    if (o.tot || o !== ziel && o.leben === o.max) return;
+    var x = Math.round(o.x - cam.x), y = Math.round(o.y - cam.y) - 122, b = o === ziel ? 70 : 40;
+    g.fillStyle = "#17141f"; g.fillRect(x - b / 2 - 2, y - 2, b + 4, 9);
+    g.fillStyle = "#c8323c"; g.fillRect(x - b / 2, y, Math.round(b * o.leben / o.max), 5);
+    if (o === ziel) schrift(g, GEGNER_ARTEN[o.art].name, x, y - 7, "#f2e9d8", 14);
+  });
+  lage.zahlen.forEach(function (z) { g.globalAlpha = Math.min(1, (.9 - z.t) * 3); schrift(g, z.wert, z.x - cam.x, z.y - cam.y - z.t * 40, z.farbe, z.gross ? 26 : 17); });
+  g.globalAlpha = 1; g.textAlign = "left";
+}
+function schrift(g, text, x, y, farbe, px) {
+  g.font = "bold " + px + "px monospace";
+  g.fillStyle = "#17141f"; g.fillText(text, Math.round(x) + 2, Math.round(y) + 2);
+  g.fillStyle = farbe; g.fillText(text, Math.round(x), Math.round(y));
 }
 
 // ---------- Zeichnen ----------
-var sicht = leinwand(1, 1), sichtSchatten = leinwand(1, 1), spiegel = leinwand(96, 150), verdeckt = leinwand(96, 144), cam = { x: 0, y: 0 };
+var sicht = leinwand(1, 1), sichtSchatten = leinwand(1, 1), spiegel = leinwand(192, 150), verdeckt = leinwand(192, 144), cam = { x: 0, y: 0 };
 function passend(c, b, h) { if (c.width !== b || c.height !== h) { c.width = b; c.height = h; } var g = c.getContext("2d"); g.imageSmoothingEnabled = false; return g; }
 
 function zeichne(ctx) {
@@ -70,15 +129,16 @@ function zeichne(ctx) {
   cam = kamera(held, vb, vh);
   var r = zoom % 1 === 0 ? 1 : (zoom * 2) % 1 === 0 ? 2 : 4; // sonst blinken dünne Linien beim Verkleinern
   cam.x -= cam.x % r; cam.y -= cam.y % r;
-  var g = passend(sicht, vb, vh), s = passend(sichtSchatten, vb, vh), bild = ninja(heldBild(held));
-  var hx = Math.round(held.x), hy = Math.round(held.y), hl = hx - 48, ho = hy - 140;
+  if (lage.wackeln > 0) { cam.x += Math.random() < .5 ? -r * 2 : r * 2; cam.y += Math.random() < .5 ? -r : r; }
+  var g = passend(sicht, vb, vh), s = passend(sichtSchatten, vb, vh), bild = ninja(kampfBild(held) || heldBild(held));
+  var bb = bild.width, hx = Math.round(held.x), hy = Math.round(held.y), hl = hx - bild.fussX, ho = hy - bild.fussY;
   g.fillStyle = "#17141f"; g.fillRect(0, 0, vb, vh);
   g.drawImage(welt.boden, -cam.x, -cam.y);
 
   // Spiegelbild des Ninja, nur auf dem Wasser
   var sp = spiegel.getContext("2d");
-  sp.clearRect(0, 0, 96, 150);
-  for (var z = 0; z < 140; z += 3) sp.drawImage(bild, 0, 137 - z, 96, 3, Math.round(Math.sin((hy + z) / 5) * 2), z, 96, 3);
+  sp.clearRect(0, 0, 192, 150);
+  for (var z = 0; z < 140; z += 3) sp.drawImage(bild, 0, 137 - z, bb, 3, Math.round(Math.sin((hy + z) / 5) * 2), z, bb, 3);
   sp.globalCompositeOperation = "destination-in"; sp.drawImage(welt.wasser, -hl, -hy); sp.globalCompositeOperation = "source-over";
   g.globalAlpha = .36; g.drawImage(spiegel, hl - cam.x, hy - cam.y); g.globalAlpha = 1;
 
@@ -87,31 +147,38 @@ function zeichne(ctx) {
   s.drawImage(welt.schatten, -cam.x, -cam.y);
   s.globalCompositeOperation = "darken";
   HELD_SCHATTEN.forEach(function (e) { schattenForm(s, hx - cam.x + e[0], hy - cam.y + e[1], e[2], e[3]); });
+  lage.gegner.forEach(function (o) { if (!o.tot) schattenForm(s, o.x - cam.x + 4, o.y - cam.y, 26, 9); });
   g.globalCompositeOperation = "multiply"; g.drawImage(sichtSchatten, 0, 0);
   g.globalCompositeOperation = "lighter"; g.drawImage(welt.licht, -cam.x, -cam.y);
   g.globalCompositeOperation = "source-over";
 
   // Von hinten nach vorn: wer weiter unten steht, liegt davor
-  var davor = [], gemalt = false;
-  function maleNinja() { g.drawImage(bild, hl - cam.x, ho - cam.y); gemalt = true; }
+  var davor = [];
+  var figuren = sortiere([{ y: hy, male: function () { g.drawImage(bild, hl - cam.x, ho - cam.y); } }]
+    .concat(lage.gegner.map(function (o) { return { y: o.tot ? o.y - 30 : o.y, male: function () { maleGegner(g, o); } }; })));
+  var naechste = 0;
+  function maleFiguren(bis) { while (naechste < figuren.length && figuren[naechste].y < bis) figuren[naechste++].male(); }
   welt.dinge.forEach(function (d) {
     var l = d.x - d.bild.fussX, o = d.y - d.bild.fussY;
     if (l > cam.x + vb || l + d.bild.width < cam.x || o > cam.y + vh || o + d.bild.height < cam.y) return;
-    if (!gemalt && d.y > hy) maleNinja();
+    maleFiguren(d.y);
     g.drawImage(d.bild, l - cam.x, o - cam.y);
-    if (d.y > hy && d.durchsichtig && l < hl + 96 && l + d.bild.width > hl && o < ho + 144 && o + d.bild.height > ho) davor.push([d.bild, l, o, d.durchsichtig]);
+    if (d.y > hy && d.durchsichtig && l < hl + bb && l + d.bild.width > hl && o < ho + 144 && o + d.bild.height > ho) davor.push([d.bild, l, o, d.durchsichtig]);
   });
-  if (!gemalt) maleNinja();
+  maleFiguren(Infinity);
+  // Steht ein Gegner davor, bleibt der Ninja schwach sichtbar
+  if (!held.tot && lage.gegner.some(function (o) { return !o.tot && o.y > hy && o.y < hy + 110 && Math.abs(o.x - hx) < 60; })) { g.globalAlpha = .45; g.drawImage(bild, hl - cam.x, ho - cam.y); g.globalAlpha = 1; }
 
   // Wo Krone oder Dach den Ninja verdecken, und nur dort, scheint er durch
   if (davor.length) {
     var v = verdeckt.getContext("2d");
-    v.globalCompositeOperation = "source-over"; v.clearRect(0, 0, 96, 144);
+    v.globalCompositeOperation = "source-over"; v.clearRect(0, 0, 192, 144);
     davor.forEach(function (d) { v.drawImage(d[0], 0, 0, d[0].width, d[3], d[1] - hl, d[2] - ho, d[0].width, d[3]); });
     v.globalCompositeOperation = "source-in"; v.drawImage(bild, 0, 0);
     g.globalAlpha = .6; g.drawImage(verdeckt, hl - cam.x, ho - cam.y); g.globalAlpha = 1;
   }
   atmosphaere(g, vb, vh);
+  maleKampfAnzeige(g);
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
   anzeige(ctx);
   messung.bild = messung.bild * .95 + (performance.now() - t0) * .05;
@@ -120,11 +187,13 @@ function zeichne(ctx) {
 // Platzhalter, bis in Schritt 3 die richtige Anzeige kommt
 function anzeige(ctx) {
   var x = BREITE / 2 - 100, y = HOEHE - 22;
+  ctx.fillStyle = "#17141f"; ctx.fillRect(x - 2, y - 30, 204, 24); ctx.fillStyle = "#c8323c"; ctx.fillRect(x, y - 28, Math.round(200 * held.leben / werte(held).leben), 8); ctx.fillStyle = "#4a78c8"; ctx.fillRect(x, y - 16, Math.round(200 * held.mana / werte(held).mana), 8);
   ctx.fillStyle = "#17141f"; ctx.fillRect(x - 2, y - 2, 204, 12);
   ctx.fillStyle = held.rennt ? "#f2c14e" : "#8a7a52"; ctx.fillRect(x, y, Math.round(200 * held.ausdauer), 8);
   ctx.font = "14px monospace"; ctx.fillStyle = "#f2e9d8";
-  ctx.fillText("Klick/WASD: laufen   R: rennen (" + (held.rennt ? "an" : "aus") + ")   +/-: Zoom " + zoom, 12, 20);
-  if (fehlt) ctx.fillText("Bild fehlt: " + fehlt, 12, 40);
+  ctx.fillText("Klick/WASD: laufen, Klick auf Gegner: angreifen   R: rennen (" + (held.rennt ? "an" : "aus") + ")   +/-: Zoom " + zoom, 12, 20);
+  ctx.fillText("Test:  1/2: Trank   H: Treffer   K: Tod   P: Abgang", 12, 38);
+  if (fehlt) ctx.fillText("Bild fehlt: " + fehlt, 12, 58);
 }
 
 // ---------- Maus und Zoom ----------
@@ -132,9 +201,16 @@ function mausOrt(e) {
   var r = canvas.getBoundingClientRect();
   return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
 }
-function geheZuMaus() { held.weg = findePfad(gitter, held, { x: maus.x / zoom + cam.x, y: maus.y / zoom + cam.y }); }
-canvas.addEventListener("mousedown", function (e) { if (e.button !== 0 || !gitter) return; e.preventDefault(); maus = mausOrt(e); neuPlanen = .12; geheZuMaus(); });
-addEventListener("mousemove", function (e) { if (maus) maus = mausOrt(e); });
+var zeiger = null;
+function geheZuMaus() { if (!held.tot) held.weg = findePfad(gitter, held, { x: maus.x / zoom + cam.x, y: maus.y / zoom + cam.y }); }
+canvas.addEventListener("mousedown", function (e) {
+  if (e.button !== 0 || !gitter) return;
+  e.preventDefault(); maus = mausOrt(e); neuPlanen = .12;
+  var z = gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y);
+  maus_ziel = !!z; held.ziel = z; held.weg = [];
+  if (!z) geheZuMaus();
+});
+addEventListener("mousemove", function (e) { zeiger = mausOrt(e); if (maus) maus = zeiger; });
 addEventListener("mouseup", function (e) { if (e.button === 0) maus = null; });
 addEventListener("blur", function () { maus = null; });
 canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
@@ -146,13 +222,46 @@ addEventListener("keydown", function (e) {
   zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, (i < 0 ? 2 : i) + neu))];
 });
 
+// Testtasten (bis Gürtel und Stadt da sind)
+addEventListener("keydown", function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.code === "Digit1") trinke(held, "rot");
+  if (e.code === "Digit2") trinke(held, "blau");
+  if (e.code === "KeyH" && !held.tot) heldSchaden(held, lage, 14);
+  if (e.code === "KeyK" && !held.tot) stirb(held, "tod");
+  if (e.code === "KeyP" && !held.tot) stirb(held, "abgang");
+});
+
+function takt(ein, dt) {
+  if (held.tot || held.akt) neuPlanen = Math.min(neuPlanen, 0);
+  if (maus && !maus_ziel && (neuPlanen -= dt) <= 0) { neuPlanen = .12; geheZuMaus(); } // gedrückt halten
+  ein.haelt = !!(maus && maus_ziel);
+  if (ein.haelt && !held.ziel && !held.tot) { // Ziel tot oder verloren: nächstes unter dem Zeiger
+    held.ziel = gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y);
+  }
+  heldTakt(held, lage, ein, dt, frei, gitter);
+  gegnerTakt(lage, held, dt, frei, gitter);
+  effektTakt(lage, dt);
+}
+
+// Für Bildschirmfotos ohne Maus: index.html?demo=kampf&t=2 rechnet t Sekunden vor
+function demo() {
+  var art = wahl.get("demo");
+  if (!art) return;
+  lage = neueLage(); held.blick = wahl.get("blick") || "unten";
+  if (art === "kampf") { neueGruppe(lage, "skelett", held.x + 90, held.y + 20, 4, frei); held.ziel = lage.gegner[0]; }
+  if (art === "trank") trinke(held, "rot");
+  if (art === "tod" || art === "abgang") stirb(held, art);
+  cam = kamera(held, BREITE / zoom, HOEHE / zoom);
+  for (var i = 0, n = zahl("t", 1, 0, 20) * 60; i < n; i++) takt({ haelt: true }, 1 / 60);
+}
+
 var bereit = 0;
 function los() {
-  if (++bereit < 4) return; // Welt und 3 Ninja-Streifen
-  starte(canvas, function (ein, dt) {
-    if (maus && (neuPlanen -= dt) <= 0) { neuPlanen = .12; geheZuMaus(); } // gedrückt halten
-    bewegeHeld(held, ein, dt, frei);
-  }, zeichne);
+  if (++bereit < 1 + Object.keys(roh).length + Object.keys(gegnerRoh).length) return; // Welt und alle Bilder
+  demo();
+  starte(canvas, takt, zeichne);
 }
-["unten", "oben", "seite"].forEach(function (n) { roh[n].addEventListener("load", los); });
+Object.keys(roh).forEach(function (n) { roh[n].addEventListener("load", los); });
+Object.keys(gegnerRoh).forEach(function (n) { gegnerRoh[n].addEventListener("load", los); });
 backe(los);

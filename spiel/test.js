@@ -93,7 +93,50 @@ assert.strictEqual(sortiere(liste).map(d => d.n).join(""), "bca");
 assert.strictEqual(liste[0].n, "a");
 // Alle Skripte teilen sich einen Namensraum: kein Name doppelt
 const namen = {};
-for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "spiel"]) {
+// ---------- Kampf ----------
+Object.assign(global, require("./held.js"), P, { ANIM: require("./animdaten.js") });
+const K = require("./kampf.js");
+const neu = () => { const h = K.ruesteHeld(neuerHeld(500, 500)), lage = K.neueLage(() => .5); return [h, lage]; };
+const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < sek * 60; i++) { K.heldTakt(h, lage, ein, 1 / 60); if (gegner) K.gegnerTakt(lage, h, 1 / 60); K.effektTakt(lage, 1 / 60); } };
+{ // Klick auf Gegner: hinlaufen, ziehen, genau ein Schlag, Schaden erst im Trefferbild
+  const [h, lage] = neu(), g = K.neuerGegner("skelett", 700, 500, 0); lage.gegner.push(g); h.ziel = g;
+  let gezogen = false, schlaege = 0, vorher = g.leben, beimTreffer = null;
+  for (let i = 0; i < 180; i++) {
+    K.heldTakt(h, lage, {}, 1 / 60);
+    if (h.akt && h.akt.rolle === "ziehen") gezogen = true;
+    if (g.leben < vorher) { schlaege++; vorher = g.leben; beimTreffer = h.akt.bild; }
+  }
+  assert(gezogen && h.waffe && schlaege === 1 && beimTreffer === ANIM.ablauf.angriffA.treffer && !h.ziel, "Schlag " + [gezogen, schlaege, beimTreffer]);
+  laufe(h, lage, 6, {}, false);
+  assert(!h.waffe && !h.akt, "Waffe weggesteckt");
+}
+{ // Gedrückt halten: abwechselnd beide Dolche, bis das Skelett tot ist; Wrack verschwindet
+  const [h, lage] = neu(), g = K.neuerGegner("skelett", 560, 500, 0); lage.gegner.push(g); h.ziel = g;
+  const rollen = new Set();
+  for (let i = 0; i < 600 && !g.tot; i++) { K.heldTakt(h, lage, { haelt: true }, 1 / 60); if (h.akt) rollen.add(h.akt.rolle); }
+  assert(g.tot && rollen.has("angriffA") && rollen.has("angriffB"), [...rollen].join());
+  laufe(h, lage, 10);
+  assert.strictEqual(lage.gegner.length, 0);
+}
+{ // Gruppe nimmt wahr, umringt und schadet; Tod und Wiederbelebung
+  const [h, lage] = neu(); h.heim = { x: 100, y: 100 };
+  K.neueGruppe(lage, "skelett", 650, 500, 4);
+  laufe(h, lage, 4);
+  assert(h.leben < 100, "kein Schaden");
+  const links = lage.gegner.some(g => g.x < h.x), rechts = lage.gegner.some(g => g.x > h.x), ueber = lage.gegner.some(g => g.y < h.y - 10), unter = lage.gegner.some(g => g.y > h.y + 10);
+  assert(links && rechts && (ueber || unter), "nicht umringt");
+  K.heldSchaden(h, lage, 999); assert(h.tot && h.akt.name === "tod");
+  laufe(h, lage, 6);
+  assert(!h.tot && h.leben > 90 && h.x === 100, "nicht wiederbelebt");
+}
+{ // Trinken heilt erst beim Schlucken; links nimmt das Blatt mit getauschten Beinen
+  const [h, lage] = neu(); h.leben = 20;
+  assert(K.trinke(h, "rot")); laufe(h, lage, .1); assert(h.leben < 21);
+  laufe(h, lage, 2); assert(h.leben > 60 && !h.akt);
+  assert.deepStrictEqual([K.animBild("kampfStand", "links", 0).blatt, K.animBild("kampfLauf", "links", 0).blatt, K.animBild("abgang", "oben", 0).blatt, K.animBild("tod", "oben", 0).blatt], ["seite_links", "seite", "seite", "oben"]);
+}
+
+for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "kampf", "spiel"]) {
   for (const m of fs.readFileSync(path.join(__dirname, f + ".js"), "utf8").matchAll(/^(?:function\s+|var\s+)(\w+)/gm)) {
     assert(!namen[m[1]], m[1] + " doppelt: " + namen[m[1]] + " und " + f); namen[m[1]] = f;
   }

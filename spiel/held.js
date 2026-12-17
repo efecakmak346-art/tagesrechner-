@@ -88,5 +88,5 @@ function heldBild(h) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { heldBild: heldBild, blickNach: blickNach, TEMPO_RENNEN: TEMPO_RENNEN, augenZeile: augenZeile, neuerHeld: neuerHeld, bewegeHeld: bewegeHeld, FUSS_X: FUSS_X, FUSS_Y: FUSS_Y, TEMPO: TEMPO };
+  module.exports = { SCHRITT_PX: SCHRITT_PX, schiebe: schiebe, heldBild: heldBild, blickNach: blickNach, TEMPO_RENNEN: TEMPO_RENNEN, augenZeile: augenZeile, neuerHeld: neuerHeld, bewegeHeld: bewegeHeld, FUSS_X: FUSS_X, FUSS_Y: FUSS_Y, TEMPO: TEMPO };
 }
