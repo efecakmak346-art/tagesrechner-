@@ -185,6 +185,11 @@ function zeichne(ctx) {
 
 function anzeige(ctx) {
   maleHud(ctx, held, BREITE, HOEHE);
+  if (held.tot > .8) { // sagt, dass es gleich weitergeht
+    ctx.textAlign = "center"; var rest = Math.max(1, Math.ceil(WIEDER_DA - held.tot));
+    if (held.akt.rolle === "tod") schrift(ctx, "Du bist gefallen", BREITE / 2, HOEHE / 2 - 120, "#f27a5a", 30);
+    schrift(ctx, "Weiter am Startpunkt in " + rest + " …", BREITE / 2, HOEHE / 2 - 90, "#f2e9d8", 16); ctx.textAlign = "left";
+  }
   maleFenster(ctx, held, BREITE, HOEHE, zeiger);
   if (fehlt) { ctx.font = "13px monospace"; ctx.fillStyle = "#f27a5a"; ctx.fillText("Bild fehlt: " + fehlt, 12, 52); }
   if (karteOffen) maleKarte(ctx, held, lage, BREITE, HOEHE);
