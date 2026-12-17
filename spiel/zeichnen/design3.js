@@ -125,10 +125,10 @@ const stiefelL = nur(F0, (c, x) => x < 48), stiefelR = nur(F0, (c, x) => x >= 48
 // Vorn und hinten: Füße etwa schulterbreit, Beine fast senkrecht.
 const obenWeg = t => nur(t, (c, x, y) => y < 123);
 const schaft = (t, dx) => { const xs = []; t.forEach((c, i) => { const y = Math.floor(i / W); if (c && y >= 121 && y <= 124) xs.push(i % W + dx); }); return (Math.min(...xs) + Math.max(...xs)) / 2; };
-function beineGerade(b, dy = 0, lift = [0, 0]) {
-  kopiere(b, zieh(obenWeg(richte(beinL, 86, 122, null, schaft(stiefelL, 8))), 86, 122, dy, 0, -lift[0]));
-  kopiere(b, zieh(obenWeg(richte(beinR, 86, 122, null, schaft(stiefelR, -6))), 86, 122, dy, 0, -lift[1]));
-  kopiere(b, stiefelL, 8, -lift[0]); kopiere(b, stiefelR, -6, -lift[1]);
+function beineGerade(b, dy = 0, lift = [0, 0], knie = [0, 0], spreiz = [0, 0]) {
+  kopiere(b, zieh(obenWeg(richte(beinL, 86, 122, null, schaft(stiefelL, 8))), 86, 122, dy, spreiz[0], -lift[0], knie[0]));
+  kopiere(b, zieh(obenWeg(richte(beinR, 86, 122, null, schaft(stiefelR, -6))), 86, 122, dy, spreiz[1], -lift[1], knie[1]));
+  kopiere(b, stiefelL, 8 + spreiz[0], -lift[0]); kopiere(b, stiefelR, -6 + spreiz[1], -lift[1]);
 }
 
 // ---------- Halstuch als Kragen ----------
@@ -168,14 +168,19 @@ const RUHE = { dy: 0, schwanz: [0, 0], wehen: { amp: 0, phase: 0, hoch: 0 }, haa
 // ---------- Vorn: Original ohne Dolche, kurzer Hals, kleiner Schwanz ----------
 function vorn(p = RUHE) {
   const b = leer(), o = leer(), tuch = (c, x, y) => ROT.has(c) && x < 35 && y < 63;
-  schwanz(b, schwingt(SCHWANZ.vorn, p.schwanz, p.dy));
-  beineGerade(b, p.dy, p.lift);
-  kopiere(o, welle(nur(B0, tuch), 35, p.wehen));
+  if (!p.ohneSchwanz) schwanz(b, schwingt(SCHWANZ.vorn, p.schwanz, p.dy));
+  if (!p.ohneBeine) beineGerade(b, p.dy, p.lift, p.knie, p.spreiz);
+  if (!p.ohneEnden) kopiere(o, welle(nur(B0, tuch), 35, p.wehen));
   kopiere(o, nur(B0, (c, x, y) => !tuch(c, x, y) && !ARM(c, x, y)));
-  [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(o, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x)), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
-  kopiere(o, nur(KOPF, (c, x, y) => y < 41 || HAAR.has(c))); // langer Hals weg, Haarsträhnen bleiben
-  kragen(o, 39, 56);
-  kopiere(o, nur(KOPF, (c, x, y) => y >= 38 && HAAR.has(c) && (x < 43 || x > 54)));
+  if (!p.ohneArme) [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(o, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x)), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
+  const [kx, ky] = p.kopf || [0, 0];
+  if (p.haube) { // Kopf tief: Kapuze rutscht über die Stirn, das Gesicht bleibt in Form
+    kopiere(o, nur(KOPF, (c, x, y) => y >= 23 && (y < 41 || HAAR.has(c))), kx, ky);
+    kopiere(o, nur(KOPF, (c, x, y) => y < 25), kx, ky + p.haube);
+  } else kopiere(o, nur(KOPF, (c, x, y) => y < 41 || HAAR.has(c)), kx, ky); // langer Hals weg, Haarsträhnen bleiben
+  const tuchLage = leer(); kragen(tuchLage, 39, 56);
+  kopiere(o, tuchLage, 0, p.kragenDy || 0); // Halstuch sinkt mit dem Kopf, so verdeckt es nie das Gesicht
+  kopiere(o, nur(KOPF, (c, x, y) => y >= 38 && HAAR.has(c) && (x < 43 || x > 54)), kx, ky);
   kopiere(b, o, 0, p.dy);
   return b;
 }
@@ -183,10 +188,10 @@ function vorn(p = RUHE) {
 // ---------- Hinten ----------
 function hinten(p = RUHE) {
   const boden = leer(), b = leer();
-  beineGerade(boden, p.dy, p.lift);
-  [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(b, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x) && !(y < 72 && (ROT.has(c) || GOLD.has(c)))), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
+  if (!p.ohneBeine) beineGerade(boden, p.dy, p.lift, p.knie, p.spreiz);
+  if (!p.ohneArme) [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(b, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x) && !(y < 72 && (ROT.has(c) || GOLD.has(c)))), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
   // Arme, Gürtel und Tasche vom Original; Brust, Tuchenden und Schnalle entfallen
-  kopiere(b, nur(B0, (c, x, y) => (y >= 73 || x <= 38 || x >= 55) && !ARM(c, x, y) && !(y < 72 && (ROT.has(c) || GOLD.has(c))) && !(x < 26)),
+  kopiere(b, nur(B0, (c, x, y) => (y >= 73 || x <= 38 || x >= 55) && !ARM(c, x, y) && !(p.ohneArme && y < 73 && (HAUT.has(c) || BINDE.has(c) || KONTUR.has(c))) && !(y < 72 && (ROT.has(c) || GOLD.has(c))) && !(x < 26)),
     0, 0, c => c);
   b.forEach((c, i) => { const y = Math.floor(i / W); if (c && GOLD.has(c) && y > 72 && y < 81) b[i] = "b52a33"; });
   // Weste von hinten
@@ -229,9 +234,13 @@ function hinten(p = RUHE) {
   flaeche(b, [[47, 46], [52, 46], [53 + wx, 56], [56 + wx, 61], [51 + wx, 62], [49, 54]], "7e1f2c", "4a1426", [["b52a33", [[47, 46], [50, 46], [52, 57]]]]);
   flaeche(b, [[44, 43], [52, 43], [52, 49], [44, 49]], "dc4a3f", "4a1426", [["f27a5a", [[44, 43], [48, 43], [44, 47]]]]);
   kopiere(boden, b, 0, p.dy);
-  kopiere(boden, hinterteil, 0, p.dy);
+  if (!p.ohneSchwanz) kopiere(boden, hinterteil, 0, p.dy);
   return boden;
 }
+
+// Kopf in den Nacken: ganze Spalten verschieben (vorn hoch, hinten runter). Oberkörper neigen: ganze Zeilen verschieben.
+function nicke(t, n) { const b = leer(); t.forEach((c, i) => { if (c) setze(b, i % W, Math.floor(i / W) - Math.round((i % W - 50) * n), c); }); return b; }
+function scher(t, n) { const b = leer(); t.forEach((c, i) => { const y = Math.floor(i / W); if (c) setze(b, i % W + Math.round(n * Math.max(0, Math.min(1.2, (80 - y) / 40))), y, c); }); return b; }
 
 // ---------- Rechts (echtes Profil) ----------
 const HINTEN_TON = { "6c7ac0": "4a5690", "4a5690": "343c66", "343c66": "232846", "232846": "14152a", e8f4ff: "9ec6e8", "9ec6e8": "7688ac", b52a33: "7e1f2c", dc4a3f: "b52a33" };
@@ -261,17 +270,19 @@ const SEITE_RUHE = { dy: 0, schwanz: [0, 0], wehen: { amp: 0, phase: 0, hoch: 0 
   nah: { dx: 0, lift: 0, knie: 0 }, fern: { dx: 0, lift: 0, knie: 0 }, arm: 0, fernArm: null };
 function rechts(p = SEITE_RUHE) {
   const b = leer(), o = leer();
-  schwanz(b, schwingt(SCHWANZ.rechts, p.schwanz, p.dy));
+  if (!p.ohneSchwanz) schwanz(b, schwingt(SCHWANZ.rechts, p.schwanz, p.dy));
   const armBild = richte(nur(B0, (c, x, y) => (HAUT.has(c) || BINDE.has(c)) && x >= 55 && y >= 46 && y < 85), 50, 82, 46, 38);
-  if (p.fernArm !== null) kopiere(b, zieh(armBild, 50, 82, 0, p.fernArm, 0), 4, p.dy - 1, dunkel);
+  if (p.fernArm !== null && !p.ohneArme) kopiere(b, zieh(armBild, 50, 82, 0, p.fernArm, 0), 4, p.dy - 1, dunkel);
   const bein = (dxStiefel) => obenWeg(richte(beinR, 86, 122, null, schaft(stiefelR, dxStiefel), true));
   const f = p.fern, n = p.nah;
+  if (!p.ohneBeine) {
   kopiere(b, zieh(bein(-23), 86, 122, p.dy, f.dx, -f.lift, f.knie), 0, -3, fern); kopiere(b, stiefelR, -23 + f.dx, -2 - f.lift, fern);
   kopiere(b, zieh(bein(-7), 86, 122, p.dy, n.dx, -n.lift, n.knie));
   // Becken
   flaeche(o, [[42, 76], [55, 76], [57, 86], [53, 91], [44, 90], [41, 84]], "232846", "14152a", [["343c66", [[44, 78], [52, 78], [48, 88]]]]);
   kopiere(b, o, 0, p.dy);
   kopiere(b, stiefelR, -7 + n.dx, -n.lift);
+  }
   o.fill(null);
   // Rumpf: Tiefe etwa halbe Schulterbreite, eine Seite der Weste
   flaeche(o, [[42, 44], [53, 43], [58, 49], [59, 58], [55, 68], [56, 74], [41, 74], [43, 64], [39, 54]], "343c66", "14152a", [
@@ -283,26 +294,29 @@ function rechts(p = SEITE_RUHE) {
   kopiere(o, nur(B0, (c, x, y) => x >= 49 && x <= 60 && y >= 80 && y <= 90 && !HAUT.has(c) && !BINDE.has(c)), -6, 7); // Tasche
   // Hals
   flaeche(o, [[45, 35], [54, 35], [55, 46], [44, 46]], "c27a68", "62344b", [["e6a784", [[48, 37], [53, 37], [52, 44], [48, 44]]]]);
+  const k = leer();
   // Kapuze und Ohren: dieselben Pixel wie vorn
   const ohr = nur(KOPF, (c, x, y) => x >= 51 && y < 16);
-  kopiere(o, ohr, -10, 1, c => ({ ffe3c8: "f27f3a", f6c8a2: "dc5a30", e6a784: "b8402e", ffb560: "dc5a30", f27f3a: "b8402e", dc5a30: "873134", b8402e: "7e2a2e" })[c] || c); // fernes Ohr dahinter, dunkler
-  flaeche(o, [[38, 23], [39, 15], [44, 11], [53, 11], [57, 15], [58, 23]], "dc5a30", "4a1a2a");
-  kopiere(o, nur(KOPF, (c, x, y) => y >= 13 && y < 23 && x <= 56));
-  kopiere(o, ohr, -4, 0);
-  GESICHT.forEach((zeile, j) => [...zeile].forEach((z, i) => { if (z !== ".") setze(o, 44 + i, 22 + j, PIXEL[z]); }));
+  kopiere(k, ohr, -10, 1, c => ({ ffe3c8: "f27f3a", f6c8a2: "dc5a30", e6a784: "b8402e", ffb560: "dc5a30", f27f3a: "b8402e", dc5a30: "873134", b8402e: "7e2a2e" })[c] || c); // fernes Ohr dahinter, dunkler
+  flaeche(k, [[38, 23], [39, 15], [44, 11], [53, 11], [57, 15], [58, 23]], "dc5a30", "4a1a2a");
+  kopiere(k, nur(KOPF, (c, x, y) => y >= 13 && y < 23 && x <= 56));
+  kopiere(k, ohr, -4, 0);
+  GESICHT.forEach((zeile, j) => [...zeile].forEach((z, i) => { if (z !== ".") setze(k, 44 + i, 22 + j, PIXEL[z]); }));
   // Halstuch-Ende zuerst, damit die Strähnen darüber liegen
-  kopiere(o, welle(nur(B0, (c, x, y) => x < 35 && y < 63 && ROT.has(c)), 35, p.wehen), 11, 0);
+  if (!p.ohneEnden) kopiere(k, welle(nur(B0, (c, x, y) => x < 35 && y < 63 && ROT.has(c)), 35, p.wehen), 11, 0);
   // Haar: einzelne Strähnen wie vorn, hinter Ohr und Schulter, mit Lücken und Spitzen
-  flaeche(o, [[37, 19], [47, 18], [47, 40], [43, 47], [41, 41], [36, 46], [35, 40], [29, 43], [32, 33], [33, 27]], "b8402e", "4a1a2a", [["dc5a30", [[38, 20], [46, 20], [39, 34], [33, 38]]]]);
-  straehnen(o, [[41, 20], [36, 30], [31, 38], [25, 42]], p.haar);
-  straehnen(o, [[43, 20], [39, 32], [36, 43], [30, 51]], p.haar);
-  straehnen(o, [[45, 21], [43, 33], [43, 43], [39, 55]], p.haar);
-  straehnen(o, [[47, 21], [46, 27], [45, 38], [47, 50]], p.haar);
-  flaeche(o, [[38, 19], [47, 18], [47, 24], [43, 28], [38, 27]], "dc5a30", null, [["f27f3a", [[39, 19], [45, 19], [40, 25]]]]); // Ansatz unter der Kapuze
+  flaeche(k, [[37, 19], [47, 18], [47, 40], [43, 47], [41, 41], [36, 46], [35, 40], [29, 43], [32, 33], [33, 27]], "b8402e", "4a1a2a", [["dc5a30", [[38, 20], [46, 20], [39, 34], [33, 38]]]]);
+  straehnen(k, [[41, 20], [36, 30], [31, 38], [25, 42]], p.haar);
+  straehnen(k, [[43, 20], [39, 32], [36, 43], [30, 51]], p.haar);
+  straehnen(k, [[45, 21], [43, 33], [43, 43], [39, 55]], p.haar);
+  straehnen(k, [[47, 21], [46, 27], [45, 38], [47, 50]], p.haar);
+  flaeche(k, [[38, 19], [47, 18], [47, 24], [43, 28], [38, 27]], "dc5a30", null, [["f27f3a", [[39, 19], [45, 19], [40, 25]]]]); // Ansatz unter der Kapuze
+  if (p.nurKopf) return nicke(k, p.nick || 0);
+  if (!p.ohneKopf) kopiere(o, nicke(k, p.nick || 0), ...(p.kopf || [0, 0]));
   kragen(o, 42, 57);
   // vorderer Arm: Original, gerade hängend; der hintere ist nur beim Laufen zu sehen
-  kopiere(o, zieh(armBild, 50, 82, 0, p.arm, 0));
-  kopiere(b, o, 0, p.dy);
+  if (!p.ohneArme) kopiere(o, zieh(armBild, 50, 82, 0, p.arm, 0));
+  kopiere(b, scher(o, p.neig || 0), 0, p.dy);
   return b;
 }
 
@@ -313,7 +327,7 @@ function original() {
   return b;
 }
 
-module.exports = { W, H, leer, vorn, hinten, rechts, RUHE, SEITE_RUHE, HINTEN_TON };
+module.exports = { ARM, B0, schwanz, W, H, leer, alt, nur, kopiere, setze, hol, HAUT, BINDE, BASE, vorn, hinten, rechts, RUHE, SEITE_RUHE, HINTEN_TON };
 if (require.main !== module) return;
 
 // ---------- Prüfen ----------
