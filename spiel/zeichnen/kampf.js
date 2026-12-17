@@ -149,10 +149,10 @@ function gross8neu(t) {
   return (x, y) => x < 0 || y < 0 || x >= 96 || y >= 144 ? null : q[Math.floor(y * 8) * w + Math.floor(x * 8)];
 }
 const dreh = ([x, y], [cx, cy], g) => { const a = g * Math.PI / 180, u = x - cx, v = y - cy; return [cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a)]; };
-function gedreht(b, teil, um, nach, grad) { // teil um den Punkt "um" drehen und diesen nach "nach" setzen
+function gedreht(b, teil, um, nach, grad, mass = 1) { // teil um den Punkt "um" drehen und diesen nach "nach" setzen
   const hol = gross8(teil);
   for (let y = -10; y < 150; y++) for (let x = -40; x < 136; x++) {
-    const [u, v] = dreh([x + .5 - nach[0] + um[0], y + .5 - nach[1] + um[1]], um, -grad), c = hol(u, v);
+    const [u, v] = dreh([(x + .5 - nach[0]) / mass + um[0], (y + .5 - nach[1]) / mass + um[1]], um, -grad), c = hol(u, v);
     if (c) setze(b, x, y, c);
   }
 }
@@ -197,29 +197,30 @@ function quelle(m, laenge) { // Punkt und Richtung der Original-Mittellinie bei 
 }
 const BLANK = new Set(["e8f4ff", "9ec6e8", "ffffff"]);
 // aus = Richtung an der Schulter (0 = hängt), knick = Biegung über die ganze Länge (höchstens 35 Grad)
-function bogenarm(b, seite, { aus = 0, knick = 0, dx = 0, dy = 0, waffe }) {
+// kurz/dick/mass/klinge: Verkürzung, wenn der Arm zur Kamera oder von ihr weg zeigt (1 = wie im Stehen)
+function bogenarm(b, seite, { aus = 0, knick = 0, dx = 0, dy = 0, waffe, kurz = 1, dick = 1, mass = 1, klinge }) {
   assert(Math.abs(knick) <= 35, "Arm zu stark gebeugt: " + knick);
   const m = MITTE[seite], vz = seite ? -1 : 1, hol = gross8(ORIGINALARM[seite]), bahn = [];
   let x = m.p[0][0] + dx, y = m.p[0][1] + dy;
   const winkel = l => (90 + vz * (aus + knick * Math.max(0, Math.min(1, l / m.L)))) * Math.PI / 180;
   for (let l = -4; l < 0; l += .25) { const a = winkel(0); bahn.push({ x: x + Math.cos(a) * l, y: y + Math.sin(a) * l, a, l }); }
-  for (let l = 0; l <= m.L + 6; l += .25) { const a = winkel(l); bahn.push({ x, y, a, l }); x += Math.cos(a) * .25; y += Math.sin(a) * .25; }
+  for (let l = 0; l <= m.L + 6; l += .25) { const a = winkel(l); bahn.push({ x, y, a, l }); x += Math.cos(a) * .25 * kurz; y += Math.sin(a) * .25 * kurz; }
   const ende = bahn.find(q => q.l >= m.L - 1), schluss = waffe ? m.L - 3 : m.L + 6; // mit Waffe ersetzt die Dolch-Faust die Hand
   let stueckFaust = null;
   if (waffe) {
     const spitze = waffe.filter(q => BLANK.has(q[2])).reduce((a, q) => Math.hypot(q[0], q[1]) > Math.hypot(a[0], a[1]) ? q : a);
-    const grad = (winkel(m.L) * 180 / Math.PI + vz * 18) - Math.atan2(spitze[1], spitze[0]) * 180 / Math.PI; // Klinge: Linie des Unterarms, leicht nach außen
+    const grad = (klinge === undefined ? winkel(m.L) * 180 / Math.PI + vz * 18 : klinge) - Math.atan2(spitze[1], spitze[0]) * 180 / Math.PI; // Klinge: Linie des Unterarms, leicht nach außen
     const lage = D.leer(), haut = D.leer();
     waffe.forEach(([u, v, c]) => { D.setze(lage, 48 + u, 72 + v, c); if (D.HAUT.has(c)) D.setze(haut, 48 + u, 72 + v, c); });
     const nach = [ende.x, ende.y];
-    gedreht(b, lage, [48.5, 72.5], nach, grad);
-    stueckFaust = () => gedreht(b, haut, [48.5, 72.5], nach, grad);
+    gedreht(b, lage, [48.5, 72.5], nach, grad, mass);
+    stueckFaust = () => gedreht(b, haut, [48.5, 72.5], nach, grad, mass);
   }
   for (let py = -10; py < 150; py++) for (let px = -40; px < 136; px++) {
     let best = null, nah = 100;
     for (let i = 0; i < bahn.length; i++) { const u = px + .5 - bahn[i].x, v = py + .5 - bahn[i].y, q = u * u + v * v; if (q < nah) { nah = q; best = bahn[i]; } }
     if (!best || best.l > schluss || Math.abs((px + .5 - best.x) * Math.cos(best.a) + (py + .5 - best.y) * Math.sin(best.a)) > .8) continue;
-    const quer = -(px + .5 - best.x) * Math.sin(best.a) + (py + .5 - best.y) * Math.cos(best.a);
+    const quer = (-(px + .5 - best.x) * Math.sin(best.a) + (py + .5 - best.y) * Math.cos(best.a)) / (1 + (dick - 1) * Math.max(0, Math.min(1, best.l / m.L)));
     const q = quelle(m, Math.max(3, best.l)), c = hol(q.x - q.ty * quer, q.y + q.tx * quer);
     if (c) setze(b, px, py, c);
   }
@@ -431,7 +432,7 @@ const EXTRA = { // Tränke groß in der Hand-Grafik und der Effekt danach
 const palette = new Set(["ffffff"]);
 for (const n of ["l0", "f0", "b0", "base"]) D.alt(n).forEach(c => c && palette.add(c));
 [0, 1, 2].forEach(i => ebene("wpn_ninja_" + i).b.forEach(c => c && palette.add(c)));
-module.exports = { palette, ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, liegen, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH };
+module.exports = { palette, bogenarm, ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, liegen, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH };
 if (require.main !== module) return;
 
 // ---------- Blatt: vorn, hinten, Profil, Sturz und Tränke; 3-fach ----------

@@ -1,3 +1,15 @@
+# Offen: Feedback Punkt 1 (Angriff vorn/hinten in Blickrichtung)
+
+Wunsch: Vorder- und Rückansicht schlagen nicht mehr waagerecht zur Seite, sondern auf den Gegner zu (vorn verkürzt und größer, hinten kleiner, Schwungbogen, rechts/links im Wechsel, Arme ohne Knick). Seitenansicht und alles andere bleiben. Erst Blatt zeigen, **auf OK warten**, dann einbauen, dazu eine Testtaste für alle 4 Richtungen ohne Gegner.
+
+- Entwurf fertig: `zeichnen/ninja_angriff_blatt_4.png` (Generator `zeichnen/angriff_blatt_4.js`). Noch NICHT freigegeben, NICHT eingebaut.
+- Vorschlag für schräge Gegner: den Dolch nehmen, dessen Schlag auf der Seite des Gegners endet.
+- Schwach: Ausschwingen von hinten kaum sichtbar.
+- Beim Einbau: 6 Bilder, Treffer in Bild 4, Zeiten [70,70,90,110,80,90] behalten; `kurz/dick/mass` in `WEICH` (kampf_animation.js) aufnehmen.
+
+## GitHub
+Branch `spiel-stand` ist gepusht (Stand bis zum Abschlussbericht, neutrale Autor-Adresse). Alte lokale Commits tragen die private E-Mail: vor einem Push des Arbeitsbranches den Nutzer fragen.
+
 # Abschlussbericht (17.12., 20:02)
 
 **Fertig:** Animationen des Ninjas, Kampf, Skelett-Gruppen, Anzeige unten, Beute und Inventar, Stufen mit 6 Fertigkeiten, Design-Vorschläge (`VORSCHLAEGE.md`). Tests bestehen. Alles committet, nichts gepusht.
