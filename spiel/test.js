@@ -136,7 +136,50 @@ const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < s
   assert.deepStrictEqual([K.animBild("kampfStand", "links", 0).blatt, K.animBild("kampfLauf", "links", 0).blatt, K.animBild("abgang", "oben", 0).blatt, K.animBild("tod", "oben", 0).blatt], ["seite_links", "seite", "seite", "oben"]);
 }
 
-for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "kampf", "spiel"]) {
+// ---------- Beute, Stufen, Fertigkeiten ----------
+const B = require("./beute.js");
+Object.assign(global, K, B);
+const St = require("./stufen.js");
+const ganz = () => { const h = neuerHeld(500, 500); h.besitz = B.neuerBesitz(); St.ruesteStufen(h); K.ruesteHeld(h); St.rechneBonus(h); return h; };
+{ // Inventar: nichts überlappt, voll ist voll, Anlegen ändert die Werte, Ablegen wieder zurück
+  const h = ganz(), z = () => .4;
+  let n = 0; while (B.insInventar(h.besitz, B.neuesDing(z, 1, "koerper"))) n++;
+  assert.strictEqual(n, 5, "2x3 passt fünfmal in 10x4");
+  for (const a of h.besitz.inventar) assert(a.x + a.ding.b <= 10 && a.y + a.ding.h <= 4);
+  const vor = K.werte(h).ruestung;
+  assert(B.legeAn(h.besitz, h.besitz.inventar[0])); St.rechneBonus(h);
+  assert(K.werte(h).ruestung > vor);
+  assert(B.legeAb(h.besitz, "koerper")); St.rechneBonus(h);
+  assert.strictEqual(K.werte(h).ruestung, vor);
+  assert.strictEqual(B.neuesDing(() => .99, 2).selten, 2);
+  assert(Object.keys(B.neuesDing(() => .99, 2, "kopf").werte).length >= 3, "selten hat mehrere Werte");
+}
+{ // Gold beim Drüberlaufen, Trank in den freien Gürtelplatz
+  const h = ganz(), lage = K.neueLage(() => .1), g = K.neuerGegner("skelett", 500, 500, 0);
+  h.besitz.guertel[2] = null;
+  B.lasseFallen(lage, g);
+  assert.strictEqual(lage.beute.length, 3);
+  h.hol = lage.beute.find(b => b.art === "ding");
+  for (const b of lage.beute) { h.x = b.x; h.y = b.y; B.beuteTakt(lage, h, .1); if (lage.beute.some(x => x === h.hol)) continue; }
+  assert(h.besitz.gold > 0 && h.besitz.guertel[2] && h.besitz.guertel[2].art === "trank");
+}
+{ // Stufe, Attribute, Fertigkeiten
+  const h = ganz(), lage = K.neueLage(() => .5);
+  St.gibErfahrung(h, St.epBis(1) + St.epBis(2), lage);
+  assert.deepStrictEqual([h.stufe, h.ep, h.punkte, h.fpunkte], [3, 0, 10, 3]);
+  const leben = K.werte(h).leben;
+  assert(St.verteile(h, "vitalitaet") && K.werte(h).leben === leben + 4);
+  assert(!St.lerne(h, "wirbel"), "erst der Vorgänger");
+  assert(St.lerne(h, "doppelschnitt") && St.lerne(h, "wirbel") && h.rechts === "doppelschnitt");
+  h.rechts = "wirbel";
+  const a = K.neuerGegner("skelett", 560, 500, 0), b = K.neuerGegner("skelett", 440, 500, 0); lage.gegner.push(a, b);
+  const mana = h.mana;
+  assert(St.nutzeFertigkeit(h, lage, null) && h.mana === mana - 12);
+  for (let i = 0; i < 40; i++) K.heldTakt(h, lage, {}, 1 / 60);
+  assert(a.leben < a.max && b.leben < b.max && !h.schlag, "Wirbel trifft beide");
+}
+
+for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdaten", "kampf", "beute", "stufen", "hud", "spiel"]) {
   for (const m of fs.readFileSync(path.join(__dirname, f + ".js"), "utf8").matchAll(/^(?:function\s+|var\s+)(\w+)/gm)) {
     assert(!namen[m[1]], m[1] + " doppelt: " + namen[m[1]] + " und " + f); namen[m[1]] = f;
   }

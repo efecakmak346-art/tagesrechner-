@@ -63,8 +63,14 @@ function ninja(b) { // b.blatt: Kampfbild (192 breit), sonst Laufstreifen
 ["unten", "oben", "seite", "seite_links"].forEach(function (n) { roh["kampf_" + n] = new Image(); roh["kampf_" + n].src = "grafik/ninja_kampf_" + n + ".png"; });
 
 // ---------- Kampf ----------
-var lage = neueLage(), maus_ziel = false;
-ruesteHeld(held); held.heim = { x: START.x, y: START.y };
+var lage, maus_ziel = false, altGedrueckt = false, beuteSchilder = [];
+held.besitz = neuerBesitz(); ruesteStufen(held); ruesteHeld(held); rechneBonus(held); held.heim = { x: START.x, y: START.y };
+waehleStil(wahl.get("hud"));
+function neuesSpiel() {
+  lage = neueLage();
+  lage.beimTod = function (g) { lasseFallen(lage, g, frei); gibErfahrung(held, GEGNER_ARTEN[g.art].ep, lage); };
+}
+neuesSpiel();
 var gegnerRoh = {}, gegnerBilder = {};
 Object.keys(GEGNER_ARTEN).forEach(function (art) { gegnerRoh[art] = new Image(); gegnerRoh[art].src = "../grafik/gegner_" + GEGNER_ARTEN[art].bild + ".png"; });
 [[23 * 48, 15.5 * 48, 4], [19 * 48, 27 * 48, 3], [35 * 48, 20.5 * 48, 5]].forEach(function (p) { neueGruppe(lage, "skelett", p[0], p[1], p[2], frei); });
@@ -178,22 +184,47 @@ function zeichne(ctx) {
     g.globalAlpha = .6; g.drawImage(verdeckt, hl - cam.x, ho - cam.y); g.globalAlpha = 1;
   }
   atmosphaere(g, vb, vh);
+  maleBeute(g);
   maleKampfAnzeige(g);
+  if (lage.wirbel) { g.strokeStyle = "#ffe296"; g.lineWidth = 4; g.beginPath(); g.ellipse(lage.wirbel.x - cam.x, lage.wirbel.y - 40 - cam.y, 70 + lage.wirbel.t * 160, 36 + lage.wirbel.t * 80, 0, lage.wirbel.t * 25, lage.wirbel.t * 25 + 4.5); g.stroke(); }
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
   anzeige(ctx);
   messung.bild = messung.bild * .95 + (performance.now() - t0) * .05;
 }
 
-// Platzhalter, bis in Schritt 3 die richtige Anzeige kommt
 function anzeige(ctx) {
-  var x = BREITE / 2 - 100, y = HOEHE - 22;
-  ctx.fillStyle = "#17141f"; ctx.fillRect(x - 2, y - 30, 204, 24); ctx.fillStyle = "#c8323c"; ctx.fillRect(x, y - 28, Math.round(200 * held.leben / werte(held).leben), 8); ctx.fillStyle = "#4a78c8"; ctx.fillRect(x, y - 16, Math.round(200 * held.mana / werte(held).mana), 8);
-  ctx.fillStyle = "#17141f"; ctx.fillRect(x - 2, y - 2, 204, 12);
-  ctx.fillStyle = held.rennt ? "#f2c14e" : "#8a7a52"; ctx.fillRect(x, y, Math.round(200 * held.ausdauer), 8);
-  ctx.font = "14px monospace"; ctx.fillStyle = "#f2e9d8";
-  ctx.fillText("Klick/WASD: laufen, Klick auf Gegner: angreifen   R: rennen (" + (held.rennt ? "an" : "aus") + ")   +/-: Zoom " + zoom, 12, 20);
-  ctx.fillText("Test:  1/2: Trank   H: Treffer   K: Tod   P: Abgang", 12, 38);
-  if (fehlt) ctx.fillText("Bild fehlt: " + fehlt, 12, 58);
+  maleHud(ctx, held, BREITE, HOEHE);
+  maleFenster(ctx, held, BREITE, HOEHE, zeiger);
+  ctx.textAlign = "left"; ctx.font = "13px monospace"; ctx.fillStyle = "#f2e9d8";
+  ctx.fillText("Klick: laufen/angreifen · Rechtsklick: Fertigkeit · 1-4: Trank · I C T: Fenster · R: rennen · Alt: Namen · +/-: Zoom " + zoom, 12, 18);
+  ctx.fillText("Test:  H: Treffer   K: Tod   P: Abgang   N: Stufe", 12, 34);
+  if (fehlt) ctx.fillText("Bild fehlt: " + fehlt, 12, 52);
+}
+
+// Sachen am Boden mit Namen (Gold und Tränke nur mit Alt)
+function maleBeute(g) {
+  g.textAlign = "center";
+  beuteSchilder = [];
+  lage.beute.forEach(function (b) {
+    var x = Math.round(b.x - cam.x), y = Math.round(b.y - cam.y), spring = b.t < .3 ? -Math.round(Math.sin(b.t / .3 * Math.PI) * 26) : 0;
+    if (b.art === "gold") for (var i = 0; i < Math.min(9, 3 + b.menge / 2); i++) { g.fillStyle = "#17141f"; g.fillRect(x - 10 + i * 7 % 19 - 1, y - 4 - (i % 3) * 3 + spring - 1, 7, 6); g.fillStyle = i % 2 ? "#f2d24e" : "#c89b30"; g.fillRect(x - 10 + i * 7 % 19, y - 4 - (i % 3) * 3 + spring, 5, 4); }
+    else malDing(g, b.ding, x - 12, y - 20 + spring, 24, 24);
+    var zeige = altGedrueckt || b.art === "ding" && b.ding.art !== "trank";
+    if (!zeige) return;
+    var name = b.art === "gold" ? b.menge + " Gold" : b.ding.name;
+    g.font = "bold 12px monospace";
+    var br = g.measureText(name).width + 10, oben = y - 40;
+    while (beuteSchilder.some(function (s) { return Math.abs(s.x - x) < (s.b + br) / 2 && Math.abs(s.y - oben) < 15; })) oben -= 16; // Schilder stapeln
+    beuteSchilder.push({ x: x, y: oben, b: br, was: b });
+    g.fillStyle = "rgba(14,12,20,.8)"; g.fillRect(x - br / 2, oben - 11, br, 15);
+    g.fillStyle = b.art === "gold" ? "#f2d24e" : SELTEN[b.ding.selten].farbe; g.fillText(name, x, oben);
+  });
+  g.textAlign = "left";
+}
+// Liegt unter dem Zeiger etwas zum Aufheben? (Koordinaten im sichtbaren Ausschnitt)
+function beuteBei(x, y) {
+  var s = beuteSchilder.filter(function (s) { return Math.abs(x - s.x) <= s.b / 2 && y >= s.y - 12 && y <= s.y + 5; })[0];
+  return s ? s.was : lage.beute.filter(function (b) { return b.art === "ding" && Math.abs(x - (b.x - cam.x)) < 16 && Math.abs(y - (b.y - cam.y - 8)) < 16; })[0] || null;
 }
 
 // ---------- Maus und Zoom ----------
@@ -204,11 +235,17 @@ function mausOrt(e) {
 var zeiger = null;
 function geheZuMaus() { if (!held.tot) held.weg = findePfad(gitter, held, { x: maus.x / zoom + cam.x, y: maus.y / zoom + cam.y }); }
 canvas.addEventListener("mousedown", function (e) {
-  if (e.button !== 0 || !gitter) return;
-  e.preventDefault(); maus = mausOrt(e); neuPlanen = .12;
-  var z = gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y);
-  maus_ziel = !!z; held.ziel = z; held.weg = [];
-  if (!z) geheZuMaus();
+  if (e.button !== 0 && e.button !== 2 || !gitter) return;
+  e.preventDefault();
+  var p = zeiger = mausOrt(e), rechts = e.button === 2;
+  if (hudKlick(held, lage, p.x, p.y, rechts) || held.tot) return;
+  var z = gegnerBei(lage, p.x / zoom + cam.x, p.y / zoom + cam.y);
+  if (rechts) return nutzeFertigkeit(held, lage, z, frei);
+  maus = p; neuPlanen = .12; held.schlag = null;
+  maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
+  var sache = !z && beuteBei(p.x / zoom, p.y / zoom);
+  if (sache && sache.art === "ding") { held.hol = sache; maus = null; held.weg = findePfad(gitter, held, sache); }
+  else if (!z) geheZuMaus();
 });
 addEventListener("mousemove", function (e) { zeiger = mausOrt(e); if (maus) maus = zeiger; });
 addEventListener("mouseup", function (e) { if (e.button === 0) maus = null; });
@@ -222,11 +259,20 @@ addEventListener("keydown", function (e) {
   zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, (i < 0 ? 2 : i) + neu))];
 });
 
-// Testtasten (bis Gürtel und Stadt da sind)
+// Gürtel, Fenster und Testtasten
+addEventListener("keyup", function (e) { if (e.key === "Alt") { e.preventDefault(); altGedrueckt = false; } });
+addEventListener("blur", function () { altGedrueckt = false; });
 addEventListener("keydown", function (e) {
+  if (e.key === "Alt") { e.preventDefault(); altGedrueckt = true; return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (e.code === "Digit1") trinke(held, "rot");
-  if (e.code === "Digit2") trinke(held, "blau");
+  var nr = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code), fk = ["F1", "F2", "F3"].indexOf(e.code);
+  if (nr >= 0) trinkeAusGuertel(held, nr);
+  if (fk >= 0 && held.faehig[AKTIVE[fk]]) { e.preventDefault(); held.rechts = AKTIVE[fk]; }
+  if (e.code === "KeyI") offen.inventar = !offen.inventar;
+  if (e.code === "KeyC") { offen.werte = !offen.werte; offen.baum = false; }
+  if (e.code === "KeyT") { offen.baum = !offen.baum; offen.werte = false; }
+  if (e.code === "Escape") offen.inventar = offen.werte = offen.baum = false;
+  if (e.code === "KeyN") gibErfahrung(held, epBis(held.stufe) - held.ep, lage);
   if (e.code === "KeyH" && !held.tot) heldSchaden(held, lage, 14);
   if (e.code === "KeyK" && !held.tot) stirb(held, "tod");
   if (e.code === "KeyP" && !held.tot) stirb(held, "abgang");
@@ -241,6 +287,7 @@ function takt(ein, dt) {
   }
   heldTakt(held, lage, ein, dt, frei, gitter);
   gegnerTakt(lage, held, dt, frei, gitter);
+  beuteTakt(lage, held, dt);
   effektTakt(lage, dt);
 }
 
@@ -248,11 +295,24 @@ function takt(ein, dt) {
 function demo() {
   var art = wahl.get("demo");
   if (!art) return;
-  lage = neueLage(); held.blick = wahl.get("blick") || "unten";
+  neuesSpiel(); held.blick = wahl.get("blick") || "unten";
   if (art === "kampf") { neueGruppe(lage, "skelett", held.x + 90, held.y + 20, 4, frei); held.ziel = lage.gegner[0]; }
   if (art === "trank") trinke(held, "rot");
   if (art === "tod" || art === "abgang") stirb(held, art);
   cam = kamera(held, BREITE / zoom, HOEHE / zoom);
+  if (art === "fenster" || art === "beute") {
+    var z = function () { return .4; };
+    [0, 1, 2, 3].forEach(function (s, i) { legeHin(lage, held.x - 150 + i * 100, held.y + 40, { art: "ding", ding: neuesDing(z, s) }); });
+    legeHin(lage, held.x + 60, held.y - 30, { art: "gold", menge: 14 });
+    altGedrueckt = art === "beute";
+    if (art === "fenster") {
+      [neuesDing(z, 1, "kopf"), neuesDing(z, 2, "koerper"), neuesDing(z, 3), neuesDing(z, 0, "schuhe"), neuesDing(z, 1, "ring"), trankDing("rot", 2), trankDing("blau", 1)].forEach(function (d) { nimm(held.besitz, d); });
+      held.besitz.an.waffe = neuesDing(z, 2, "waffe"); held.besitz.an.guertel = neuesDing(z, 1, "guertel");
+      held.stufe = 4; held.punkte = 7; held.fpunkte = 3; held.ep = 130; held.besitz.gold = 245; lerne(held, "doppelschnitt"); lerne(held, "klingen"); lerne(held, "wirbel");
+      (wahl.get("auf") || "inventar,werte").split(",").forEach(function (n) { offen[n] = true; });
+      var zx = parseFloat(wahl.get("mx")), zy = parseFloat(wahl.get("my")); if (isFinite(zx)) zeiger = { x: zx, y: zy };
+    }
+  }
   for (var i = 0, n = zahl("t", 1, 0, 20) * 60; i < n; i++) takt({ haelt: true }, 1 / 60);
 }
 

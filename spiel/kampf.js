@@ -6,12 +6,12 @@ var GEGNER_ARTEN = {
 };
 
 function neueLage(zufall) {
-  return { gegner: [], zahlen: [], funken: [], wackeln: 0, gruppen: [], zufall: zufall || Math.random, beimTod: null, zeit: 0 };
+  return { gegner: [], beute: [], zahlen: [], funken: [], wackeln: 0, gruppen: [], zufall: zufall || Math.random, beimTod: null, zeit: 0 };
 }
 
 // Ergänzt den Helden aus held.js um Kampfwerte
 function ruesteHeld(h) {
-  h.akt = null; h.waffe = false; h.ruhe = 99; h.ziel = null; h.tot = 0; h.schutz = 0; h.linkerDolch = false; h.neuWeg = 0;
+  h.akt = null; h.hol = null; h.trank = 0; h.schlag = null; h.waffe = false; h.ruhe = 99; h.ziel = null; h.tot = 0; h.schutz = 0; h.linkerDolch = false; h.neuWeg = 0;
   h.bonus = {}; // Stufen, Ausrüstung und Fertigkeiten tragen hier ein
   h.leben = werte(h).leben; h.mana = werte(h).mana;
   return h;
@@ -106,22 +106,25 @@ function heldTakt(h, lage, ein, dt, darf, gitter) {
 }
 
 function schlage(h, lage) {
-  var z = h.ziel;
-  h.ruhe = 0;
-  if (!z || z.tot || abstand(h, z) > REICHWEITE + 24) return;
-  var w = werte(h), krit = lage.zufall() < w.krit, s = wurf(lage, w.schadenMin, w.schadenMax) * (krit ? 2 : 1);
-  gegnerSchaden(lage, z, s, krit, h);
+  var z = h.ziel, f = h.schlag || { faktor: 1 };
+  h.ruhe = 0; h.schlag = null;
+  function triff(z) {
+    var w = werte(h), krit = lage.zufall() < w.krit, s = Math.round(wurf(lage, w.schadenMin, w.schadenMax) * f.faktor * (krit ? 2 : 1));
+    gegnerSchaden(lage, z, s, krit, h);
+  }
+  if (f.rund) { lage.wirbel = { x: h.x, y: h.y, t: 0 }; return lage.gegner.filter(function (o) { return !o.tot && abstand(h, o) <= REICHWEITE + 30; }).forEach(triff); }
+  if (z && !z.tot && abstand(h, z) <= REICHWEITE + 24) triff(z);
 }
 
-function trinke(h, farbe) {
+function trinke(h, farbe, anteil) {
   if (h.tot || h.akt) return false;
-  h.weg = []; h.ziel = null; h.waffe = false;
+  h.trank = anteil || 0; h.weg = []; h.ziel = null; h.waffe = false;
   starteAkt(h, farbe === "blau" ? "trinkenBlau" : "trinkenRot");
   return true;
 }
 function wirkeTrank(h, rolle) {
   var w = werte(h);
-  if (rolle === "trinkenBlau") h.mana = Math.min(w.mana, h.mana + w.mana * .5); else h.leben = Math.min(w.leben, h.leben + w.leben * .45);
+  if (rolle === "trinkenBlau") h.mana = Math.min(w.mana, h.mana + w.mana * (h.trank || .5)); else h.leben = Math.min(w.leben, h.leben + w.leben * (h.trank || .45));
 }
 
 // Schaden am Helden. Zucken nur bei harten Treffern oder mit Abstand, sonst käme er umringt nie zum Zug.
@@ -249,6 +252,7 @@ function haltAbstand(lage, darf) {
 
 // Zahlen, Funken und Wackeln klingen ab
 function effektTakt(lage, dt) {
+  if (lage.wirbel && (lage.wirbel.t += dt) > .25) lage.wirbel = null;
   lage.wackeln = Math.max(0, lage.wackeln - dt);
   lage.zahlen = lage.zahlen.filter(function (z) { z.t += dt; return z.t < .9; });
   lage.funken = lage.funken.filter(function (f) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; return f.t < .4; });
