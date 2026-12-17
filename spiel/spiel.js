@@ -318,7 +318,7 @@ function schlageHier(x, y) {
   starteAkt(held, held.linkerDolch ? "angriffB" : "angriffA"); held.linkerDolch = !held.linkerDolch;
 }
 function takt(ein, dt) {
-  if (pause || haelt_an(lage, dt)) return;
+  if (pause || wahl.get("stopp") !== "0" && haelt_an(lage, dt)) return;
   merkeGesehen(held);
   if (held.tot || held.akt) neuPlanen = Math.min(neuPlanen, 0);
   if (maus && !maus_ziel && (neuPlanen -= dt) <= 0) { neuPlanen = .12; geheZuMaus(); } // gedrückt halten

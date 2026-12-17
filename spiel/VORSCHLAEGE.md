@@ -54,3 +54,17 @@ Noch nicht gemacht: Die Biome sind nur Bilder. Kollision, Karten und Gegner je B
 
 ## Vorschläge zu schon freigegebenen Dingen (nicht geändert)
 - Die Gürteltasche des Ninjas sitzt in der Rückansicht und im Profil nach rechts auf der falschen Seite. Soll ich sie umsetzen? Dabei ändern sich auch die Laufbilder.
+
+## 5. Neu in der Verbesserungsphase (vorläufig, bitte abstimmen)
+Das habe ich nach meinem Geschmack eingebaut. Sag je Punkt „behalten“, „ändern“ oder „weg“.
+
+| Was | Meine Empfehlung | Ohne ausprobieren |
+|---|---|---|
+| Klänge (im Programm erzeugt, keine Dateien) | behalten, später schönere | Taste M |
+| Kurzes Einfrieren beim Treffer (45 ms, kritisch 90 ms) | behalten | `index.html?stopp=0` |
+| Ring am Klickziel | behalten | nur im Code |
+| Lichtring beim Stufenaufstieg | behalten | nur im Code |
+| Gegner und Ninja schimmern durch Baumkronen | behalten | nur im Code |
+| Tasten im Esc-Menü statt oben im Bild | behalten | nur im Code |
+| Fledermaus (65 %) und Schleim (80 %) kleiner | behalten | nur im Code |
+| Text beim Tod: „Du bist gefallen“, Countdown | Wortlaut nach Wunsch | nur im Code |

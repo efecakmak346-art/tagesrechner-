@@ -61,3 +61,5 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 25. Stufenaufstieg ist nur Text; ein sichtbarer Lichtring fehlt.
 - [x] 26. Gegner hinter Baumkronen sind unsichtbar.
 - [x] 19. (Probelauf im Zeitraffer: 12 Skelette in ~35 s, kein Tod; Balance ok.)
+- Übergänge gemessen: Stehen → Ziehen ist pixelgleich (alle Richtungen). Kampf-Stehen → Kampf-Laufen springt der Oberkörper um 2 px (Laufschritt federt anders) – beim Testen ansehen. Beim Laufen verschwinden die Dolche nach 4 s ohne Wegsteck-Animation (so gewollt, damit man nicht stehen bleibt).
+- Unter 960×540 wird das Bild verkleinert; kleine Schrift ist dann schlecht lesbar (Grenze, kein Fehler).
