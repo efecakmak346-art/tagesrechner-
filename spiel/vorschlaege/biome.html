@@ -145,10 +145,39 @@ if (B === "wald") {
 
 var ninja = {}, offen = 2;
 ["unten", "seite"].forEach(function (n) { var i = new Image(); i.onload = function () { if (!--offen) male(); }; i.src = "../grafik/ninja_lauf_" + n + ".png"; ninja[n] = i; });
+// Kachel-Blatt: alle Boden-Kacheln des Bioms und jedes seiner Dinge einmal, mit dem Ninja als Maßstab
+function blatt(g) {
+  var gesehen = {}, sachen = [];
+  dinge.forEach(function (d) { if (d.bild.schatten === HELD_SCHATTEN) return; var k = d.bild.toDataURL(); if (!gesehen[k]) { gesehen[k] = 1; sachen.push(d.bild); } });
+  // Größe: Zeilen füllen, dann die Höhe festlegen
+  var zeilen = [[]], breit = 120;
+  sachen.sort(function (a, b) { return a.height - b.height; }).forEach(function (b) { if (breit + b.width > 960) { zeilen.push([]); breit = 120; } zeilen[zeilen.length - 1].push(b); breit += b.width + 12; });
+  var hoehe = 250 + zeilen.reduce(function (s, z) { return s + Math.max(150, Math.max.apply(null, z.map(function (b) { return b.height; }))) + 40; }, 0);
+  var c = g.canvas; c.height = hoehe; g.imageSmoothingEnabled = false;
+  g.fillStyle = "#17141f"; g.fillRect(0, 0, 960, hoehe);
+  function text(s, x, y) { g.fillStyle = "#f2e9d8"; g.font = "bold 14px monospace"; g.fillText(s, x, y); }
+  text(titel + " — Kachel-Blatt", 12, 22);
+  var lava = B === "vulkan";
+  [["Boden", ["...", "...", "..."]], ["Deko", ["F.m", ".F.", "m.F"]], ["Weg", ["...", ",,,", ".,."]], [lava ? "Lava" : "Wasser", ["...", ".WW", ".WW"]], ["Klippe/Treppe", ["...", "KTK", "..."]], ["Brücke", ["WWW", "bbb", "WWW"]]].forEach(function (t, n) {
+    var x = 12 + n * 158, k = t[1];
+    text(t[0], x, 50);
+    zeichneSzene(g, function (i, j) { return k[Math.max(0, Math.min(2, j))][Math.max(0, Math.min(2, i))]; }, 144, 144, [], [], x, 58);
+  });
+  var y = 222;
+  zeilen.forEach(function (z) {
+    var h = Math.max(150, Math.max.apply(null, z.map(function (b) { return b.height; }))) + 40;
+    var liste = [], x = 20;
+    function stell(bild) { liste.push({ bild: bild, x: x + (bild.width >> 1), y: h - 16 - (bild.height - bild.fussY) }); x += bild.width + 12; }
+    stell(heldMitLicht(ninja.unten, 0, 0)); z.forEach(stell);
+    zeichneSzene(g, function () { return "."; }, 960, Math.ceil(h / 48) * 48, liste, [], 0, y);
+    y += h;
+  });
+}
 function male() {
   helden.forEach(function (h) { d(heldMitLicht(ninja[h[2]], 0, 0), h[0], h[1]); });
   var g = document.getElementById("c").getContext("2d");
   g.imageSmoothingEnabled = false;
+  if (wahl.has("blatt")) return blatt(g);
   zeichneSzene(g, function (x, y) { return karte[Math.max(0, Math.min(11, y))][Math.max(0, Math.min(19, x))]; }, 960, 576, dinge, licht, 0, 0);
   g.fillStyle = "#17141f"; g.fillRect(0, 512, 960, 28);
   g.fillStyle = "#f2e9d8"; g.font = "bold 16px monospace"; g.fillText(titel, 12, 531);

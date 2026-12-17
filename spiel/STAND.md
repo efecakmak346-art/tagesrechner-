@@ -45,7 +45,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 9. Selbsttest `index.html?selbsttest=1` für Maus, Tasten, Zoom; Zeit je Bild messen.
 - [x] 10. Schadenszahl und Gegnername liegen übereinander.
 - [x] 11. Speichern und Laden (fehlt ganz; beim Neuladen ist alles weg).
-- [ ] 12. Kachel-Blatt je Biom (beschriftete Kacheln und Dinge mit Ninja), nicht nur eine Szene.
+- [x] 12. Kachel-Blatt je Biom (beschriftete Kacheln und Dinge mit Ninja), nicht nur eine Szene.
 - [x] 13. VORSCHLAEGE.md: Gang B ist ein Ausschnitt-Trick, keine "echten" Laufbilder.
 - [x] 14. Gegner neu (`?gruppen=neu`) im Spiel noch nicht angesehen.
 - [ ] 15. Shift = auf der Stelle angreifen; Esc-Menü; Tab-Karte (stehen in PROMPT_SPIEL).

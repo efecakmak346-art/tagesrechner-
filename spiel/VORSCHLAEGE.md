@@ -48,6 +48,8 @@ Vorschau (Doppelklick): `vorschlaege/biome.html?b=wald&v=a` (b: wald, wueste, sc
 | Burgruine | ![](vorschlaege/biom_ruine_a.png) | ![](vorschlaege/biom_ruine_b.png) | **B**: lebendiger, Wege bleiben gut sichtbar |
 | Vulkan | ![](vorschlaege/biom_vulkan_a.png) | ![](vorschlaege/biom_vulkan_b.png) | **A**: die Lavaströme machen das Biom erkennbar |
 
+Kachel-Blätter der empfohlenen Variante (Boden, Deko, Weg, Wasser, Klippe, Brücke, alle Dinge, Ninja als Maßstab): [Wald](vorschlaege/blatt_wald.png) · [Wüste](vorschlaege/blatt_wueste.png) · [Schnee](vorschlaege/blatt_schnee.png) · [Strand](vorschlaege/blatt_strand.png) · [Gebirge](vorschlaege/blatt_gebirge.png) · [Burgruine](vorschlaege/blatt_ruine.png) · [Vulkan](vorschlaege/blatt_vulkan.png). Andere Variante: `biome.html?blatt=1&b=wald&v=b`.
+
 Noch nicht gemacht: Die Biome sind nur Bilder. Kollision, Karten und Gegner je Biom kommen nach deiner Wahl (Schritt 7).
 
 ## Vorschläge zu schon freigegebenen Dingen (nicht geändert)
