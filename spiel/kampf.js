@@ -139,7 +139,8 @@ function heldSchaden(h, lage, wieviel) {
   if (h.tot) return;
   var w = werte(h), s = Math.max(1, Math.round(wieviel * 100 / (100 + w.ruestung * 4)));
   h.leben -= s; h.ruhe = 0;
-  lage.zahlen.push({ x: h.x, y: h.y - 120, wert: s, farbe: "#ff6a5a", t: 0 });
+  // hinter dem Rücken, damit sie nicht auf Name und Zahlen des Gegners liegt
+  lage.zahlen.push({ x: h.x + (h.blick === "links" ? 36 : -36), y: h.y - 120, wert: s, farbe: "#ff6a5a", t: 0 });
   if (h.leben <= 0) return stirb(h, "tod");
   var trinkt = h.akt && /^trinken/.test(h.akt.rolle);
   if (!trinkt && (s >= w.leben * .12 || h.schutz <= 0)) { starteAkt(h, "treffer"); h.schutz = 2.5; h.waffe = true; h.ruhe = 0; } // die Trefferbilder zeigen die Dolche

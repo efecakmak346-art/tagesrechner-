@@ -74,4 +74,5 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
 - Durchgang mit echter Maus/Tastatur (13:10): Laufen, Kampf, Trank im Kampf, Gold/Trank aufheben, Stufe, Punkte, Fertigkeit, Tod, Aufstehen, Neuladen – alles ging, keine Fehler. Ausrüstung fiel dabei nicht (Zufall), Anlegen ist nur im Test geprüft. Nach Neuladen stehen alle Gegner wieder da.
 
 ## Nächster kleiner Punkt (je Weckruf höchstens einer)
-- Schadenszahl des Ninjas (rot) kann den Gegnernamen überdecken: seitlich versetzen. Sonst: "nichts Sinnvolles", nichts ändern, bis 20:00 warten.
+- nichts Sinnvolles offen; nichts ändern, bis 20:00 warten (außer ein echter Fehler fällt auf).
+- [x] 28. Rote Schadenszahl des Ninjas seitlich versetzt.
