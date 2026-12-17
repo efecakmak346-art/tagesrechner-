@@ -129,6 +129,13 @@ const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < s
   laufe(h, lage, 6);
   assert(!h.tot && h.leben > 90 && h.x === 100, "nicht wiederbelebt");
 }
+{ // Ein Gegner über dem Helden kommt zur Ruhe und dreht sich nicht hin und her
+  const [h, lage] = neu(); h.leben = 1e9; const g = K.neuerGegner("skelett", 500, 430, -Math.PI / 2); lage.gegner.push(g);
+  laufe(h, lage, 3);
+  let dreht = 0, geht = 0, alt = g.spiegel;
+  for (let i = 0; i < 300; i++) { g.pause = 9; laufe(h, lage, 1 / 60); if (g.spiegel !== alt) dreht++; alt = g.spiegel; if (g.geht > 0) geht++; }
+  assert(dreht === 0 && geht < 30, "zappelt: " + dreht + " Drehungen, " + geht + " Bilder in Bewegung");
+}
 { // Trinken heilt erst beim Schlucken; links nimmt das Blatt mit getauschten Beinen
   const [h, lage] = neu(); h.leben = 20;
   assert(K.trinke(h, "rot")); laufe(h, lage, .1); assert(h.leben < 21);

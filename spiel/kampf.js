@@ -210,7 +210,7 @@ function gegnerTakt(lage, h, dt, darf, gitter) {
       return;
     }
     if (d < 300) h.ruhe = 0; // solange einer in der Nähe jagt, bleibt die Waffe draußen
-    g.spiegel = h.x < g.x;
+    if (Math.abs(h.x - g.x) > 16) g.spiegel = h.x < g.x; // erst ab etwas Abstand umdrehen, sonst flattert das Bild
     if (g.zustand === "getroffen") { if (g.t > .25) g.zustand = "jagt"; return; }
     if (g.zustand === "holt_aus") {
       if (g.t < a.ausholen) return;
@@ -222,7 +222,7 @@ function gegnerTakt(lage, h, dt, darf, gitter) {
     // Jeder hat seinen Platz im Ring um den Helden
     var zx = h.x + Math.cos(g.platz) * a.reich * .95, zy = h.y + Math.sin(g.platz) * a.reich * .7;
     if (darf && !darf(zx, zy)) { zx = h.x; zy = h.y; }
-    if (d > a.reich * .6 || Math.hypot(zx - g.x, zy - g.y) > 20) laufeZu(g, zx, zy, a.tempo, dt, darf, gitter);
+    if (Math.hypot(zx - g.x, zy - g.y) > 14) laufeZu(g, zx, zy, a.tempo, dt, darf, gitter, true);
   });
   haltAbstand(lage, darf);
   lage.gegner = lage.gegner.filter(function (g) { return !g.tot || g.t < 9; }); // Wrack bleibt kurz liegen
@@ -231,7 +231,7 @@ function gegnerTakt(lage, h, dt, darf, gitter) {
     if ((gr.leer += dt) > GRUPPE_NEU && Math.hypot(gr.x - h.x, gr.y - h.y) > 450) { gr.leer = 0; fuelleGruppe(lage, gr); }
   });
 }
-function laufeZu(g, x, y, tempo, dt, darf, gitter) {
+function laufeZu(g, x, y, tempo, dt, darf, gitter, imRing) {
   var ziel = { x: x, y: y };
   if (darf && gitter && !sichtfrei(darf, g, ziel)) {
     if ((g.neuWeg -= dt) <= 0) { g.neuWeg = .6 + g.platz / 20; g.weg = findePfad(gitter, g, ziel); }
@@ -242,7 +242,7 @@ function laufeZu(g, x, y, tempo, dt, darf, gitter) {
   var s = Math.min(tempo * dt, d);
   schiebe(g, "x", dx / d * s, darf); schiebe(g, "y", dy / d * s, darf);
   g.geht = .1;
-  if (dx) g.spiegel = dx < 0;
+  if (!imRing && Math.abs(dx) > 2) g.spiegel = dx < 0; // im Ring schaut er zum Helden (oben gesetzt)
   return false;
 }
 function haltAbstand(lage, darf) {
