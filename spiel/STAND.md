@@ -38,7 +38,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 2. Gegner spiegeln sich im Ring hin und her und zappeln (jede Bewegung < 1 px zählt als Gang).
 - [x] 3. Treffer mit leeren Händen zeigt kurz Dolche, danach sind sie weg.
 - [ ] 4. Schrift (Namen, Zahlen, Schilder) zerbricht beim Zoom 0,5/0,75.
-- [ ] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
+- [x] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
 - [ ] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).
 - [ ] 7. Fenster kleiner als 960×540 schneidet Kugeln und Gürtel ab.
 - [ ] 8. Fenster überlappen (Baum über Inventar, Hilfetext über Fenstern).

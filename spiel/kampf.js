@@ -122,8 +122,8 @@ function schlage(h, lage) {
 }
 
 function trinke(h, farbe, anteil) {
-  if (h.tot || h.akt) return false;
-  h.trank = anteil || 0; h.weg = []; h.ziel = null; h.waffe = false;
+  if (h.tot || h.akt && /^trinken/.test(h.akt.rolle)) return false; // Trinken geht vor: Schlag und Zucken werden abgebrochen
+  h.trank = anteil || 0; h.schlag = null; h.akt = null; h.weg = []; h.ziel = null; h.waffe = false;
   starteAkt(h, farbe === "blau" ? "trinkenBlau" : "trinkenRot");
   return true;
 }

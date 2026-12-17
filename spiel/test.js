@@ -140,6 +140,9 @@ const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < s
   const [h, lage] = neu(); K.heldSchaden(h, lage, 20); laufe(h, lage, 1);
   assert(h.waffe && !h.akt);
 }
+{ // Trank mitten im Schlag: wird sofort getrunken, aber nicht doppelt
+  const [h, lage] = neu(); K.starteAkt(h, "angriffA"); assert(K.trinke(h, "rot") && h.akt.rolle === "trinkenRot" && !K.trinke(h, "rot"));
+}
 { // Trinken heilt erst beim Schlucken; links nimmt das Blatt mit getauschten Beinen
   const [h, lage] = neu(); h.leben = 20;
   assert(K.trinke(h, "rot")); laufe(h, lage, .1); assert(h.leben < 21);
