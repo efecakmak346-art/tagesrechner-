@@ -21,16 +21,19 @@ function maleKarte(ctx, h, lage, b, hoehe) {
   punkt(h.x, h.y, "#ff7a2a", 8);
   kasten(ctx, b / 2 - 80, y0 - 34, 160, 22); txt(ctx, "Karte   (Tab)", b / 2, y0 - 18, hudStil.titel, 15, true);
 }
+var HILFE = [["Klick", "laufen, angreifen, aufheben"], ["Shift+Klick", "stehen und schlagen"], ["Rechtsklick", "Fertigkeit"], ["1 – 4", "Trank aus dem Gürtel"], ["I  C  T", "Inventar, Werte, Fertigkeiten"], ["F1 – F3", "Fertigkeit wählen"], ["Tab", "Karte"], ["Alt", "alle Namen am Boden"], ["R", "rennen"], ["+  −", "Zoom"], ["M", "Ton an/aus"], ["H K P N", "Test: Treffer, Tod, Abgang, Stufe"]];
 var MENUE = [["weiter", "Weiter"], ["ton", "Ton"], ["neu", "Neu anfangen"]], neuSicher = false;
 function maleMenue(ctx, b, hoehe) {
   ctx.fillStyle = "rgba(10,8,16,.55)"; ctx.fillRect(0, 0, b, hoehe);
-  var x = b / 2 - 130, y = hoehe / 2 - 110;
+  var x = b / 2 - 340, y = hoehe / 2 - 150;
   kasten(ctx, x, y, 260, 200);
+  kasten(ctx, x + 290, y, 390, 34 + HILFE.length * 20); txt(ctx, "Tasten", x + 485, y + 20, hudStil.titel, 14, true);
+  HILFE.forEach(function (z, i) { txt(ctx, z[0], x + 302, y + 44 + i * 20, hudStil.titel, 12); txt(ctx, z[1], x + 418, y + 44 + i * 20, hudStil.text, 12); });
   klickFeld(0, 0, b, hoehe, { art: "flaeche" });
-  txt(ctx, "Pause", b / 2, y + 28, hudStil.titel, 18, true);
+  txt(ctx, "Pause", x + 130, y + 28, hudStil.titel, 18, true);
   MENUE.forEach(function (m, i) {
     var yy = y + 48 + i * 48, s = m[0] === "ton" ? "Ton: " + (tonAn ? "an" : "aus") + "  (M)" : m[0] === "neu" && neuSicher ? "Wirklich? Alles weg" : m[1];
-    kasten(ctx, x + 20, yy, 220, 34, hudStil.feld); txt(ctx, s, b / 2, yy + 22, "#f2e9d8", 14, true);
+    kasten(ctx, x + 20, yy, 220, 34, hudStil.feld); txt(ctx, s, x + 130, yy + 22, "#f2e9d8", 14, true);
     klickFeld(x + 20, yy, 220, 34, { art: "menue", name: m[0] });
   });
 }

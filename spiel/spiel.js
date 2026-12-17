@@ -195,9 +195,7 @@ function anzeige(ctx) {
   if (karteOffen) maleKarte(ctx, held, lage, BREITE, HOEHE);
   if (pause) maleMenue(ctx, BREITE, HOEHE);
   if (pause || karteOffen || offen.inventar || offen.werte || offen.baum) return; // Hilfe nicht über die Fenster schreiben
-  ctx.textAlign = "left"; ctx.font = "13px monospace"; ctx.fillStyle = "#f2e9d8";
-  ctx.fillText("Klick: laufen/angreifen · Rechtsklick: Fertigkeit · 1-4: Trank · I C T Tab Esc · Shift: stehen · R: rennen · Alt: Namen · +/-: Zoom " + zoom, 12, 18);
-  ctx.fillText("Test:  H: Treffer   K: Tod   P: Abgang   N: Stufe", 12, 34);
+  ctx.textAlign = "left"; schrift(ctx, "Esc: Menü und Tasten" + (held.rennt ? "   ·   Rennen an (R)" : "") + (zoom !== 1 ? "   ·   Zoom " + zoom : ""), 12, 20, "#f2e9d8", 12);
 }
 
 // Sachen am Boden mit Namen (Gold und Tränke nur mit Alt)
