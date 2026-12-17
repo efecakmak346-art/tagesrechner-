@@ -2,7 +2,7 @@
 var SPEICHER = "ninja-spiel-v1";
 
 function spielstand(h) {
-  return JSON.stringify({ v: 1, x: h.x, y: h.y, stufe: h.stufe, ep: h.ep, punkte: h.punkte, fpunkte: h.fpunkte, attr: h.attr, faehig: h.faehig, rechts: h.rechts, besitz: h.besitz });
+  return JSON.stringify({ v: 1, x: h.x, y: h.y, stufe: h.stufe, ep: h.ep, punkte: h.punkte, fpunkte: h.fpunkte, attr: h.attr, faehig: h.faehig, rechts: h.rechts, besitz: h.besitz, karte: h.karte || "" });
 }
 // Lädt nur, was vollständig und brauchbar ist; sonst bleibt der Held, wie er war (false).
 function ladeSpielstand(h, text, darf) {
@@ -14,7 +14,7 @@ function ladeSpielstand(h, text, darf) {
   var b = d.besitz;
   if (!b || !zahl_(b.gold) || !Array.isArray(b.guertel) || b.guertel.length !== 4 || !b.guertel.every(function (o) { return o === null || ding(o); }) ||
     !Array.isArray(b.inventar) || !b.inventar.every(function (e) { return e && zahl_(e.x) && zahl_(e.y) && ding(e.ding); }) || !b.an || !Object.keys(b.an).every(function (k) { return ding(b.an[k]); })) return false;
-  h.stufe = d.stufe; h.ep = d.ep; h.punkte = d.punkte; h.fpunkte = d.fpunkte; h.attr = d.attr; h.faehig = d.faehig || {}; h.rechts = d.rechts || null; h.besitz = b;
+  h.stufe = d.stufe; h.ep = d.ep; h.punkte = d.punkte; h.fpunkte = d.fpunkte; h.attr = d.attr; h.faehig = d.faehig || {}; h.rechts = d.rechts || null; h.besitz = b; h.karte = typeof d.karte === "string" ? d.karte : "";
   if (!darf || darf(d.x, d.y)) { h.x = d.x; h.y = d.y; }
   return true;
 }

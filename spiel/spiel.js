@@ -332,10 +332,10 @@ function demo() {
 
 // Spielstand: nicht in Vorführung und Selbsttest, damit sie deinen Stand nie überschreiben
 var speichern = !wahl.has("demo") && !wahl.has("selbsttest");
-function sichere() { if (speichern && !held.tot) try { localStorage.setItem(SPEICHER, spielstand(held)); } catch (e) { speichern = false; } }
+function sichere() { if (speichern && !held.tot) try { held.karte = karteAlsText(); localStorage.setItem(SPEICHER, spielstand(held)); } catch (e) { speichern = false; } }
 function lade() {
   if (!speichern || wahl.has("neu")) return;
-  try { if (ladeSpielstand(held, localStorage.getItem(SPEICHER), frei)) { rechneBonus(held); var w = werte(held); held.leben = w.leben; held.mana = w.mana; } } catch (e) { speichern = false; }
+  try { if (ladeSpielstand(held, localStorage.getItem(SPEICHER), frei)) { rechneBonus(held); karteAusText(held.karte); var w = werte(held); held.leben = w.leben; held.mana = w.mana; } } catch (e) { speichern = false; }
 }
 lade();
 setInterval(sichere, 3000);

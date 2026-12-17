@@ -8,6 +8,9 @@ function merkeGesehen(h) {
   for (var y = cy - 7; y <= cy + 7; y++) for (var x = cx - 10; x <= cx + 10; x++)
     if (x >= 0 && y >= 0 && x < WELT_B && y < WELT_H && (x - cx) * (x - cx) / 100 + (y - cy) * (y - cy) / 49 <= 1) entdeckt[y * WELT_B + x] = true;
 }
+// Aufgedeckte Karte als Zeichenkette für den Spielstand
+function karteAlsText() { var s = ""; for (var i = 0; i < WELT_B * WELT_H; i++) s += entdeckt[i] ? "1" : "0"; return s; }
+function karteAusText(s) { for (var i = 0; i < s.length; i++) if (s.charAt(i) === "1") entdeckt[i] = true; }
 function maleKarte(ctx, h, lage, b, hoehe) {
   var z = Math.floor(Math.min((b - 120) / WELT_B, (hoehe - 160) / WELT_H)), x0 = Math.round((b - z * WELT_B) / 2), y0 = 56;
   kasten(ctx, x0, y0, z * WELT_B, z * WELT_H, "#0e0c14");
