@@ -39,7 +39,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 3. Treffer mit leeren Händen zeigt kurz Dolche, danach sind sie weg.
 - [ ] 4. Schrift (Namen, Zahlen, Schilder) zerbricht beim Zoom 0,5/0,75.
 - [x] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
-- [ ] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).
+- [x] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).
 - [ ] 7. Fenster kleiner als 960×540 schneidet Kugeln und Gürtel ab.
 - [ ] 8. Fenster überlappen (Baum über Inventar, Hilfetext über Fenstern).
 - [ ] 9. Selbsttest `index.html?selbsttest=1` für Maus, Tasten, Zoom; Zeit je Bild messen.

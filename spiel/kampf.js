@@ -220,7 +220,10 @@ function gegnerTakt(lage, h, dt, darf, gitter) {
     if (g.zustand === "erholt") { if (g.t > a.erholen) { g.zustand = "jagt"; g.pause = a.pause * (.7 + lage.zufall() * .6); } return; }
     if (d <= a.reich && g.pause <= 0) { g.zustand = "holt_aus"; g.t = 0; return; }
     // Jeder hat seinen Platz im Ring um den Helden
-    var zx = h.x + Math.cos(g.platz) * a.reich * .95, zy = h.y + Math.sin(g.platz) * a.reich * .7;
+    // Unten nur seitlich: wer direkt davor steht, verdeckt den Ninja ganz
+    var c = Math.cos(g.platz), s = Math.sin(g.platz);
+    if (s > 0) c = (c < 0 ? -1 : 1) * Math.max(.85, Math.abs(c));
+    var zx = h.x + c * a.reich * .95, zy = h.y + (s > 0 ? s * a.reich * .25 : s * a.reich * .7);
     if (darf && !darf(zx, zy)) { zx = h.x; zy = h.y; }
     if (Math.hypot(zx - g.x, zy - g.y) > 14) laufeZu(g, zx, zy, a.tempo, dt, darf, gitter, true);
   });

@@ -125,6 +125,7 @@ const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < s
   assert(h.leben < 100, "kein Schaden");
   const links = lage.gegner.some(g => g.x < h.x), rechts = lage.gegner.some(g => g.x > h.x), ueber = lage.gegner.some(g => g.y < h.y - 10), unter = lage.gegner.some(g => g.y > h.y + 10);
   assert(links && rechts && (ueber || unter), "nicht umringt");
+  assert(!lage.gegner.some(g => g.y > h.y + 25 && Math.abs(g.x - h.x) < 40), "einer steht direkt vor dem Ninja");
   K.heldSchaden(h, lage, 999); assert(h.tot && h.akt.name === "tod");
   laufe(h, lage, 6);
   assert(!h.tot && h.leben > 90 && h.x === 100, "nicht wiederbelebt");
