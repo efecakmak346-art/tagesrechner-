@@ -130,7 +130,12 @@ ORIGINALARM.forEach((t, seite) => { // Handmitte = Schwerpunkt der Haut unterhal
   GELENK[seite].h = [0, 1].map(k => p.reduce((a, q) => a + q[k], 0) / p.length);
 });
 // Verdreifachtes Vergrößern (Scale2x), dann drehen und abtasten: so bleiben Kanten beim Drehen sauber
+const GROSS = new WeakMap();
 function gross8(t) {
+  if (!GROSS.has(t)) GROSS.set(t, gross8neu(t));
+  return GROSS.get(t);
+}
+function gross8neu(t) {
   let w = 96, h = 144, q = t;
   for (let n = 0; n < 3; n++) {
     const z = Array(w * h * 4).fill(null), hol = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? null : q[y * w + x];
@@ -342,16 +347,18 @@ const STURZ = {
     arm(b, [[40, 133], [28, 137], [15, 134]]); faust(b, [15, 134]);
     staub(b, 4, 137, 2.4); staub(b, 72, 137, 2.4); staub(b, 107, 137, 2);
     return b; })(),
-  Liegen: (() => { const b = gross();
-    schwanzLiegt(b, [[60, 133, 3], [74, 134, 5], [90, 134, 5.5], [104, 133, 4.5], [116, 128, 1.2]]);
+  Liegen: liegen(128)
+};
+function liegen(spitze) { const b = gross(); // spitze: Höhe der Schwanzspitze (128 = liegt ruhig)
+    schwanzLiegt(b, [[60, 133, 3], [74, 134, 5], [90, 134, 5.5], [104, 133 - (128 - spitze) / 3, 4.5], [116, spitze, 1.2]]);
     bein(b, [[62, 132], [80, 134], [102, 135]], true, [2, -6], true);
     kopf(b, [33, 130], true);
     rumpf(b, [38, 132], [60, 133]);
     bein(b, [[60, 132], [77, 117], [87, 134]], false, [6, 1], true);
     schal(b, [[36, 135], [46, 137], [58, 136], [68, 137]]);
     arm(b, [[40, 129], [49, 121], [58, 128]]); faust(b, [58, 128]);
-    return b; })()
-};
+    return b;
+}
 
 // ---------- Ehrenvoller Abgang (Wahl, kein normaler Tod): ruhig, ohne Blut und ohne Wunde ----------
 const DOLCH = [".kk.F.kkkkkkk..", "kRRkFkeeeeeeek.", ".kk.Fksssssssskk"], DF = { k: "120a18", R: "611b32", F: "f6c85a", e: "e8f4ff", s: "9ec6e8" };
@@ -421,7 +428,7 @@ const EXTRA = { // Tränke groß in der Hand-Grafik und der Effekt danach
   Effekt: (() => { const b = stehen("vorn"); [[38, 8, 4], [60, 6, 5], [52, 2, 3], [66, 18, 3], [33, 20, 3]].forEach(([x, y, n]) => stern(b, [x, y + 2], n, "ffffff", "f27a5a")); return b; })()
 };
 
-module.exports = { ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H };
+module.exports = { ABGANG_VORN, ABGANG_SEITE, POSEN, STURZ, EXTRA, B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, liegen, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH };
 if (require.main !== module) return;
 
 // ---------- Blatt: vorn, hinten, Profil, Sturz und Tränke; 3-fach ----------

@@ -39,6 +39,9 @@ function poseSeite(i) {
   };
 }
 
+module.exports = { poseGerade, poseSeite };
+if (require.main !== module) return;
+
 // ---------- Blinzeln: nur wo ein Gesicht zu sehen ist ----------
 function blinzeln(b, ansicht, dy, augen) {
   if (!augen) return b;

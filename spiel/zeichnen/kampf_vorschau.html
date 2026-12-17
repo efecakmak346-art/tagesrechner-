@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ninja: Kampf-Animationen</title>
+<style>
+  body { background: #232846; color: #e8f4ff; font: 15px system-ui, sans-serif; margin: 16px; }
+  .reihe { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .reihe b { width: 130px; }
+  figure { margin: 0; text-align: center; }
+  canvas { background: #7fa97f; image-rendering: pixelated; border: 3px solid transparent; }
+  canvas.treffer { border-color: #dc4a3f; }
+  label { margin-right: 20px; }
+</style>
+<p>
+  <label>Tempo <input id="tempo" type="range" min="0.1" max="1.5" step="0.1" value="1"> <span id="wert">1×</span></label>
+  <label><input id="pause" type="checkbox"> Anhalten</label>
+  <button id="weiter">ein Bild weiter</button>
+  &nbsp; Roter Rahmen = Trefferbild (hier zählt der Schaden)
+</p>
+<div id="liste"></div>
+<script src="../animdaten.js"></script>
+<script>
+  var NAMEN = { kampfStand: "Kampf: Stehen", kampfLauf: "Kampf: Laufen", angriffA: "Angriff 1", angriffB: "Angriff 2", ziehen: "Waffe ziehen", wegstecken: "Wegstecken",
+    treffer: "Treffer", trinkenRot: "Trank rot", trinkenBlau: "Trank blau", tod: "Tod", abgang: "Abgang (wählbar)" };
+  var RICHTUNG = [["unten", "unten"], ["oben", "oben"], ["rechts", "seite"], ["links", "seite_links"]];
+  var bilder = {}, felder = [], uhr = 0, zuletzt = null;
+  ["unten", "oben", "seite", "seite_links"].forEach(function (v) { bilder[v] = new Image(); bilder[v].src = "../grafik/ninja_kampf_" + v + ".png"; });
+  var namen = Object.keys(ANIM.ablauf);
+  namen.splice(namen.indexOf("ziehen") + 1, 0, "wegstecken");
+  namen.forEach(function (name) {
+    var quelle = name === "wegstecken" ? "ziehen" : name, zeile = document.createElement("div");
+    zeile.className = "reihe"; zeile.innerHTML = "<b>" + NAMEN[name] + "</b>";
+    RICHTUNG.forEach(function (r) {
+      var blatt = r[1], spiegel = r[0] === "links";
+      if (!ANIM.reihen[blatt][quelle]) blatt = "seite";                                   // links ohne eigenes Blatt: Seite gespiegelt
+      if (!ANIM.reihen[blatt][quelle] || (quelle === "tod" && blatt !== "seite")) blatt = "seite"; // Tod und Abgang: nach oben gilt die Seite
+      var fig = document.createElement("figure"), c = document.createElement("canvas");
+      c.width = ANIM.zelle[0] * 2; c.height = ANIM.zelle[1] * 2;
+      fig.appendChild(c); fig.appendChild(document.createElement("figcaption")).textContent = r[0];
+      zeile.appendChild(fig);
+      felder.push({ c: c, quelle: quelle, blatt: blatt, spiegel: spiegel, rueck: name === "wegstecken" });
+    });
+    document.getElementById("liste").appendChild(zeile);
+  });
+  function male(f) {
+    var a = ANIM.ablauf[f.quelle], r = ANIM.reihen[f.blatt][f.quelle], ms = f.quelle === "abgang" && f.blatt === "unten" ? a.msUnten : a.ms;
+    var folge = ms.map(function (_, i) { return i; }); if (f.rueck) folge.reverse();
+    var summe = ms.reduce(function (s, d) { return s + d; }, 0), t = uhr % (summe + (a.schleife ? 0 : 700)), i = 0; // einmalige Abläufe kurz stehen lassen
+    while (i < folge.length - 1 && t >= ms[folge[i]]) t -= ms[folge[i++]];
+    var bild = folge[i], g = f.c.getContext("2d"), w = f.c.width, h = f.c.height;
+    g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h); g.save();
+    if (f.spiegel) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(bilder[f.blatt], bild * w, r[0] * h, w, h, 0, 0, w, h);
+    g.restore();
+    f.c.classList.toggle("treffer", bild === a.treffer);
+  }
+  var tempo = document.getElementById("tempo");
+  tempo.oninput = function () { document.getElementById("wert").textContent = tempo.value + "×"; };
+  document.getElementById("weiter").onclick = function () { document.getElementById("pause").checked = true; uhr += 60; };
+  function lauf(jetzt) {
+    if (zuletzt !== null && !document.getElementById("pause").checked) uhr += (jetzt - zuletzt) * tempo.value;
+    zuletzt = jetzt; felder.forEach(male); requestAnimationFrame(lauf);
+  }
+  requestAnimationFrame(lauf);
+</script>
