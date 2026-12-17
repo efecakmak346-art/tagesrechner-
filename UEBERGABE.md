@@ -44,3 +44,10 @@ Ein einzelnes `index.html` (kein Server nötig), läuft auch als Web-App (PWA, o
 - Grafik neu erzeugen: `python3 pixelkunst/gen2.py app/grafik --only ninja` (oder `krieger,oger,prinz,bogen,magier,pirat,mon2,fx2`). Doku der Engine: `pixelkunst/PIX2_API.md`.
 - Wenn sich Bilder in `app/grafik` ändern, muss für die claude.ai-Test-Version das Bilderpaket (`grafik-pack0..7.js`, je ~100 Bilder) neu gebaut werden. Die Artefakt-Version hat eine Datei-Obergrenze.
 - Dynamische Posen: in `app/quellen/2b-grafik.js` steht `DYNC` (Klassen mit `_d0..2`-Bildern), in `pixelkunst/rig2.py` die Funktion `dynify`.
+
+## Nachtrag (aus dem Chat vom 17.12.2026)
+- Im Git-Repo liegt nur die **fertig gebaute Web-Version** (`index.html`, `grafik/`, `icons/`, `fonts/`, `lib/`, `sw.js`, `manifest.webmanifest`, `products.json`).
+- Die Ordner `app/` (Quellen, `bauen.py`, `bauen_web.py`) und `pixelkunst/` (Zeichen-Skripte, `gen2.py`, `rig2.py`) liegen **nicht** im Repo, nur auf dem Rechner des Nutzers. Wer die Grafik neu erzeugen will, braucht sie lokal.
+- `grafik/` enthaelt ~918 Dateien: 832 `held_*` (Helden als **Ebenen**: Kopf, Koerper, Kleidung getrennt, werden in der App zusammengesetzt), 48 `gegner_*` (24 Monster, je normal/wuetend, `_b` = gespiegelt), 14 `fx_*`, 22 `wpn_*`, dazu `anim.json` und `fx.json`.
+- Eindruck der Pixel-Art: Gegner (z. B. Drache, Golem) sind sauber gezeichnet, mit Licht und Schatten. Helden-Koepfe wirken im Verhaeltnis klein.
+- Naechster Wunsch des Nutzers: das Projekt erweitern und im Terminal weiterarbeiten (dort sind eigene Programme installiert). Fehlende Posen (Bogenschuetze, Magier, Pirat, Sprungpose) sind weiter offen.
