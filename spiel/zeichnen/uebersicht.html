@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ninja – Übersicht der Animationsbilder</title>
+<style>body{margin:12px;background:#4a8f4a;color:#fff;font:16px monospace}canvas{image-rendering:pixelated;display:block;margin-bottom:6px}</style>
+<div id="inhalt"></div>
+<script>
+// Standbild-Übersicht: je Zeile eine Richtung. ?bewegt zeigt stattdessen die Animation.
+var bewegt = location.search.indexOf("bewegt") >= 0 || location.hash === "#bewegt";
+var REIHEN = [["unten (vorn)", "unten", false], ["oben (Rücken)", "oben", false], ["rechts", "seite", false], ["links (gespiegelt)", "seite", true]];
+function reihe(titel, datei, spiegeln) {
+  var img = new Image(), c = document.createElement("canvas"), kopf = document.createElement("div");
+  kopf.textContent = titel + (bewegt ? ": links Stehen, rechts Laufen" : ": 4× Stehen | 4× Laufen | Augen halb, zu");
+  document.getElementById("inhalt").append(kopf, c);
+  function bild(ctx, i, augen, platz) {
+    ctx.save();
+    ctx.translate(platz * 96 + (spiegeln ? 96 : 0), 0);
+    if (spiegeln) ctx.scale(-1, 1);
+    ctx.drawImage(img, i * 192, augen * 288, 192, 288, 0, 0, 96, 144);
+    ctx.restore();
+  }
+  img.onload = function () {
+    c.width = bewegt ? 192 : 960; c.height = 144;
+    c.style.width = c.width * (bewegt ? 3 : 2) + "px";
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    if (!bewegt) {
+      for (var i = 0; i < 8; i++) bild(ctx, i, 0, i);
+      bild(ctx, 0, 1, 8); bild(ctx, 0, 2, 9);
+      return;
+    }
+    var naechstes = 2000, zu = 0;
+    (function lauf(t) {
+      t = t || 0;
+      if (t > naechstes) { zu = t; naechstes = t + 2000 + Math.random() * 3000; }
+      var d = t - zu, augen = !zu || d > 180 ? 0 : d < 50 || d > 130 ? 1 : 2;
+      ctx.clearRect(0, 0, c.width, c.height);
+      bild(ctx, Math.floor(t / 325) % 4, augen, 0);
+      bild(ctx, 4 + Math.floor(t / 130) % 4, augen, 1);
+      requestAnimationFrame(lauf);
+    })();
+  };
+  img.src = "../grafik/ninja_lauf_" + datei + ".png";
+}
+REIHEN.forEach(function (r) { reihe(r[0], r[1], r[2]); });
+</script>
