@@ -308,6 +308,17 @@ function demo() {
   for (var i = 0, n = zahl("t", 1, 0, 20) * 60; i < n; i++) takt({ haelt: true }, 1 / 60);
 }
 
+// Spielstand: nicht in Vorführung und Selbsttest, damit sie deinen Stand nie überschreiben
+var speichern = !wahl.has("demo") && !wahl.has("selbsttest");
+function sichere() { if (speichern && !held.tot) try { localStorage.setItem(SPEICHER, spielstand(held)); } catch (e) { speichern = false; } }
+function lade() {
+  if (!speichern || wahl.has("neu")) return;
+  try { if (ladeSpielstand(held, localStorage.getItem(SPEICHER), frei)) { rechneBonus(held); var w = werte(held); held.leben = w.leben; held.mana = w.mana; } } catch (e) { speichern = false; }
+}
+lade();
+setInterval(sichere, 3000);
+addEventListener("pagehide", sichere);
+
 var bereit = 0;
 function los() {
   if (++bereit < 1 + Object.keys(roh).length + Object.keys(gegnerRoh).length) return; // Welt und alle Bilder
