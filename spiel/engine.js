@@ -4,7 +4,7 @@ var BREITE = 960, HOEHE = 540, KACHEL = 48, SCHRITT = 1 / 60;
 var TASTEN = {
   ArrowUp: "oben", KeyW: "oben", ArrowDown: "unten", KeyS: "unten",
   ArrowLeft: "links", KeyA: "links", ArrowRight: "rechts", KeyD: "rechts",
-  Space: "aktion", Enter: "aktion", KeyJ: "aktion"
+  Space: "aktion", Enter: "aktion", KeyJ: "aktion", KeyR: "rennen"
 };
 
 // Größter ganzzahliger Faktor in echten Bildschirmpixeln (mindestens 1).

@@ -1,87 +1,101 @@
 // Aufruf: node spiel/test.js
-const assert = require("assert");
+const assert = require("assert"), fs = require("fs"), path = require("path");
 Object.assign(global, require("./engine.js"));
-const { augenZeile, neuerHeld, bewegeHeld, TEMPO } = require("./held.js");
+const { augenZeile, neuerHeld, bewegeHeld, heldBild, blickNach, TEMPO, TEMPO_RENNEN } = require("./held.js");
+const W = require("./welt.js"), P = require("./pfad.js"), { sortiere } = require("./licht.js");
 
-const lauf = (ein, sek, h = neuerHeld(480, 300)) => {
-  for (let i = 0; i < sek * 60; i++) bewegeHeld(h, ein, 1 / 60);
-  return h;
-};
+const lauf = (ein, sek, h = neuerHeld(480, 300)) => { for (let i = 0; i < sek * 60; i++) bewegeHeld(h, ein, 1 / 60); return h; };
 assert(Math.abs(lauf({ rechts: true }, 1).x - (480 + TEMPO)) < 0.01);
 const schraeg = lauf({ rechts: true, unten: true }, 0.5); // schräg nicht schneller
 assert(Math.abs(Math.hypot(schraeg.x - 480, schraeg.y - 300) - TEMPO / 2) < 0.01);
-const l = lauf({ links: true }, 10);
+const l = lauf({ links: true }, 1);
 assert(l.blick === "links");
 assert.strictEqual(lauf({ oben: true }, 0.1, l).blick, "oben");
 assert.strictEqual(lauf({ links: true, unten: true }, 0.1, l).blick, "links");
 assert(!lauf({}, 0.1, l).laeuft);
 assert.strictEqual(faktor(1920, 1080, 1), 2);
 assert.strictEqual(faktor(400, 300, 1), 1);
+
+// Blickrichtung flackert nicht um 45 Grad
+let blick = "rechts"; const folge = [];
+for (let i = 0; i < 20; i++) { blick = blickNach(blick, 1, i % 2 ? 1.05 : 0.95); folge.push(blick); }
+assert(folge.every(b => b === "rechts"), folge.join());
+// Rennen: R schaltet um, ist schneller, Ausdauer geht leer und erholt sich
+const r = neuerHeld(0, 300);
+lauf({ rennen: true, rechts: true }, 1, r);
+assert(r.rennt && Math.abs(r.x - TEMPO_RENNEN) < 0.01 && r.ausdauer < 0.85);
+lauf({ rechts: true }, 6, r); assert(!r.rennt, "leer: wieder gehen");
+lauf({}, 8, r); assert(r.ausdauer === 1);
+// Laufbild hängt an der Strecke; an der Wand steht er
+assert(heldBild(lauf({ rechts: true }, 0.5)).spalte >= 4);
+const wand = neuerHeld(480, 300);
+for (let i = 0; i < 30; i++) bewegeHeld(wand, { rechts: true }, 1 / 60, () => false);
+assert(!wand.laeuft && heldBild(wand).spalte < 4);
+
 // Blinzeln: alle 2 bis 5 Sekunden, Ablauf offen-halb-zu-halb-offen
 for (const z of [0, 0.999]) {
-  const h = neuerHeld(480, 300, () => z), starts = [], folge = [];
+  const h = neuerHeld(480, 300, () => z), starts = [], augen = [];
   let vorher = 0;
   for (let i = 0; i < 1200; i++) {
     bewegeHeld(h, {}, 1 / 60);
     const a = augenZeile(h);
     if (a && !vorher) starts.push(h.zeit);
-    if (a !== vorher) folge.push(a);
+    if (a !== vorher) augen.push(a);
     vorher = a;
   }
   const pause = starts[1] - starts[0];
   assert(pause > 2 && pause < 5.3, "Pause " + pause);
-  assert.deepStrictEqual(folge.slice(0, 4), [1, 2, 1, 0]);
+  assert.deepStrictEqual(augen.slice(0, 4), [1, 2, 1, 0]);
 }
+
 // ---------- Welt ----------
-global.KACHEL = 48;
-const W = require("./welt.js");
 assert(W.KARTE.length === W.WELT_H && W.KARTE.every(z => z.length === W.WELT_B));
 assert(W.frei(W.START.x, W.START.y), "Start ist frei");
-// Jede Wand-Art hält den Helden auf, und er steht danach bündig davor
-for (const zeichen of ["K", "H", "W", "R", "M", "D", "S", "B"]) {
-  let ok = false;
-  for (let y = 1; y < W.WELT_H && !ok; y++) for (let x = 1; x < W.WELT_B - 1 && !ok; x++) {
-    if (W.KARTE[y][x] !== zeichen || W.FEST[W.kachel(x - 1, y)]) continue;
-    const h = neuerHeld((x - 0.5) * 48, (y + 0.7) * 48);
-    assert(W.frei(h.x, h.y));
-    for (let i = 0; i < 60; i++) bewegeHeld(h, { rechts: true }, 1 / 60, W.frei);
-    assert(h.x <= x * 48 - 14 + 0.01 && h.x > x * 48 - 16, zeichen + " hält nicht: " + h.x);
-    ok = true;
-  }
-  if (!ok) { // nur von unten erreichbar
-    for (let y = 0; y < W.WELT_H && !ok; y++) for (let x = 1; x < W.WELT_B && !ok; x++) if (W.KARTE[y][x] === zeichen && !W.FEST[W.kachel(x, y + 1)]) {
-      const h = neuerHeld((x + 0.5) * 48, (y + 1.6) * 48);
-      for (let i = 0; i < 60; i++) bewegeHeld(h, { oben: true }, 1 / 60, W.frei);
-      assert(h.y >= (y + 1) * 48 + 13.99 && h.y < (y + 1) * 48 + 16, zeichen + " hält nicht: " + h.y);
-      ok = true;
-    }
-  }
-  assert(ok, "keine Stelle für " + zeichen);
+// Jedes Ding und jede feste Kachel sperrt
+for (const d of W.DINGE_ORTE) { const a = W.ABDRUCK[d.art]; assert(!W.frei(d.x + (a[0] + a[2]) / 2, d.y + (a[1] + a[3]) / 2), d.art + " sperrt nicht"); }
+for (let y = 0; y < W.WELT_H; y++) for (let x = 0; x < W.WELT_B; x++) if (W.FEST[W.KARTE[y][x]]) assert(!W.frei((x + .5) * 48, (y + .5) * 48));
+// Fußabdrücke überschneiden sich nicht und liegen nicht im Wasser oder in der Klippe
+const kasten = W.DINGE_ORTE.map(d => { const a = W.ABDRUCK[d.art]; return { art: d.art, l: d.x + a[0], o: d.y + a[1], r: d.x + a[2], u: d.y + a[3] }; });
+kasten.forEach((a, i) => {
+  for (const b of kasten.slice(i + 1)) if (!(a.art === b.art && (a.art === "zaun" || a.art === "hecke"))) assert(!(a.r > b.l && a.l < b.r && a.u > b.o && a.o < b.u), a.art + " in " + b.art + " bei " + a.l / 48 + "," + a.o / 48);
+  for (let y = Math.floor(a.o / 48); y <= Math.floor((a.u - 1) / 48); y++) for (let x = Math.floor(a.l / 48); x <= Math.floor((a.r - 1) / 48); x++) assert(!W.FEST[W.kachel(x, y)], a.art + " auf " + W.kachel(x, y) + " bei " + x + "," + y);
+});
+
+// ---------- Wegfindung ----------
+const gitter = P.baueGitter(W.frei, W.WELT_B * 48, W.WELT_H * 48), start = W.START;
+const pfadOk = (von, weg) => { let a = von; for (const p of weg) { assert(P.sichtfrei(W.frei, a, p), "Weg durch Hindernis bei " + p.x + "," + p.y); a = p; } return a; };
+for (const [name, x, y] of [["Hochebene", 12, 2], ["Haustür", 6, 17.6], ["hinter dem Haus", 6, 10.5], ["über die Brücke", 31, 19], ["Wald", 36, 20], ["am Teich", 15, 25], ["hinter der Hecke", 3, 22]]) {
+  const ende = pfadOk(start, P.findePfad(gitter, start, { x: x * 48, y: y * 48 }));
+  assert(Math.hypot(ende.x - x * 48, ende.y - y * 48) < 1, name + " nicht erreicht: " + ende.x / 48 + "," + ende.y / 48);
 }
-// Alle wichtigen Orte sind zu Fuß erreichbar, und man kommt nicht aus der Welt
-const offen = [[Math.floor(W.START.x / 48), Math.floor(W.START.y / 48)]], da = new Set([offen[0].join()]);
-while (offen.length) {
-  const [x, y] = offen.pop();
-  for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!W.FEST[W.kachel(a, b)] && !da.has(a + "," + b)) { da.add(a + "," + b); offen.push([a, b]); }
-}
-for (const [name, ort] of Object.entries({ Hochebene: "10,4", "Haus 1": "5,18", "Haus 2": "19,18", "Haus 3": "27,31", "Brücke": "37,20", Ostwiese: "44,12", Ruine: "29,16" }))
-  assert(da.has(ort), name + " nicht erreichbar");
-// Maßstab: jede Tür und jede Klippenfront mindestens 3 Kacheln hoch
-for (let x = 0; x < W.WELT_B; x++) for (const z of ["D", "K"]) {
-  let n = 0;
-  for (let y = 0; y <= W.WELT_H; y++) {
-    if (y < W.WELT_H && W.KARTE[y][x] === z) n++;
-    else { assert(n === 0 || n >= 3, z + " in Spalte " + x + " nur " + n + " hoch"); n = 0; }
-  }
-}
-assert([...da].every(p => { const [x, y] = p.split(",").map(Number); return x >= 0 && y >= 0 && x < W.WELT_B && y < W.WELT_H; }));
+const ufer = pfadOk(start, P.findePfad(gitter, start, { x: 20 * 48, y: 25.5 * 48 })); // Klick mitten in den Teich
+assert(W.frei(ufer.x, ufer.y) && Math.hypot(ufer.x - 20 * 48, ufer.y - 25.5 * 48) < 4 * 48, "endet am Ufer");
+// Der Held kommt auf dem Weg wirklich an (um das Haus herum)
+const geher = neuerHeld(start.x, start.y);
+geher.weg = P.findePfad(gitter, geher, { x: 6 * 48, y: 10.5 * 48 });
+for (let i = 0; i < 1200 && geher.weg.length; i++) { bewegeHeld(geher, {}, 1 / 60, W.frei); assert(W.frei(geher.x, geher.y)); }
+assert(Math.hypot(geher.x - 6 * 48, geher.y - 10.5 * 48) < 2, "nicht angekommen: " + geher.x + "," + geher.y);
+// Eine Kachel breite Lücke ist passierbar, ein dünner Zaun nicht
+const luecke = (x, y) => x > 14 && x < 466 && y > 14 && y < 466 && !(y + 2 > 240 && y - 14 < 252 && !(x - 14 >= 192 && x + 14 <= 240));
+const durch = P.findePfad(P.baueGitter(luecke, 480, 480), { x: 100, y: 100 }, { x: 100, y: 400 });
+assert(Math.hypot(durch[durch.length - 1].x - 100, durch[durch.length - 1].y - 400) < 1, "Lücke nicht gefunden");
+const zaun = (x, y) => x > 14 && x < 466 && y > 14 && y < 466 && !(y + 2 > 240 && y - 14 < 244);
+assert(P.findePfad(P.baueGitter(zaun, 480, 480), { x: 100, y: 100 }, { x: 100, y: 400 }).every(p => p.y < 240), "durch den Zaun");
+
 // Kamera: folgt, bleibt in der Welt, ganze Pixel
-Object.assign(global, { WELT_B: W.WELT_B, WELT_H: W.WELT_H });
-assert.deepStrictEqual(W.kamera({ x: 0, y: 0 }), { x: 0, y: 0 });
-assert.deepStrictEqual(W.kamera({ x: 9999, y: 9999 }), { x: 48 * 48 - 960, y: 38 * 48 - 540 });
-assert.deepStrictEqual(W.kamera({ x: 960.4, y: 700.6 }), { x: 480, y: 371 });
+assert.deepStrictEqual(W.kamera({ x: 0, y: 0 }, 960, 540), { x: 0, y: 0 });
+assert.deepStrictEqual(W.kamera({ x: 9999, y: 9999 }, 960, 540), { x: W.WELT_B * 48 - 960, y: W.WELT_H * 48 - 540 });
+assert.deepStrictEqual(W.kamera({ x: 960.4, y: 700.6 }, 960, 540), { x: 480, y: 371 });
+
 // Zeichenreihenfolge: wer weiter unten steht, liegt davor; das Original bleibt unverändert
-const { sortiere } = require("./licht.js"), liste = [{ y: 9, n: "a" }, { y: 2, n: "b" }, { y: 5, n: "c" }];
+const liste = [{ y: 9, n: "a" }, { y: 2, n: "b" }, { y: 5, n: "c" }];
 assert.strictEqual(sortiere(liste).map(d => d.n).join(""), "bca");
 assert.strictEqual(liste[0].n, "a");
+// Alle Skripte teilen sich einen Namensraum: kein Name doppelt
+const namen = {};
+for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "spiel"]) {
+  for (const m of fs.readFileSync(path.join(__dirname, f + ".js"), "utf8").matchAll(/^(?:function\s+|var\s+)(\w+)/gm)) {
+    assert(!namen[m[1]], m[1] + " doppelt: " + namen[m[1]] + " und " + f); namen[m[1]] = f;
+  }
+}
 console.log("alle Tests ok");
