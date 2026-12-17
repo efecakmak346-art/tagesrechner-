@@ -177,7 +177,7 @@ function gegnerSchaden(lage, g, s, krit, h) {
   if (g.tot) return;
   var a = GEGNER_ARTEN[g.art];
   g.leben -= s; g.blink = .12;
-  lage.zahlen.push({ x: g.x + wurf(lage, -12, 12), y: g.y - 118, wert: s, farbe: krit ? "#ffd23c" : "#ffffff", gross: krit, t: 0 });
+  lage.zahlen.push({ x: g.x + wurf(lage, -12, 12), y: g.y - 142, wert: s, farbe: krit ? "#ffd23c" : "#ffffff", gross: krit, t: 0 });
   for (var i = 0; i < (krit ? 12 : 7); i++) lage.funken.push({ x: g.x, y: g.y - 60, vx: (lage.zufall() - .5) * 260, vy: -lage.zufall() * 200, farbe: a.funken, t: 0 });
   if (krit) lage.wackeln = .18;
   wecke(lage, g);

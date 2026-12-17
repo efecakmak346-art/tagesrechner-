@@ -88,17 +88,18 @@ function maleGegner(g, o) {
 }
 // Funken, Schadenszahlen und der Lebensbalken des Ziels
 function maleKampfAnzeige(g) {
-  lage.funken.forEach(function (f) { g.fillStyle = f.farbe; g.fillRect(Math.round(f.x - cam.x), Math.round(f.y - cam.y), 3, 3); });
+  function sx(x) { return Math.round((x - cam.x) * zoom); }
+  function sy(y) { return Math.round((y - cam.y) * zoom); }
   var ziel = held.ziel || maus && gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y) || zeiger && gegnerBei(lage, zeiger.x / zoom + cam.x, zeiger.y / zoom + cam.y);
   g.textAlign = "center";
   lage.gegner.forEach(function (o) {
     if (o.tot || o !== ziel && o.leben === o.max) return;
-    var x = Math.round(o.x - cam.x), y = Math.round(o.y - cam.y) - 122, b = o === ziel ? 70 : 40;
+    var x = sx(o.x), y = sy(o.y - 122), b = o === ziel ? 70 : 40;
     g.fillStyle = "#17141f"; g.fillRect(x - b / 2 - 2, y - 2, b + 4, 9);
     g.fillStyle = "#c8323c"; g.fillRect(x - b / 2, y, Math.round(b * o.leben / o.max), 5);
     if (o === ziel) schrift(g, GEGNER_ARTEN[o.art].name, x, y - 7, "#f2e9d8", 14);
   });
-  lage.zahlen.forEach(function (z) { g.globalAlpha = Math.min(1, (.9 - z.t) * 3); schrift(g, z.wert, z.x - cam.x, z.y - cam.y - z.t * 40, z.farbe, z.gross ? 26 : 17); });
+  lage.zahlen.forEach(function (z) { g.globalAlpha = Math.min(1, (.9 - z.t) * 3); schrift(g, z.wert, sx(z.x), sy(z.y - z.t * 40), z.farbe, z.gross ? 26 : 17); });
   g.globalAlpha = 1; g.textAlign = "left";
 }
 function schrift(g, text, x, y, farbe, px) {
@@ -166,9 +167,11 @@ function zeichne(ctx) {
   }
   atmosphaere(g, vb, vh);
   maleBeute(g);
-  maleKampfAnzeige(g);
+  lage.funken.forEach(function (f) { g.fillStyle = f.farbe; g.fillRect(Math.round(f.x - cam.x), Math.round(f.y - cam.y), 3, 3); });
   if (lage.wirbel) { g.strokeStyle = "#ffe296"; g.lineWidth = 4; g.beginPath(); g.ellipse(lage.wirbel.x - cam.x, lage.wirbel.y - 40 - cam.y, 70 + lage.wirbel.t * 160, 36 + lage.wirbel.t * 80, 0, lage.wirbel.t * 25, lage.wirbel.t * 25 + 4.5); g.stroke(); }
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
+  maleSchilder(ctx);
+  maleKampfAnzeige(ctx);
   anzeige(ctx);
   messung.bild = messung.bild * .95 + (performance.now() - t0) * .05;
 }
@@ -184,17 +187,22 @@ function anzeige(ctx) {
 
 // Sachen am Boden mit Namen (Gold und Tränke nur mit Alt)
 function maleBeute(g) {
-  g.textAlign = "center";
-  beuteSchilder = [];
   lage.beute.forEach(function (b) {
     var x = Math.round(b.x - cam.x), y = Math.round(b.y - cam.y), spring = b.t < .3 ? -Math.round(Math.sin(b.t / .3 * Math.PI) * 26) : 0;
     if (b.art === "gold") for (var i = 0; i < Math.min(9, 3 + b.menge / 2); i++) { g.fillStyle = "#17141f"; g.fillRect(x - 10 + i * 7 % 19 - 1, y - 4 - (i % 3) * 3 + spring - 1, 7, 6); g.fillStyle = i % 2 ? "#f2d24e" : "#c89b30"; g.fillRect(x - 10 + i * 7 % 19, y - 4 - (i % 3) * 3 + spring, 5, 4); }
     else malDing(g, b.ding, x - 12, y - 20 + spring, 24, 24);
+  });
+}
+function maleSchilder(g) {
+  g.textAlign = "center";
+  beuteSchilder = [];
+  lage.beute.forEach(function (b) {
+    var x = Math.round((b.x - cam.x) * zoom), y = Math.round((b.y - cam.y) * zoom);
     var zeige = altGedrueckt || b.art === "ding" && b.ding.art !== "trank";
     if (!zeige) return;
     var name = b.art === "gold" ? b.menge + " Gold" : b.ding.name;
     g.font = "bold 12px monospace";
-    var br = g.measureText(name).width + 10, oben = y - 40;
+    var br = g.measureText(name).width + 10, oben = y - Math.round(40 * zoom);
     while (beuteSchilder.some(function (s) { return Math.abs(s.x - x) < (s.b + br) / 2 && Math.abs(s.y - oben) < 15; })) oben -= 16; // Schilder stapeln
     beuteSchilder.push({ x: x, y: oben, b: br, was: b });
     g.fillStyle = "rgba(14,12,20,.8)"; g.fillRect(x - br / 2, oben - 11, br, 15);
@@ -202,10 +210,10 @@ function maleBeute(g) {
   });
   g.textAlign = "left";
 }
-// Liegt unter dem Zeiger etwas zum Aufheben? (Koordinaten im sichtbaren Ausschnitt)
+// Liegt unter dem Zeiger etwas zum Aufheben? (Bildschirm-Koordinaten)
 function beuteBei(x, y) {
   var s = beuteSchilder.filter(function (s) { return Math.abs(x - s.x) <= s.b / 2 && y >= s.y - 12 && y <= s.y + 5; })[0];
-  return s ? s.was : lage.beute.filter(function (b) { return b.art === "ding" && Math.abs(x - (b.x - cam.x)) < 16 && Math.abs(y - (b.y - cam.y - 8)) < 16; })[0] || null;
+  return s ? s.was : lage.beute.filter(function (b) { return b.art === "ding" && Math.abs(x - (b.x - cam.x) * zoom) < 16 && Math.abs(y - (b.y - cam.y - 8) * zoom) < 16; })[0] || null;
 }
 
 // ---------- Maus und Zoom ----------
@@ -224,7 +232,7 @@ canvas.addEventListener("mousedown", function (e) {
   if (rechts) return nutzeFertigkeit(held, lage, z, frei);
   maus = p; neuPlanen = .12; held.schlag = null;
   maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
-  var sache = !z && beuteBei(p.x / zoom, p.y / zoom);
+  var sache = !z && beuteBei(p.x, p.y);
   if (sache && sache.art === "ding") { held.hol = sache; maus = null; held.weg = findePfad(gitter, held, sache); }
   else if (!z) geheZuMaus();
 });

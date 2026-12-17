@@ -37,7 +37,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 1. F1–F8 und Tab fängt der Browser ab (F5 lädt neu = alles weg). Immer unterdrücken.
 - [x] 2. Gegner spiegeln sich im Ring hin und her und zappeln (jede Bewegung < 1 px zählt als Gang).
 - [x] 3. Treffer mit leeren Händen zeigt kurz Dolche, danach sind sie weg.
-- [ ] 4. Schrift (Namen, Zahlen, Schilder) zerbricht beim Zoom 0,5/0,75.
+- [x] 4. Schrift (Namen, Zahlen, Schilder) zerbricht beim Zoom 0,5/0,75.
 - [x] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
 - [x] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).
 - [ ] 7. Fenster kleiner als 960×540 schneidet Kugeln und Gürtel ab.
