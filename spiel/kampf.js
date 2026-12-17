@@ -255,8 +255,8 @@ function haltAbstand(lage, darf) {
   var l = lage.gegner.filter(function (g) { return !g.tot; });
   for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) {
     var a = l[i], b = l[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.5, d = Math.hypot(dx, dy);
-    if (d >= 46) continue;
-    var ux = d ? dx / d : 1, uy = d ? dy / d : 0, s = (46 - d) / 2;
+    if (d >= 60) continue;
+    var ux = d ? dx / d : 1, uy = d ? dy / d : 0, s = (60 - d) / 2;
     schiebe(a, "x", -ux * s, darf); schiebe(a, "y", -uy * s, darf); schiebe(b, "x", ux * s, darf); schiebe(b, "y", uy * s, darf);
   }
 }

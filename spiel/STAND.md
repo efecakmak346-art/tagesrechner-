@@ -63,3 +63,5 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 19. (Probelauf im Zeitraffer: 12 Skelette in ~35 s, kein Tod; Balance ok.)
 - Übergänge gemessen: Stehen → Ziehen ist pixelgleich (alle Richtungen). Kampf-Stehen → Kampf-Laufen springt der Oberkörper um 2 px (Laufschritt federt anders) – beim Testen ansehen. Beim Laufen verschwinden die Dolche nach 4 s ohne Wegsteck-Animation (so gewollt, damit man nicht stehen bleibt).
 - Unter 960×540 wird das Bild verkleinert; kleine Schrift ist dann schlecht lesbar (Grenze, kein Fehler).
+- [x] 27. Skelette schieben sich stark übereinander (Mindestabstand vergrößern).
+- Durchgang mit echter Maus/Tastatur (13:10): Laufen, Kampf, Trank im Kampf, Gold/Trank aufheben, Stufe, Punkte, Fertigkeit, Tod, Aufstehen, Neuladen – alles ging, keine Fehler. Ausrüstung fiel dabei nicht (Zufall), Anlegen ist nur im Test geprüft. Nach Neuladen stehen alle Gegner wieder da.
