@@ -28,7 +28,7 @@ Bewegte Vorschau (Doppelklick): `vorschlaege/gegner.html`. Im Spiel: `index.html
 ![](vorschlaege/gegner_1.png)
 ![](vorschlaege/gegner_2.png)
 
-Gang: A Wippen, B Beine abwechselnd (echte Laufbilder, aus dem Bild geschnitten), C Hüpfen, D Schweben. Tod: 1 Umfallen, 2 Zerfallen, 3 Auflösen.
+Gang: A Wippen, B Beine abwechselnd (Trick: das untere Viertel des Bildes wird in zwei Hälften geteilt und abwechselnd angehoben), C Hüpfen, D Schweben. Tod: 1 Umfallen, 2 Zerfallen, 3 Auflösen.
 
 **Empfehlung je Gegner:** Skelett Gang B + Tod 2 (Knochen zerfallen passt), Schleim C + 3, Pilz B + 1, Fledermaus D + 2, Geist D + 3, Teufelchen A + 1, Auge D + 3, Golem A + 2, Kühlschrank-Monster C + 1.
 Grenze: Echte Laufbilder mit Knien und Armen kann ich aus einem einzigen Frontbild nicht erzeugen. Dafür müsste ich jedes Monster neu zeichnen (je 4 Laufbilder). Sag mir, für welche sich das lohnt.
