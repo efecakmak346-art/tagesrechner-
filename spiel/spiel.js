@@ -83,6 +83,7 @@ function maleGegner(g, o) {
   var a = GEGNER_ARTEN[o.art];
   g.save();
   g.translate(Math.round(o.x - cam.x), Math.round(o.y - cam.y));
+  if (a.groesse) g.scale(a.groesse, a.groesse);
   maleWesen(g, gegnerBild(o.art), o, lage.zeit, GANG_ARTEN[wahl.get("gang")] ? wahl.get("gang") : a.gang, TOD_ARTEN[wahl.get("tod")] ? wahl.get("tod") : a.tod, a.ausholen);
   g.restore();
 }
