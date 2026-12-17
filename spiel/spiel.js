@@ -245,10 +245,12 @@ addEventListener("keyup", function (e) { if (e.key === "Alt") { e.preventDefault
 addEventListener("blur", function () { altGedrueckt = false; });
 addEventListener("keydown", function (e) {
   if (e.key === "Alt") { e.preventDefault(); altGedrueckt = true; return; }
+  // F-Tasten und Tab gehören dem Spiel: F5 würde neu laden, F1/F3 öffnen Hilfe/Suche
+  if (/^(F[1-8]|Tab)$/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   var nr = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code), fk = ["F1", "F2", "F3"].indexOf(e.code);
   if (nr >= 0) trinkeAusGuertel(held, nr);
-  if (fk >= 0 && held.faehig[AKTIVE[fk]]) { e.preventDefault(); held.rechts = AKTIVE[fk]; }
+  if (fk >= 0 && held.faehig[AKTIVE[fk]]) held.rechts = AKTIVE[fk];
   if (e.code === "KeyI") offen.inventar = !offen.inventar;
   if (e.code === "KeyC") { offen.werte = !offen.werte; offen.baum = false; }
   if (e.code === "KeyT") { offen.baum = !offen.baum; offen.werte = false; }
