@@ -37,6 +37,7 @@ function gibErfahrung(h, ep, lage) {
   while (h.ep >= epBis(h.stufe)) {
     h.ep -= epBis(h.stufe); h.stufe++; h.punkte += 5; h.fpunkte++;
     var w = werte(h); h.leben = w.leben; h.mana = w.mana;
+    lage.aufstieg = .001;
     lage.zahlen.push({ x: h.x, y: h.y - 140, wert: "Stufe " + h.stufe + "!", farbe: "#ffd23c", gross: true, t: -.6 });
   }
 }

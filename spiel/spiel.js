@@ -175,6 +175,14 @@ function zeichne(ctx) {
   }
   if (zeiger) canvas.style.cursor = gegnerBei(lage, zeiger.x / zoom + cam.x, zeiger.y / zoom + cam.y) ? "crosshair" : beuteBei(zeiger.x, zeiger.y) || hudFelder.some(function (f) { return f.art !== "flaeche" && zeiger.x >= f.x && zeiger.y >= f.y && zeiger.x < f.x + f.b && zeiger.y < f.y + f.h; }) ? "pointer" : "default";
   lage.funken.forEach(function (f) { var x = Math.round(f.x - cam.x), y = Math.round(f.y - cam.y), s = f.t < .2 ? 5 : 3; g.fillStyle = "#17141f"; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = f.farbe; g.fillRect(x, y, s, s); });
+  if (lage.aufstieg) { // Lichtring und aufsteigende Funken beim Stufenaufstieg
+    var t = lage.aufstieg, ax = held.x - cam.x, ay = held.y - cam.y;
+    g.globalCompositeOperation = "lighter"; g.strokeStyle = "rgba(255,210,90," + (1 - t) + ")"; g.lineWidth = 5;
+    g.beginPath(); g.ellipse(ax, ay, 20 + t * 110, 10 + t * 50, 0, 0, 7); g.stroke();
+    g.fillStyle = "rgba(255,230,150," + (1 - t) + ")";
+    for (var i = 0; i < 14; i++) g.fillRect(Math.round(ax + Math.sin(i * 2.4) * 34), Math.round(ay - t * (90 + i * 9) - (i * 13) % 40), 4, 10);
+    g.globalCompositeOperation = "source-over";
+  }
   if (lage.wirbel) { g.strokeStyle = "#ffe296"; g.lineWidth = 4; g.beginPath(); g.ellipse(lage.wirbel.x - cam.x, lage.wirbel.y - 40 - cam.y, 70 + lage.wirbel.t * 160, 36 + lage.wirbel.t * 80, 0, lage.wirbel.t * 25, lage.wirbel.t * 25 + 4.5); g.stroke(); }
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
   maleSchilder(ctx);

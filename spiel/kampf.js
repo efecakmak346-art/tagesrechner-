@@ -264,6 +264,7 @@ function haltAbstand(lage, darf) {
 // Zahlen, Funken und Wackeln klingen ab
 function effektTakt(lage, dt) {
   if (lage.wirbel && (lage.wirbel.t += dt) > .25) lage.wirbel = null;
+  if (lage.aufstieg && (lage.aufstieg += dt) > 1) lage.aufstieg = 0;
   lage.wackeln = Math.max(0, lage.wackeln - dt);
   lage.zahlen = lage.zahlen.filter(function (z) { z.t += dt; return z.t < .9; });
   lage.funken = lage.funken.filter(function (f) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; return f.t < .4; });
