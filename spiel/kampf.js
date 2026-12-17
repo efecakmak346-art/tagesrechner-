@@ -10,6 +10,8 @@ var GEGNER_ARTEN = {
   geist: { name: "Geist", bild: "geist", leben: 45, schaden: [5, 9], tempo: 70, sicht: 260, reich: 72, ausholen: .55, erholen: .5, pause: 1.3, funken: "#cfe8ff", ep: 18, gang: "schweben", tod: "aufloesen" }
 };
 
+// true, solange nach einem Treffer alles kurz steht
+function haelt_an(lage, dt) { if (!(lage.stopp > 0)) return false; lage.stopp -= dt; return true; }
 function neueLage(zufall) {
   return { gegner: [], beute: [], zahlen: [], funken: [], wackeln: 0, gruppen: [], zufall: zufall || Math.random, beimTod: null, zeit: 0 };
 }
@@ -180,6 +182,7 @@ function gegnerSchaden(lage, g, s, krit, h) {
   lage.zahlen.push({ x: g.x + wurf(lage, -12, 12), y: g.y - 142, wert: s, farbe: krit ? "#ffd23c" : "#ffffff", gross: krit, t: 0 });
   for (var i = 0; i < (krit ? 12 : 7); i++) lage.funken.push({ x: g.x, y: g.y - 60, vx: (lage.zufall() - .5) * 260, vy: -lage.zufall() * 200, farbe: a.funken, t: 0 });
   if (krit) lage.wackeln = .18;
+  lage.stopp = krit ? .09 : .045; // kurzes Einfrieren: der Schlag "sitzt"
   wecke(lage, g);
   if (g.leben <= 0) {
     g.leben = 0; g.tot = true; g.zustand = "tot"; g.t = 0; lage.wackeln = .18;
@@ -274,6 +277,6 @@ function gegnerBei(lage, x, y) {
 }
 
 if (typeof module !== "undefined") module.exports = {
-  neueLage: neueLage, ruesteHeld: ruesteHeld, werte: werte, heldTakt: heldTakt, gegnerTakt: gegnerTakt, effektTakt: effektTakt, neueGruppe: neueGruppe, neuerGegner: neuerGegner,
+  haelt_an: haelt_an, neueLage: neueLage, ruesteHeld: ruesteHeld, werte: werte, heldTakt: heldTakt, gegnerTakt: gegnerTakt, effektTakt: effektTakt, neueGruppe: neueGruppe, neuerGegner: neuerGegner,
   gegnerSchaden: gegnerSchaden, heldSchaden: heldSchaden, stirb: stirb, trinke: trinke, kampfBild: kampfBild, animBild: animBild, gegnerBei: gegnerBei, starteAkt: starteAkt, REICHWEITE: REICHWEITE
 };

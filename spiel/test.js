@@ -194,6 +194,8 @@ const ganz = () => { const h = neuerHeld(500, 500); h.besitz = B.neuerBesitz(); 
   assert(a.leben < a.max && b.leben < b.max && !h.schlag, "Wirbel trifft beide");
 }
 
+// Treffer hält kurz an, aber nur kurz
+{ const lage = K.neueLage(() => .5), [h] = neu(), g = K.neuerGegner("skelett", 550, 500, 0); lage.gegner.push(g); K.gegnerSchaden(lage, g, 5, false, h); let n = 0; while (K.haelt_an(lage, 1 / 60) && n < 60) n++; assert(n >= 2 && n <= 5, "Stopp " + n); }
 // Speichern und Laden; kaputte Stände ändern nichts
 { const Sp = require("./speicher.js"), a = ganz(); a.stufe = 4; a.besitz.gold = 77; a.attr.staerke = 3; a.x = 321;
   const b = ganz(); assert(Sp.ladeSpielstand(b, Sp.spielstand(a)));

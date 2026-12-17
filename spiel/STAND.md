@@ -54,7 +54,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - Messung 17.12. (Chrome ohne Grafikkarte, echtes Tempo): 60 Bilder/s, längstes Bild 17 ms, Zeichnen 5 ms; Welt vorbereiten ca. 0,9 s. Selbsttest: `index.html?selbsttest=1` (Ergebnis im Tab-Titel). Speichern: alle 3 s und beim Schließen; `?neu=1` fängt neu an.
 - [x] 18. Aufgedeckte Karte geht beim Neuladen verloren.
 - [x] 20. Klick auf den Boden gibt keine Rückmeldung; Zeiger zeigt nicht, ob Gegner/Sache anklickbar ist.
-- [ ] 21. Treffer wirken weich: kurzes Einfrieren bei Treffern, größere Funken.
+- [x] 21. Treffer wirken weich: kurzes Einfrieren bei Treffern, größere Funken.
 - [ ] 22. Beim Tod steht nichts da; man weiß nicht, dass man wieder aufsteht.
 - [ ] 23. Rechtsklick ohne gelernte Fertigkeit/ohne Mana tut stumm nichts.
 - [ ] 24. Zwei Hilfezeilen oben wirken wie ein Testbild; Tasten gehören ins Pause-Menü.

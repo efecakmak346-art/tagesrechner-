@@ -174,7 +174,7 @@ function zeichne(ctx) {
     else { g.strokeStyle = "rgba(255,226,150," + (1 - alter) + ")"; g.lineWidth = 3; g.beginPath(); g.ellipse(klickRing.x - cam.x, klickRing.y - cam.y, 18 - alter * 12, 9 - alter * 6, 0, 0, 7); g.stroke(); }
   }
   if (zeiger) canvas.style.cursor = gegnerBei(lage, zeiger.x / zoom + cam.x, zeiger.y / zoom + cam.y) ? "crosshair" : beuteBei(zeiger.x, zeiger.y) || hudFelder.some(function (f) { return f.art !== "flaeche" && zeiger.x >= f.x && zeiger.y >= f.y && zeiger.x < f.x + f.b && zeiger.y < f.y + f.h; }) ? "pointer" : "default";
-  lage.funken.forEach(function (f) { g.fillStyle = f.farbe; g.fillRect(Math.round(f.x - cam.x), Math.round(f.y - cam.y), 3, 3); });
+  lage.funken.forEach(function (f) { var x = Math.round(f.x - cam.x), y = Math.round(f.y - cam.y), s = f.t < .2 ? 5 : 3; g.fillStyle = "#17141f"; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = f.farbe; g.fillRect(x, y, s, s); });
   if (lage.wirbel) { g.strokeStyle = "#ffe296"; g.lineWidth = 4; g.beginPath(); g.ellipse(lage.wirbel.x - cam.x, lage.wirbel.y - 40 - cam.y, 70 + lage.wirbel.t * 160, 36 + lage.wirbel.t * 80, 0, lage.wirbel.t * 25, lage.wirbel.t * 25 + 4.5); g.stroke(); }
   ctx.drawImage(sicht, 0, 0, vb, vh, 0, 0, Math.round(vb * zoom), Math.round(vh * zoom));
   maleSchilder(ctx);
@@ -296,7 +296,7 @@ function schlageHier(x, y) {
   starteAkt(held, held.linkerDolch ? "angriffB" : "angriffA"); held.linkerDolch = !held.linkerDolch;
 }
 function takt(ein, dt) {
-  if (pause) return;
+  if (pause || haelt_an(lage, dt)) return;
   merkeGesehen(held);
   if (held.tot || held.akt) neuPlanen = Math.min(neuPlanen, 0);
   if (maus && !maus_ziel && (neuPlanen -= dt) <= 0) { neuPlanen = .12; geheZuMaus(); } // gedrückt halten
