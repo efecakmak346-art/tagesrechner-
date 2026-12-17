@@ -36,7 +36,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 ## Verbesserungen (nach Wirkung auf das Spielgefühl, von oben abarbeiten)
 - [x] 1. F1–F8 und Tab fängt der Browser ab (F5 lädt neu = alles weg). Immer unterdrücken.
 - [x] 2. Gegner spiegeln sich im Ring hin und her und zappeln (jede Bewegung < 1 px zählt als Gang).
-- [ ] 3. Treffer mit leeren Händen zeigt kurz Dolche, danach sind sie weg.
+- [x] 3. Treffer mit leeren Händen zeigt kurz Dolche, danach sind sie weg.
 - [ ] 4. Schrift (Namen, Zahlen, Schilder) zerbricht beim Zoom 0,5/0,75.
 - [ ] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
 - [ ] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).

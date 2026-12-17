@@ -136,6 +136,10 @@ const laufe = (h, lage, sek, ein = {}, gegner = true) => { for (let i = 0; i < s
   for (let i = 0; i < 300; i++) { g.pause = 9; laufe(h, lage, 1 / 60); if (g.spiegel !== alt) dreht++; alt = g.spiegel; if (g.geht > 0) geht++; }
   assert(dreht === 0 && geht < 30, "zappelt: " + dreht + " Drehungen, " + geht + " Bilder in Bewegung");
 }
+{ // Treffer mit leeren Händen: danach bleibt die Waffe draußen
+  const [h, lage] = neu(); K.heldSchaden(h, lage, 20); laufe(h, lage, 1);
+  assert(h.waffe && !h.akt);
+}
 { // Trinken heilt erst beim Schlucken; links nimmt das Blatt mit getauschten Beinen
   const [h, lage] = neu(); h.leben = 20;
   assert(K.trinke(h, "rot")); laufe(h, lage, .1); assert(h.leben < 21);

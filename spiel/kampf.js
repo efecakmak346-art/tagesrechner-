@@ -140,7 +140,7 @@ function heldSchaden(h, lage, wieviel) {
   lage.zahlen.push({ x: h.x, y: h.y - 120, wert: s, farbe: "#ff6a5a", t: 0 });
   if (h.leben <= 0) return stirb(h, "tod");
   var trinkt = h.akt && /^trinken/.test(h.akt.rolle);
-  if (!trinkt && (s >= w.leben * .12 || h.schutz <= 0)) { starteAkt(h, "treffer"); h.schutz = 2.5; }
+  if (!trinkt && (s >= w.leben * .12 || h.schutz <= 0)) { starteAkt(h, "treffer"); h.schutz = 2.5; h.waffe = true; h.ruhe = 0; } // die Trefferbilder zeigen die Dolche
 }
 function stirb(h, art) {
   h.leben = 0; h.tot = .001; h.ziel = null; h.weg = []; h.laeuft = false; h.waffe = false;
