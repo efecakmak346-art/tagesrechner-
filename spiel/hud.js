@@ -140,7 +140,7 @@ function maleFenster(ctx, h, b, hoehe, maus) {
     zeilen.forEach(function (z, i) { txt(ctx, z[0], 30, 280 + i * 20); txt(ctx, z[1], 190, 280 + i * 20); });
   }
   if (offen.baum) {
-    var bx = Math.round(b / 2) - 230, by = 40;
+    var bx = offen.inventar ? Math.max(8, b - 366 - 468) : Math.round(b / 2) - 230, by = 40; // neben dem Inventar, nicht darüber
     kasten(ctx, bx, by, 460, 300); klickFeld(bx, by, 460, 300, { art: "flaeche" });
     txt(ctx, "Fertigkeiten des Ninjas   (T)", bx + 230, by + 22, hudStil.titel, 16, true);
     txt(ctx, "Punkte: " + h.fpunkte + "   ·   untere Reihe ab Stufe 3", bx + 230, by + 42, hudStil.text, 12, true);

@@ -41,7 +41,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 5. Trank-Taste im Kampf geht verloren, während ein Schlag läuft.
 - [x] 6. Gegner verdecken den Ninja (Platz direkt unter ihm).
 - [x] 7. Fenster kleiner als 960×540 schneidet Kugeln und Gürtel ab.
-- [ ] 8. Fenster überlappen (Baum über Inventar, Hilfetext über Fenstern).
+- [x] 8. Fenster überlappen (Baum über Inventar, Hilfetext über Fenstern).
 - [ ] 9. Selbsttest `index.html?selbsttest=1` für Maus, Tasten, Zoom; Zeit je Bild messen.
 - [x] 10. Schadenszahl und Gegnername liegen übereinander.
 - [ ] 11. Speichern und Laden (fehlt ganz; beim Neuladen ist alles weg).

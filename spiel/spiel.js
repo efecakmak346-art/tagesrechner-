@@ -179,10 +179,11 @@ function zeichne(ctx) {
 function anzeige(ctx) {
   maleHud(ctx, held, BREITE, HOEHE);
   maleFenster(ctx, held, BREITE, HOEHE, zeiger);
+  if (fehlt) { ctx.font = "13px monospace"; ctx.fillStyle = "#f27a5a"; ctx.fillText("Bild fehlt: " + fehlt, 12, 52); }
+  if (offen.inventar || offen.werte || offen.baum) return; // Hilfe nicht über die Fenster schreiben
   ctx.textAlign = "left"; ctx.font = "13px monospace"; ctx.fillStyle = "#f2e9d8";
   ctx.fillText("Klick: laufen/angreifen · Rechtsklick: Fertigkeit · 1-4: Trank · I C T: Fenster · R: rennen · Alt: Namen · +/-: Zoom " + zoom, 12, 18);
   ctx.fillText("Test:  H: Treffer   K: Tod   P: Abgang   N: Stufe", 12, 34);
-  if (fehlt) ctx.fillText("Bild fehlt: " + fehlt, 12, 52);
 }
 
 // Sachen am Boden mit Namen (Gold und Tränke nur mit Alt)
