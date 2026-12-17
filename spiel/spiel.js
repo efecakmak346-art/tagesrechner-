@@ -244,7 +244,11 @@ canvas.addEventListener("mousedown", function (e) {
   var p = zeiger = mausOrt(e), rechts = e.button === 2;
   if (hudKlick(held, lage, p.x, p.y, rechts) || held.tot || pause) return;
   var z = gegnerBei(lage, p.x / zoom + cam.x, p.y / zoom + cam.y);
-  if (rechts) return nutzeFertigkeit(held, lage, z, frei);
+  if (rechts) {
+    var f = held.rechts && FERTIGKEITEN[held.rechts];
+    if (!nutzeFertigkeit(held, lage, z, frei) && !held.akt) melde(!f ? "Erst eine aktive Fertigkeit lernen (T)" : held.mana < f.mana ? "Zu wenig Mana" : !z && held.rechts !== "wirbel" ? "Auf einen Gegner zielen" : "Zu weit weg");
+    return;
+  }
   if (e.shiftKey && !z) return schlageHier(p.x / zoom + cam.x, p.y / zoom + cam.y);
   maus = p; neuPlanen = .12; held.schlag = null;
   maus_ziel = !!z; held.ziel = z; held.weg = []; held.hol = null;
@@ -292,6 +296,7 @@ addEventListener("keydown", function (e) {
   if (e.code === "KeyP" && !held.tot) stirb(held, "abgang");
 });
 
+function melde(text) { lage.zahlen.push({ x: held.x, y: held.y - 140, wert: text, farbe: "#9ec6e8", t: 0, gehoert: true }); }
 // Shift + Klick: stehen bleiben und in die Richtung schlagen
 function schlageHier(x, y) {
   if (held.akt || held.tot) return;

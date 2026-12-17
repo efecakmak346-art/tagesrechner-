@@ -56,7 +56,7 @@ Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Wel
 - [x] 20. Klick auf den Boden gibt keine Rückmeldung; Zeiger zeigt nicht, ob Gegner/Sache anklickbar ist.
 - [x] 21. Treffer wirken weich: kurzes Einfrieren bei Treffern, größere Funken.
 - [x] 22. Beim Tod steht nichts da; man weiß nicht, dass man wieder aufsteht.
-- [ ] 23. Rechtsklick ohne gelernte Fertigkeit/ohne Mana tut stumm nichts.
+- [x] 23. Rechtsklick ohne gelernte Fertigkeit/ohne Mana tut stumm nichts.
 - [ ] 24. Zwei Hilfezeilen oben wirken wie ein Testbild; Tasten gehören ins Pause-Menü.
 - [ ] 25. Stufenaufstieg ist nur Text; ein sichtbarer Lichtring fehlt.
 - [ ] 26. Gegner hinter Baumkronen sind unsichtbar.
