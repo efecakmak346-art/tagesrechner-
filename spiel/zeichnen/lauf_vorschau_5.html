@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Laufen: alt gegen neu</title>
+<body style="background:#243024;color:#eee;font:14px sans-serif;margin:16px">
+<p>Oben vorn, unten hinten. Links alt (4 Bilder), rechts neu (8 Bilder). <label>Zeit je Bild (ms) <input id="ms" type="range" min="40" max="250" value="90"></label> <span id="msz"></span>
+<label>Boden (px/s) <input id="bd" type="range" min="0" max="200" value="60"></label> <label><input id="zoom" type="checkbox"> 3-fach</label></p>
+<canvas id="c" width="760" height="620"></canvas>
+<script>
+var Z = 3, neu = new Image(), alt = [new Image(), new Image()];
+neu.src = "ninja_lauf_blatt_5.png"; alt[0].src = "../grafik/ninja_lauf_unten.png"; alt[1].src = "../grafik/ninja_lauf_oben.png";
+var c = document.getElementById("c"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+function bild(t) {
+  var ms = +document.getElementById("ms").value, bd = +document.getElementById("bd").value, g = document.getElementById("zoom").checked ? 3 : 2;
+  document.getElementById("msz").textContent = ms + " ms, Zyklus " + ms * 8 + " ms";
+  x.fillStyle = "#7fa97f"; x.fillRect(0, 0, c.width, c.height);
+  for (var j = 0; j < 2; j++) {
+    var y0 = j * 300, sohle = y0 + 260;
+    x.fillStyle = "#6f9a6f"; x.fillRect(0, sohle, c.width, 3);
+    x.fillStyle = "#4f7a4f"; for (var k = -((t / 1000 * bd) % 40); k < c.width; k += 40) x.fillRect(k, sohle + 12, 14, 3);
+    var fa = Math.floor(t / ms) % 4 + 4, fn = Math.floor(t / ms) % 8, w = 96 * g, h = 144 * g;
+    if (alt[j].complete) x.drawImage(alt[j], fa * 192, 0, 192, 288, 60, sohle - 140 * g + 1, w, h);
+    if (neu.complete) x.drawImage(neu, fn * 312 + 4 * Z, j * 432, 96 * Z, 144 * Z, 400, sohle - 140 * g + 1, w, h);
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+</script>

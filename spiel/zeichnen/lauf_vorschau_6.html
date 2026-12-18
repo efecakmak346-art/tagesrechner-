@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Laufen: alt gegen neu</title>
+<body style="background:#243024;color:#eee;font:14px sans-serif;margin:16px">
+<p>Oben vorn, unten hinten. Links alt (4 Bilder), rechts neu (12 Bilder). Das Bild hängt am Weg wie im Spiel: nichts rutscht.<br>
+<label>Tempo (px/s) <input id="tp" type="range" min="0" max="300" value="110"></label> <span id="tpz"></span>
+<label>Zyklus-Länge (px) <input id="zl" type="range" min="40" max="120" value="78"></label> <span id="zlz"></span>
+<label><input id="gl" type="checkbox"> gleich lange Bilder</label> <label><input id="zoom" type="checkbox" checked> größer</label></p>
+<canvas id="c" width="820" height="720"></canvas>
+<script>
+var GEW = [1.4,1,1,1.3,0.9,0.7,1.4,1,1,1.3,0.9,0.7], SUM = GEW.reduce(function (a, b) { return a + b; }, 0), Z = 3, ZB = 104;
+var neu = new Image(), alt = [new Image(), new Image()];
+neu.src = "ninja_lauf_blatt_6.png"; alt[0].src = "../grafik/ninja_lauf_unten.png"; alt[1].src = "../grafik/ninja_lauf_oben.png";
+var c = document.getElementById("c"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+function wert(id) { return +document.getElementById(id).value; }
+function bildNeu(d, zl, gleich) { // Weg im Zyklus -> Bild
+  var p = (d % zl) / zl * (gleich ? 12 : SUM);
+  if (gleich) return Math.floor(p);
+  for (var i = 0, s = 0; i < 12; i++) { s += GEW[i]; if (p < s) return i; }
+  return 11;
+}
+function bild(t) {
+  var tp = wert("tp"), zl = wert("zl"), g = document.getElementById("zoom").checked ? 2.5 : 2, d = t / 1000 * tp, zh = 150 * g + 20; if (c.height !== 2 * zh) c.height = 2 * zh;
+  document.getElementById("tpz").textContent = tp; document.getElementById("zlz").textContent = zl;
+  x.imageSmoothingEnabled = false; x.fillStyle = "#7fa97f"; x.fillRect(0, 0, c.width, c.height);
+  for (var j = 0; j < 2; j++) {
+    var sohle = j * zh + 142 * g;
+    x.fillStyle = "#6f9a6f"; x.fillRect(0, sohle, c.width, 3);
+    x.fillStyle = "#4f7a4f"; for (var k = -((d * g) % 50); k < c.width; k += 50) x.fillRect(k, sohle + 12, 16, 3);
+    var fa = 4 + Math.floor(d / 15.5) % 4, fn = bildNeu(d, zl, document.getElementById("gl").checked), w = 96 * g, h = 144 * g;
+    if (alt[j].complete) x.drawImage(alt[j], fa * 192, 0, 192, 288, 80, sohle - 140 * g + 1, w, h);
+    if (neu.complete) x.drawImage(neu, (fn % 6) * ZB * Z + 4 * Z, (j * 2 + Math.floor(fn / 6)) * 432, 96 * Z, 144 * Z, 460, sohle - 140 * g + 1, w, h);
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+</script>

@@ -56,7 +56,7 @@ function animBild(name, blick, spalte) {
 function kampfBild(h) {
   if (h.akt) return animBild(h.akt.name, h.blick, h.akt.bild);
   if (!h.waffe) return null;
-  if (h.laeuft) return animBild("kampfLauf", h.blick, Math.floor(h.strecke / SCHRITT_PX) % 4);
+  if (h.laeuft) return animBild("kampfLauf", h.blick, laufBild(h.strecke, h.blick === "links" || h.blick === "rechts" ? "seite" : h.blick));
   return animBild("kampfStand", h.blick, Math.floor(h.zeit / .22) % 4);
 }
 

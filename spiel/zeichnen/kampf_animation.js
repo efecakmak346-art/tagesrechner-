@@ -36,9 +36,11 @@ const ATEM = [0, 0, 1, 1], SCHWANZ_RUHE = [[0, 0], [-1, 0], [-2, -1], [-1, 0]];
 const kampfStand = a => ATEM.map((d, i) => bild(a, figVorn(a, { dy: 5 + d, schwanz: SCHWANZ_RUHE[i], wehen: { amp: 1.2, phase: i * Math.PI / 2, hoch: 0 } }), KAMPF.map(x => ({ ...x, dy: 5 + d }))));
 
 // Kampf-Laufen: Beine Bild für Bild wie beim normalen Laufen, Oberkörper in Kampfhaltung
-const kampfLaufVorn = a => [0, 1, 2, 3].map(i => {
-  const l = A.poseGerade(i + 4, a === "hinten"), dy = l.dy + 3;
-  return bild(a, { ...NULL, dy, kopf: a === "vorn" ? [0, 1] : [0, 0], lift: l.lift, schwanz: l.schwanz, wehen: l.wehen }, KAMPF.map((x, s) => ({ ...x, aus: x.aus + [[3, -3], [1, -1], [-3, 3], [-1, 1]][i][s], dy })));
+// 12 Bilder wie beim freien Laufen (lauf_blatt_6.js), aber ohne Becken-Schub: die Arme sitzen fest an den Schultern
+const LAUF6 = require("./lauf_blatt_6.js");
+const kampfLaufVorn = a => Array.from({ length: 12 }, (_, i) => {
+  const l = LAUF6.laufPose(a, i, { kampf: true }).p, dy = l.dy + 3, sw = Math.round(4 * Math.cos(i * Math.PI / 6));
+  return bild(a, { ...NULL, dy, kopf: [0, a === "vorn" ? 1 : 0], beine: l.beine, schwanz: l.schwanz, wehen: l.wehen }, KAMPF.map((x, s) => ({ ...x, aus: x.aus + (s ? -sw : sw), dy })));
 });
 
 // Angriff: ein Arm schlägt, der andere bleibt an der Hüfte. seiteRechts = welcher Arm (von vorn gesehen) schlägt.
@@ -158,7 +160,7 @@ const ABGANG_PROFIL = [ABGANG_SEITE[0], ABGANG_SEITE[1],
 // ================= Zusammenstellen =================
 // [Name, ms je Bild, Trefferbild, Wiederholen]
 const ABLAUF = [
-  ["kampfStand", [220, 220, 220, 220], null, true], ["kampfLauf", [110, 110, 110, 110], null, true],
+  ["kampfStand", [220, 220, 220, 220], null, true], ["kampfLauf", [110, 110, 110, 110], null, true] /* nur die Bildzahl der Seite; Laufen hängt an der Strecke, nicht an der Zeit */,
   ["angriffA", [70, 70, 90, 110, 80, 90], 3, false], ["angriffB", [70, 70, 90, 110, 80, 90], 3, false],
   ["ziehen", [90, 90, 110, 110], null, false], ["treffer", [120, 90, 90], null, false],
   ["trinkenRot", [120, 100, 100, 260, 120, 140, 160], null, false], ["trinkenBlau", [120, 100, 100, 260, 120, 140, 160], null, false],
@@ -181,8 +183,8 @@ for (const [v, a] of [["unten", "vorn"], ["oben", "hinten"], ["seite", "rechts"]
 }
 gleich(ANSICHT.seite.angriffA[3], POSEN.rechts.Angriff, "Seite Trefferbild");
 // Laufen: Stiefel genau wie beim Laufen ohne Waffe, sonst rutschen die Füße
-const laufbild = { unten: i => D.vorn(A.poseGerade(i + 4, false)), oben: i => D.hinten(A.poseGerade(i + 4, true)), seite: i => D.rechts(A.poseSeite(i + 4)) };
-for (const [v, male] of Object.entries(laufbild)) for (let i = 0; i < 4; i++) {
+const laufbild = { unten: i => LAUF6.lauf("vorn", i, { kampf: true }), oben: i => LAUF6.lauf("hinten", i, { kampf: true }), seite: i => D.rechts(A.poseSeite(i + 4)) };
+for (const [v, male] of Object.entries(laufbild)) for (let i = 0; i < ANSICHT[v].kampfLauf.length; i++) {
   const alt = male(i), neu = ANSICHT[v].kampfLauf[i];
   let n = 0; alt.forEach((c, k) => { if (c === "120a18" && Math.floor(k / 96) > 128) { n++; assert(neu[Math.floor(k / 96) * B + k % 96 + 48] === c, v + " Bild " + i + ": Sohle anders als beim Laufen"); } });
   assert(n > 10, "keine Sohle gefunden");
@@ -202,7 +204,7 @@ for (const [v, abl] of Object.entries(ANSICHT)) {
   namen.forEach((n, z) => {
     daten.reihen[v][n] = [z, abl[n].length];
     const soll = n === "abgang" && v === "unten" ? daten.ablauf.abgang.msUnten : daten.ablauf[n].ms;
-    assert.strictEqual(abl[n].length, soll.length, v + " " + n + ": Bildzahl passt nicht zu den Dauern");
+    if (n !== "kampfLauf") assert.strictEqual(abl[n].length, soll.length, v + " " + n + ": Bildzahl passt nicht zu den Dauern");
     abl[n].forEach((b, s) => b.forEach((c, k) => {
       if (!c) return;
       const x = k % B, y = Math.floor(k / B);

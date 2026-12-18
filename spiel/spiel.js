@@ -331,10 +331,22 @@ function takt(ein, dt) {
     held.ziel = gegnerBei(lage, maus.x / zoom + cam.x, maus.y / zoom + cam.y);
   }
   heldTakt(held, lage, ein, dt, frei, gitter);
+  schrittStaub();
   gegnerTakt(lage, held, dt, frei, gitter);
   beuteTakt(lage, held, dt);
   klingen(lage, held);
   effektTakt(lage, dt);
+}
+
+// Beim Rennen bei jedem Aufsetzen ein paar Körnchen (Weg) oder Halme (Gras, Wald); gleiche Teilchen wie die Funken
+var letzterSchritt = -1;
+function schrittStaub() {
+  var nr = held.laeuft && held.rennt && !held.tot ? Math.floor(held.strecke / (ZYKLUS_PX / 2)) : -1;
+  if (nr >= 0 && letzterSchritt >= 0 && nr !== letzterSchritt) {
+    var zeile = KARTE[Math.floor(held.y / 48)], z = zeile ? zeile[Math.floor(held.x / 48)] : ".", weg = z === "," || z === "T" || z === "b";
+    for (var i = 0; i < 4; i++) lage.funken.push({ x: held.x + (lage.zufall() - .5) * 14, y: held.y - 2, vx: (lage.zufall() - .5) * 70 - (held.blick === "links" ? -20 : held.blick === "rechts" ? 20 : 0), vy: -40 - lage.zufall() * 60, farbe: weg ? ["#c9b48a", "#ddcba0"][i % 2] : ["#6fae55", "#8cc46a"][i % 2], t: .1 });
+  }
+  letzterSchritt = nr;
 }
 
 // Für Bildschirmfotos ohne Maus: index.html?demo=kampf&t=2 rechnet t Sekunden vor
@@ -344,6 +356,7 @@ function demo() {
   neuesSpiel(); held.blick = wahl.get("blick") || "unten";
   if (art === "kampf") { neueGruppe(lage, "skelett", held.x + 90, held.y + 20, 4, frei); held.ziel = lage.gegner[0]; }
   if (art === "trank") trinke(held, "rot");
+  if (art === "lauf" || art === "rennen") { held.rennt = art === "rennen"; held.waffe = wahl.get("waffe") === "1"; var vx = { links: -1, rechts: 1 }[held.blick] || 0, vy = { oben: -1, unten: 1 }[held.blick] || 0; for (var w = 1; w < 40; w++) held.weg.push({ x: held.x + vx * w * 48, y: held.y + vy * w * 48 }); }
   if (art === "tod" || art === "abgang") stirb(held, art);
   cam = kamera(held, BREITE / zoom, HOEHE / zoom);
   if (art === "fenster" || art === "beute") {
@@ -360,6 +373,7 @@ function demo() {
     }
   }
   for (var i = 0, n = zahl("t", 1, 0, 20) * 60; i < n; i++) takt({ haelt: true }, 1 / 60);
+  if (art === "lauf" || art === "rennen") held.weg = held.weg.slice(0); // läuft im Spiel weiter, damit die Vorführung in Bewegung bleibt
 }
 
 // Spielstand: nicht in Vorführung und Selbsttest, damit sie deinen Stand nie überschreiben

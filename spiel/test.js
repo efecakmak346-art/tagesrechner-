@@ -32,6 +32,23 @@ const wand = neuerHeld(480, 300);
 for (let i = 0; i < 30; i++) bewegeHeld(wand, { rechts: true }, 1 / 60, () => false);
 assert(!wand.laeuft && heldBild(wand).spalte < 4);
 
+// Laufzyklus vorn/hinten: 12 Bilder auf demselben Zyklus wie die Seite (4 x SCHRITT_PX), alle kommen vor, von hinten führt das andere Bein
+{
+  const { laufBild, SCHRITT_PX, LAUF_GEWICHT } = require("./held.js"), ZY = SCHRITT_PX * 4;
+  for (const an of ["unten", "oben"]) {
+    const gesehen = new Set(); let letzte = -1, springt = 0;
+    for (let d = 0; d < ZY * 2; d += .5) { const n = laufBild(d, an); gesehen.add(n); if (n !== letzte && n !== (letzte + 1) % 12 && letzte >= 0) springt++; letzte = n; }
+    assert(gesehen.size === 12 && !springt, an + ": alle 12 Bilder in Reihenfolge");
+  }
+  assert(laufBild(0, "unten") === 0 && laufBild(.05, "oben") === 6 && laufBild(ZY / 2, "oben") === 0, "Phase: oben ist ein halber Zyklus versetzt");
+  assert(laufBild(0, "seite") === 0 && laufBild(SCHRITT_PX * 5, "seite") === 1);
+  assert(Math.abs(LAUF_GEWICHT.reduce((p, q) => p + q) - 12.6) < 1e-9, "Gewichte passen zu 12.6 in held.js");
+  const { lies } = require("./zeichnen/png.js");
+  for (const [n, sp, ze] of [["unten", 16, 6], ["oben", 16, 6], ["seite", 8, 3]]) { const p = lies("grafik/ninja_lauf_" + n + ".png"); assert(p.w === 96 * 2 * sp && p.h === 144 * 2 * ze, "Streifen " + n + " " + p.w + "x" + p.h); }
+  const h = neuerHeld(100, 100); h.laeuft = true; h.rennt = true; h.strecke = 20; h.blick = "unten";
+  assert(heldBild(h).zeile === 3 && heldBild({ ...h, blick: "rechts" }).zeile === 0, "Renn-Zeile nur vorn/hinten");
+}
+
 // Blinzeln: alle 2 bis 5 Sekunden, Ablauf offen-halb-zu-halb-offen
 for (const z of [0, 0.999]) {
   const h = neuerHeld(480, 300, () => z), starts = [], augen = [];

@@ -1,11 +1,20 @@
 // Held: Bewegung und Zeichnen der Ninja-Bilder (erzeugt von zeichnen/animation.js).
-// Je Richtung ein Streifen: Spalten 0-3 Stehen, 4-7 Laufen; Zeilen: Augen offen, halb, zu.
+// Je Richtung ein Streifen: Spalten 0-3 Stehen, dann Laufen (seite 4 Bilder, unten/oben 12); Zeilen: Augen offen, halb, zu.
+// unten/oben haben darunter noch dieselben 3 Zeilen fürs Rennen (Zeile + 3).
 var HELD_B = 96, HELD_H = 144, FUSS_X = 48, FUSS_Y = 140;
 var TEMPO = 170; // Pixel pro Sekunde, etwa 3,5 Kacheln
 var STEH_BILD = 0.325, BLINZELN = 0.18;
 
 var TEMPO_RENNEN = TEMPO * 1.5, AUSDAUER_WEG = .2, AUSDAUER_HER = .15, AUSDAUER_AB = .15; // Anteil pro Sekunde
-var SCHRITT_PX = 15.5; // Weg je Laufbild: das Bild hängt an der Strecke, dann rutschen die Füße nie
+var SCHRITT_PX = 15.5; // Weg je Laufbild von der Seite: das Bild hängt an der Strecke, dann rutschen die Füße nie
+// Vorn/hinten: 12 Bilder auf demselben Zyklus (4 x 15,5 px), Kontakt- und Durchschwungbild länger. Gleiche Phase wie die Seite, darum kein Sprung beim Richtungswechsel.
+var ZYKLUS_PX = SCHRITT_PX * 4, LAUF_GEWICHT = [1.4, 1, 1, 1.3, .9, .7, 1.4, 1, 1, 1.3, .9, .7];
+function laufBild(strecke, ansicht) { // Nummer des Laufbilds (ohne die 4 Stehbilder)
+  if (ansicht === "seite") return Math.floor(strecke / SCHRITT_PX) % 4;
+  var p = ((strecke + (ansicht === "oben" ? ZYKLUS_PX / 2 : 0)) % ZYKLUS_PX) / ZYKLUS_PX * 12.6; // von hinten führt das andere Bein
+  for (var i = 0, s = 0; i < 11; i++) { s += LAUF_GEWICHT[i]; if (p < s) return i; }
+  return 11;
+}
 
 function neuerHeld(x, y, zufall) {
   zufall = zufall || Math.random;
@@ -80,13 +89,14 @@ function ladeHeld(fehler) {
 
 // Welches Bild der Streifen gerade dran ist
 function heldBild(h) {
+  var ansicht = h.blick === "links" || h.blick === "rechts" ? "seite" : h.blick;
   return {
-    ansicht: h.blick === "links" || h.blick === "rechts" ? "seite" : h.blick,
-    spalte: h.laeuft ? 4 + Math.floor(h.strecke / SCHRITT_PX) % 4 : Math.floor(h.zeit / STEH_BILD) % 4,
-    zeile: augenZeile(h), spiegel: h.blick === "links"
+    ansicht: ansicht,
+    spalte: h.laeuft ? 4 + laufBild(h.strecke, ansicht) : Math.floor(h.zeit / STEH_BILD) % 4,
+    zeile: augenZeile(h) + (h.laeuft && h.rennt && ansicht !== "seite" ? 3 : 0), spiegel: h.blick === "links"
   };
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { SCHRITT_PX: SCHRITT_PX, schiebe: schiebe, heldBild: heldBild, blickNach: blickNach, TEMPO_RENNEN: TEMPO_RENNEN, augenZeile: augenZeile, neuerHeld: neuerHeld, bewegeHeld: bewegeHeld, FUSS_X: FUSS_X, FUSS_Y: FUSS_Y, TEMPO: TEMPO };
+  module.exports = { SCHRITT_PX: SCHRITT_PX, laufBild: laufBild, LAUF_GEWICHT: LAUF_GEWICHT, schiebe: schiebe, heldBild: heldBild, blickNach: blickNach, TEMPO_RENNEN: TEMPO_RENNEN, augenZeile: augenZeile, neuerHeld: neuerHeld, bewegeHeld: bewegeHeld, FUSS_X: FUSS_X, FUSS_Y: FUSS_Y, TEMPO: TEMPO };
 }

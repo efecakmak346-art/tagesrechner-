@@ -1,3 +1,10 @@
+# Erledigt (18.12., Nutzer testet): Feedback Punkt 2 – Laufen vorn/hinten
+
+Blatt 6 freigegeben und eingebaut. Dateien: `zeichnen/lauf_blatt_6.js` (Zyklus, 12 Bilder, `laufPose/lauf`), `animation.js` (Streifen unten/oben jetzt 16 Spalten × 6 Zeilen: Stehen 0-3, Laufen 4-15; Zeilen 3-5 = Rennen), `kampf_animation.js` (kampfLauf vorn/hinten 12 Bilder, Seite 4), `held.js` (`laufBild`, `ZYKLUS_PX` = 4×SCHRITT_PX, `LAUF_GEWICHT`; oben ist einen halben Zyklus versetzt, damit die Phase zur Seite passt), `spiel.js` (`schrittStaub`: Körnchen/Halme beim Rennen, Demo `?demo=lauf|rennen&blick=…`). Tests ok, Selbsttest PASS.
+**Gerade Stiefel überall (vorn/hinten):** `GERADE` in `design3.js` (false = alte Stiefel). Das gilt auch fürs Stehbild und alle Kampfbilder; die freigegebenen Blätter (PNG) sind nicht neu erzeugt.
+Nicht gemacht: Fußabdrücke beim Schritt (Wunsch "wenn ohne Ruckeln"), Schatten im Bild, Rennen mit weiterer Schrittlänge (Phase muss zur Seite passen; Rennen = höhere Schritte, Oberkörper 1 px tiefer, größere Armweite).
+Bekannt: Sprung beim Loslaufen/Anhalten (Stehbild → Laufbild 0 und zurück), Becken-Schub biegt Beine leicht.
+
 # Erledigt: Feedback Punkt 1 (Angriff vorn/hinten in Blickrichtung)
 
 Blatt `zeichnen/ninja_angriff_blatt_4.png` vom Nutzer freigegeben (18.12.) und eingebaut: `angriffNeu` in `kampf_animation.js` (6 Bilder aus den 3 Phasen, Treffer Bild 4, Zeiten unverändert, `kurz/dick/mass` in `WEICH`). `angriff_blatt_4.js` exportiert jetzt PHASEN/bild. Seite unverändert. Testtaste **G** im Spiel: dreht je 90° (oben, rechts, unten, links) und schlägt ohne Gegner. `node spiel/test.js` ok. **Noch vom Nutzer im Spiel anzusehen** (Taste G, dann echter Gegner, auch schräg: Blick kommt aus blickNach).
@@ -43,7 +50,7 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
   - `?neu=1` von vorn anfangen · `?zoom=0.75` · `?b=1280&h=720` Bildgröße · `?schleier=0.5` Dunst
   - `?hud=a|b|c` Optik der Anzeige · `?stopp=0` ohne Einfrieren beim Treffer
   - `?gruppen=neu` neue Gegner · `?gang=wippen|beine|huepfen|schweben` · `?tod=fallen|zerfallen|aufloesen`
-  - `?demo=kampf|trank|tod|abgang|fenster|beute&t=2` Vorführung ohne Maus (speichert nicht)
+  - `?demo=kampf|trank|tod|abgang|fenster|beute|lauf|rennen&t=2` (lauf/rennen: `&blick=oben|unten|links|rechts`, `&waffe=1`) Vorführung ohne Maus (speichert nicht)
   - `?selbsttest=1` Ergebnis im Tab-Titel
 - Animationen: `spiel\zeichnen\kampf_vorschau.html`
 - Vorschläge: `spiel\VORSCHLAEGE.md`, `spiel\vorschlaege\gegner.html`, `spiel\vorschlaege\biome.html?b=wald&v=a` (`&blatt=1` Kachel-Blatt)

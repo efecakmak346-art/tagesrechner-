@@ -41,6 +41,7 @@ function poseSeite(i) {
 
 module.exports = { poseGerade, poseSeite };
 if (require.main !== module) return;
+const LAUF6 = require("./lauf_blatt_6.js"); // vorn und hinten: 12 Laufbilder (Spalten 4-15), Zeilen 3-5 = Rennen
 
 // ---------- Blinzeln: nur wo ein Gesicht zu sehen ist ----------
 function blinzeln(b, ansicht, dy, augen) {
@@ -58,8 +59,8 @@ function blinzeln(b, ansicht, dy, augen) {
 }
 
 const BILD = {
-  unten: (i, augen) => { const p = poseGerade(i, false); return blinzeln(D.vorn(p), "unten", p.dy, augen); },
-  oben: i => D.hinten(poseGerade(i, true)),
+  unten: (i, augen, rennen) => { if (i >= 4) { const o = { rennen }; return blinzeln(LAUF6.lauf("vorn", i - 4, o), "unten", LAUF6.laufPose("vorn", i - 4, o).p.dy, augen); } const p = poseGerade(i, false); return blinzeln(D.vorn(p), "unten", p.dy, augen); },
+  oben: (i, augen, rennen) => i >= 4 ? LAUF6.lauf("hinten", i - 4, { rennen }) : D.hinten(poseGerade(i, true)),
   seite: (i, augen) => { const p = poseSeite(i); return blinzeln(D.rechts(p), "seite", p.dy, augen); }
 };
 
@@ -75,20 +76,21 @@ for (const f of fs.readdirSync(path.join(__dirname, "../../grafik")).filter(f =>
 }
 fs.mkdirSync(NEU, { recursive: true });
 for (const [name, male] of Object.entries(BILD)) {
-  const bild = { w: W * 8 * 2, h: H * 3 * 2, d: Buffer.alloc(W * 8 * 2 * H * 3 * 2 * 4) };
+  const sp = name === "seite" ? 8 : 16, ze = name === "seite" ? 3 : 6; // vorn/hinten: 12 Laufbilder, Zeilen 3-5 fürs Rennen
+  const bild = { w: W * sp * 2, h: H * ze * 2, d: Buffer.alloc(W * sp * 2 * H * ze * 2 * 4) };
   const laufbilder = new Set(), hoehen = [];
-  for (let augen = 0; augen < 3; augen++) for (let i = 0; i < 8; i++) {
-    const b = male(i, augen);
-    if (!augen && i >= 4) laufbilder.add(b.join());
-    if (!augen) hoehen.push(Math.floor(b.findIndex(c => c) / W) + "-" + Math.max(...b.map((c, k) => c === "120a18" ? Math.floor(k / W) : 0)));
+  for (let zeile = 0; zeile < ze; zeile++) for (let i = 0; i < sp; i++) {
+    const augen = zeile % 3, b = male(i, augen, zeile >= 3);
+    if (!zeile && i >= 4) laufbilder.add(b.join());
+    if (!zeile) hoehen.push(Math.floor(b.findIndex(c => c) / W) + "-" + Math.max(...b.map((c, k) => c === "120a18" ? Math.floor(k / W) : 0)));
     b.forEach((c, k) => {
       if (!c) return;
       assert(farben.has(c), name + ": fremde Farbe " + c);
-      const x = (i * W + k % W) * 2, y = (augen * H + Math.floor(k / W)) * 2, f = Buffer.from(c + "ff", "hex");
+      const x = (i * W + k % W) * 2, y = (zeile * H + Math.floor(k / W)) * 2, f = Buffer.from(c + "ff", "hex");
       for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) f.copy(bild.d, ((y + v) * bild.w + x + u) * 4);
     });
   }
-  assert.strictEqual(laufbilder.size, 4, name + ": 4 verschiedene Laufbilder");
+  assert.strictEqual(laufbilder.size, sp - 4, name + ": alle Laufbilder verschieden");
   schreibe(path.join(NEU, "ninja_lauf_" + name + ".png"), bild);
   console.log(name, "Höhe Ohr-Sohle je Bild:", hoehen.join(" "));
 }

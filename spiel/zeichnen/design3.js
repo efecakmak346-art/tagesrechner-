@@ -125,10 +125,32 @@ const stiefelL = nur(F0, (c, x) => x < 48), stiefelR = nur(F0, (c, x) => x >= 48
 // Vorn und hinten: Füße etwa schulterbreit, Beine fast senkrecht.
 const obenWeg = t => nur(t, (c, x, y) => y < 123);
 const schaft = (t, dx) => { const xs = []; t.forEach((c, i) => { const y = Math.floor(i / W); if (c && y >= 121 && y <= 124) xs.push(i % W + dx); }); return (Math.min(...xs) + Math.max(...xs)) / 2; };
-function beineGerade(b, dy = 0, lift = [0, 0], knie = [0, 0], spreiz = [0, 0]) {
+// Gerade Stiefel (Wunsch des Nutzers, Laufblatt 6): Schaft und Band wie im Original, Fuß symmetrisch statt nach außen gedreht.
+// GERADE = false bringt die alten, leicht schrägen Stiefel zurück. Das Ergebnis ist schon um den Fußabstand verschoben (links +8, rechts -6).
+const GERADE = true, STIEFEL_TON = { 1: "6c7ac0", 2: "4a5690", 3: "343c66", 4: "232846", 5: "14152a" }, stiefelCache = {};
+function stiefelGerade(k, hinten) {
+  const key = k + (hinten ? "h" : "v");
+  if (stiefelCache[key]) return stiefelCache[key];
+  const st = k ? stiefelR : stiefelL, vers = k ? -6 : 8, b = leer();
+  if (!GERADE) { kopiere(b, st, vers, 0); return stiefelCache[key] = { sprite: b, cx: 48 + (k ? 8 : -8) }; }
+  kopiere(b, nur(st, (c, x, y) => y <= 131), vers, 0);
+  const xs = []; for (let x = 0; x < W; x++) if (b[130 * W + x]) xs.push(x);
+  const s0 = xs[0], s1 = xs[xs.length - 1], cx = (s0 + s1) / 2, e = hinten ? 1 : 2; // Fuß vorn je Seite 2 px breiter als der Schaft, hinten 1 px
+  const ton = (r, t) => {
+    const l = { 132: [.4, .7, 9], 133: [.3, .6, .85], 134: [.2, .5, .8], 135: [.3, .6, .8], 136: [.2, .5, 9] }[r], n = r <= 134 ? 1 : r === 135 ? 2 : 3;
+    return STIEFEL_TON[Math.min(5, (t < l[0] ? n : t < l[1] ? n + 1 : t < l[2] ? n + 2 : n + 3) + (hinten ? 1 : 0))];
+  };
+  for (let r = 132; r <= 139; r++) {
+    const m = r === 132 || r === 139 ? e - 1 : e, l = s0 - m, rr = s1 + m;
+    for (let x = l; x <= rr; x++) { const innen = x > l && x < rr && r < 139; b[r * W + x] = !innen ? "120a18" : r >= 137 ? STIEFEL_TON[5] : ton(r, (x - l - 1) / Math.max(1, rr - l - 2)); }
+  }
+  if (!hinten) { const m = Math.round(cx); b[133 * W + m - 1] = b[133 * W + m] = b[133 * W + m + 1] = STIEFEL_TON[1]; b[134 * W + m] = STIEFEL_TON[2]; } // Kappe an der Stiefelspitze
+  return stiefelCache[key] = { sprite: b, cx };
+}
+function beineGerade(b, dy = 0, lift = [0, 0], knie = [0, 0], spreiz = [0, 0], hinten = false) {
   kopiere(b, zieh(obenWeg(richte(beinL, 86, 122, null, schaft(stiefelL, 8))), 86, 122, dy, spreiz[0], -lift[0], knie[0]));
   kopiere(b, zieh(obenWeg(richte(beinR, 86, 122, null, schaft(stiefelR, -6))), 86, 122, dy, spreiz[1], -lift[1], knie[1]));
-  kopiere(b, stiefelL, 8 + spreiz[0], -lift[0]); kopiere(b, stiefelR, -6 + spreiz[1], -lift[1]);
+  kopiere(b, stiefelGerade(0, hinten).sprite, spreiz[0], -lift[0]); kopiere(b, stiefelGerade(1, hinten).sprite, spreiz[1], -lift[1]);
 }
 
 // ---------- Halstuch als Kragen ----------
@@ -169,7 +191,7 @@ const RUHE = { dy: 0, schwanz: [0, 0], wehen: { amp: 0, phase: 0, hoch: 0 }, haa
 function vorn(p = RUHE) {
   const b = leer(), o = leer(), tuch = (c, x, y) => ROT.has(c) && x < 35 && y < 63;
   if (!p.ohneSchwanz) schwanz(b, schwingt(SCHWANZ.vorn, p.schwanz, p.dy));
-  if (!p.ohneBeine) beineGerade(b, p.dy, p.lift, p.knie, p.spreiz);
+  if (!p.ohneBeine) (p.beine || beineGerade)(b, p.dy, p.lift, p.knie, p.spreiz, false);
   if (!p.ohneEnden) kopiere(o, welle(nur(B0, tuch), 35, p.wehen));
   kopiere(o, nur(B0, (c, x, y) => !tuch(c, x, y) && !ARM(c, x, y)));
   if (!p.ohneArme) [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(o, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x)), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
@@ -188,7 +210,7 @@ function vorn(p = RUHE) {
 // ---------- Hinten ----------
 function hinten(p = RUHE) {
   const boden = leer(), b = leer();
-  if (!p.ohneBeine) beineGerade(boden, p.dy, p.lift, p.knie, p.spreiz);
+  if (!p.ohneBeine) (p.beine || beineGerade)(boden, p.dy, p.lift, p.knie, p.spreiz, true);
   if (!p.ohneArme) [x => x <= 39, x => x >= 55].forEach((seite, i) => kopiere(b, zieh(nur(B0, (c, x, y) => ARM(c, x, y) && seite(x) && !(y < 72 && (ROT.has(c) || GOLD.has(c)))), 55, 82, 0, p.arme[i][0], p.arme[i][1])));
   // Arme, Gürtel und Tasche vom Original; Brust, Tuchenden und Schnalle entfallen
   kopiere(b, nur(B0, (c, x, y) => (y >= 73 || x <= 38 || x >= 55) && !ARM(c, x, y) && !(p.ohneArme && y < 73 && (HAUT.has(c) || BINDE.has(c) || KONTUR.has(c))) && !(y < 72 && (ROT.has(c) || GOLD.has(c))) && !(x < 26)),
@@ -327,7 +349,7 @@ function original() {
   return b;
 }
 
-module.exports = { ARM, B0, schwanz, W, H, leer, alt, nur, kopiere, setze, hol, HAUT, BINDE, BASE, vorn, hinten, rechts, RUHE, SEITE_RUHE, HINTEN_TON };
+module.exports = { stiefelGerade, richte, zieh, beinL, beinR, stiefelL, stiefelR, schaft, obenWeg, ARM, B0, schwanz, W, H, leer, alt, nur, kopiere, setze, hol, HAUT, BINDE, BASE, vorn, hinten, rechts, RUHE, SEITE_RUHE, HINTEN_TON };
 if (require.main !== module) return;
 
 // ---------- Prüfen ----------
