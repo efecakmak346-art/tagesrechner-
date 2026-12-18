@@ -1,14 +1,10 @@
-# Offen: Feedback Punkt 1 (Angriff vorn/hinten in Blickrichtung)
+# Erledigt: Feedback Punkt 1 (Angriff vorn/hinten in Blickrichtung)
 
-Wunsch: Vorder- und Rückansicht schlagen nicht mehr waagerecht zur Seite, sondern auf den Gegner zu (vorn verkürzt und größer, hinten kleiner, Schwungbogen, rechts/links im Wechsel, Arme ohne Knick). Seitenansicht und alles andere bleiben. Erst Blatt zeigen, **auf OK warten**, dann einbauen, dazu eine Testtaste für alle 4 Richtungen ohne Gegner.
-
-- Entwurf fertig: `zeichnen/ninja_angriff_blatt_4.png` (Generator `zeichnen/angriff_blatt_4.js`). Noch NICHT freigegeben, NICHT eingebaut.
-- Vorschlag für schräge Gegner: den Dolch nehmen, dessen Schlag auf der Seite des Gegners endet.
-- Schwach: Ausschwingen von hinten kaum sichtbar.
-- Beim Einbau: 6 Bilder, Treffer in Bild 4, Zeiten [70,70,90,110,80,90] behalten; `kurz/dick/mass` in `WEICH` (kampf_animation.js) aufnehmen.
+Blatt `zeichnen/ninja_angriff_blatt_4.png` vom Nutzer freigegeben (18.12.) und eingebaut: `angriffNeu` in `kampf_animation.js` (6 Bilder aus den 3 Phasen, Treffer Bild 4, Zeiten unverändert, `kurz/dick/mass` in `WEICH`). `angriff_blatt_4.js` exportiert jetzt PHASEN/bild. Seite unverändert. Testtaste **G** im Spiel: dreht je 90° (oben, rechts, unten, links) und schlägt ohne Gegner. `node spiel/test.js` ok. **Noch vom Nutzer im Spiel anzusehen** (Taste G, dann echter Gegner, auch schräg: Blick kommt aus blickNach).
+Bekannt schwach: Ausschwingen von hinten (Bild 5) ist kurz; Zwischenbild 3 vorn zeigt den Arm waagerecht.
 
 ## GitHub
-Branch `spiel-stand` ist gepusht (Stand bis zum Abschlussbericht, neutrale Autor-Adresse). Alte lokale Commits tragen die private E-Mail: vor einem Push des Arbeitsbranches den Nutzer fragen.
+Branch `spiel-stand` ist gepusht (Stand bis zum Abschlussbericht, neutrale Autor-Adresse). Alte lokale Commits tragen die private E-Mail: vor einem Push des Arbeitsbranches den Nutzer fragen. Die Änderungen von heute sind nicht committet.
 
 # Abschlussbericht (17.12., 20:02)
 

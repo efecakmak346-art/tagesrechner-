@@ -10,7 +10,7 @@ const A = require("./animation.js");
 const { B, H, gross, klebe, ganz, pose, seite, stehen, HALTUNG, HOCH, TIEF, HIEB, links, spiegle, drehe, stern, schwungspur, flasche, griff, zuZiel, POSEN, STURZ, liegen, ABGANG_VORN, ABGANG_SEITE, kniend, nieder, RUHIG, haltend, halten, dolch, HAND_BAUCH } = K;
 
 // ---------- Mischen: alle Zahlen zwischen zwei Posen ----------
-const WEICH = new Set(["amp", "phase", "hoch", "nick", "aus", "knick"]);
+const WEICH = new Set(["amp", "phase", "hoch", "nick", "aus", "knick", "kurz", "dick", "mass"]);
 function mix(a, b, t, name) {
   if (typeof a === "number" && typeof b === "number") { const v = a + (b - a) * t; return WEICH.has(name) ? v : Math.round(v); }
   if (Array.isArray(a)) return a.map((v, i) => mix(v, b[i], t, name));
@@ -60,6 +60,17 @@ function angriffVorn(a, schlagRechts) {
     return bild(a, fig, armPaar(W(48, 8, { dy: 8, dx: 2 * vz }), { ...HUEFTE, dy: 6 }), bogen([8, 13], 48));
   };
   return [schritt(.3, 72, 0), schritt(.7, 106, 20), schritt(1, 126, 30), treffer(), schritt(.8, 18, -12, bogen([9], 70)), schritt(.4, 28, -16, bogen([11], 30))];
+}
+
+// Neu (Blatt 4): Schlag in Blickrichtung, 6 Bilder aus den 3 freigegebenen Phasen. Treffer = Bild 4.
+const N = require("./angriff_blatt_4.js");
+function angriffNeu(a, schlagRechts) {
+  const h0 = { ...HALTUNG[a], dy: 5 }, voll = p => ({ ...p, fig: { ...h0, ...p.fig } }), P = N.PHASEN[a].map(voll);
+  const ruhe = k => ({ fig: h0, arm: { aus: 40, knick: -16, dx: 0, kurz: 1, dick: 1, mass: 1, vor: false, klinge: k } });
+  const zw = (x, y) => mix({ fig: x.fig, arm: x.arm }, { fig: y.fig, arm: y.arm }, .5);
+  const seite = schlagRechts === (a === "vorn") ? 1 : 0; // dieselbe Hand von vorn und hinten
+  const ph = [zw(ruhe(P[0].arm.klinge), P[0]), P[0], zw(P[0], P[1]), P[1], P[2], zw(P[2], ruhe(P[2].arm.klinge))];
+  return ph.map(p => N.bild(a, p, seite));
 }
 
 const ziehenVorn = a => {
@@ -152,7 +163,7 @@ const ABLAUF = [
   ["ziehen", [90, 90, 110, 110], null, false], ["treffer", [120, 90, 90], null, false],
   ["trinkenRot", [120, 100, 100, 260, 120, 140, 160], null, false], ["trinkenBlau", [120, 100, 100, 260, 120, 140, 160], null, false],
   ["tod", [200, 140, 140, 160, 600], null, false], ["abgang", null, null, false]];
-const vornHinten = a => ({ kampfStand: kampfStand(a), kampfLauf: kampfLaufVorn(a), angriffA: angriffVorn(a, true), angriffB: angriffVorn(a, false), ziehen: ziehenVorn(a), treffer: trefferVorn(a), trinkenRot: trinkenVorn(a, "rot"), trinkenBlau: trinkenVorn(a, "blau"), tod: [POSEN[a].Sinken, ...TOD.slice(1)] });
+const vornHinten = a => ({ kampfStand: kampfStand(a), kampfLauf: kampfLaufVorn(a), angriffA: angriffNeu(a, true), angriffB: angriffNeu(a, false), ziehen: ziehenVorn(a), treffer: trefferVorn(a), trinkenRot: trinkenVorn(a, "rot"), trinkenBlau: trinkenVorn(a, "blau"), tod: [POSEN[a].Sinken, ...TOD.slice(1)] });
 const ANSICHT = {
   unten: { ...vornHinten("vorn"), abgang: ABGANG_UNTEN },
   oben: vornHinten("hinten"),

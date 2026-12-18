@@ -51,6 +51,8 @@ function bild(ansicht, phase, seite) { // seite: 0 = Arm links im Bild, 1 = rech
   return b;
 }
 
+module.exports = { PHASEN, BEREIT, bild };
+if (require.main === module) {
 // Zeilen: rechter Dolch und linker Dolch, je vorn und hinten (von hinten liegt die rechte Hand rechts im Bild)
 const zeilen = [["vorn", 0], ["vorn", 1], ["hinten", 1], ["hinten", 0]].map(([a, s]) => [POSEN[a].Kampf, ...PHASEN[a].map(p => bild(a, p, s))]);
 
@@ -63,3 +65,4 @@ zeilen.forEach((z, j) => z.forEach((b, i) => b.forEach((c, k) => { if (!c) retur
   punkt(i * ZB + x, j * H + y, c); })));
 schreibe(path.join(__dirname, "ninja_angriff_blatt_4.png"), blatt);
 console.log("fertig:", blatt.w + "x" + blatt.h);
+}

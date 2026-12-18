@@ -306,6 +306,10 @@ addEventListener("keydown", function (e) {
   if (e.code === "KeyH" && !held.tot) heldSchaden(held, lage, 14);
   if (e.code === "KeyK" && !held.tot) stirb(held, "tod");
   if (e.code === "KeyP" && !held.tot) stirb(held, "abgang");
+  if (e.code === "KeyG" && !held.tot && !held.akt) { // Test: Schlag ohne Gegner, jede Taste dreht um 90° (oben, rechts, unten, links)
+    held.blick = { oben: "rechts", rechts: "unten", unten: "links", links: "oben" }[held.blick] || "oben"; held.weg = []; held.ziel = null; held.waffe = true; held.ruhe = 0;
+    starteAkt(held, held.linkerDolch ? "angriffB" : "angriffA"); held.linkerDolch = !held.linkerDolch;
+  }
 });
 
 function melde(text) { lage.zahlen.push({ x: held.x, y: held.y - 140, wert: text, farbe: "#9ec6e8", t: 0, gehoert: true }); }
