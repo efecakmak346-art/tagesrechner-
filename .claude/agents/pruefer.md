@@ -1,7 +1,7 @@
 ---
 name: pruefer
 description: Vergleicht das Ergebnis mit dem Plan. Darf nur lesen.
-model: sonnet
+model: claude-sonnet-5-6
 tools: Read, Grep, Glob
 ---
 Du vergleichst das Ergebnis mit dem Plan, den dir der Chef gibt. Du liest nur.

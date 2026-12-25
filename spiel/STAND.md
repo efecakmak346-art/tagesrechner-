@@ -121,10 +121,10 @@ Vom Nutzer gewünscht und als Plan freigegeben. Gebaut wird in `godot/`; die Bro
 4. Häuser und Mauern (nicht durchlaufen, Ninja dahinter sichtbar; auch Wasser sperren) – **als Nächstes**
 5. Licht und Dunkelheit · 6. Anzeige mit Kugeln und Gürtel · 7. erste Gegner und Kampf · danach Level-Plan
 - Offen in Godot: weiche Übergänge beim Loslaufen/Anhalten fehlen. Die .exe mit Schritt 2 lief beim Nutzer noch mit dem Stand davor; Schritt 3 ungetestet unter Windows.
-- Prüfen nach Schritt 2/3: nur ein Helfer je Schritt ("sparsam", vom Nutzer so gewählt). Verbrauch früh melden.
-- Der Nutzer möchte als Chef Opus 5.6, die Helfer Sonnet 5.6.
+- Ab Schritt 4 wieder alle drei Helfer (`bauer`, `tester`, `pruefer`), siehe `CLAUDE.md`. Verbrauch früh melden.
 
 ### Godot in einer neuen Sitzung holen
 - Von `https://github.com/godotengine/godot/releases/download/4.8-stable/`: `Godot_v4.8-stable_linux.x86_64.zip`, `Godot_v4.8-stable_export_templates.tpz`, `SHA512-SUMS.txt` (Prüfsummen prüfen). Vorher ggf. `add_repo godotengine/godot` (nur lesen).
 - Aus der .tpz `templates/windows_release_x86_64.exe` und `version.txt` nach `~/.local/share/godot/export_templates/4.8.stable/`.
-- `godot --headless --path godot --import`, Test: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot -s test.gd`, Bauen: `godot --headless --path godot --export-release Windows <ziel>/Ninja-Spiel.exe`, dann als ZIP schicken.
+- `godot --headless --path godot --import`, Test: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot -s test.gd`, Bauen: `GODOT=<pfad> bash godot/bauen.sh <zielordner>`.
+- **Selbst-Update:** Die App holt beim Start `godot/fassung/` vom Zweig `spiel-stand`. Nach jedem fertigen Schritt `bauen.sh` laufen lassen, committen, pushen, fertig. Eine neue ZIP braucht der Nutzer nur bei Änderungen an `start.gd`, `project.godot` oder der Godot-Version. Test: `TESTORDNER=<leerer ordner> godot --headless --path godot -s test_start.gd`.
