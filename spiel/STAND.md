@@ -112,3 +112,19 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
 - Ziel des Nutzers: ein herunterladbares Spiel. `godot/` ist ein erster Test (Godot 4.8: Ninja läuft über die Wiese, Windows-Export). Ob die .exe unter Windows startet, ist noch offen. Selbsttest: `godot --path godot -s test.gd`.
 - Browser-Zoom auch mit dem Mausrad. `node spiel/zeichnen/eine_datei.js ziel.html` baut die Ein-Datei-Fassung (private Online-Seite), `node spiel/zeichnen/godot_wiese.js` den Wiesenboden für Godot.
 - Arbeitsweise mit Helfern steht in `CLAUDE.md`. Nächster Schritt: Level-Plan.
+
+## Umbau auf Blick über Eck (wie Diablo 2, eigene Grafik, bisheriger Pixelstil)
+Vom Nutzer gewünscht und als Plan freigegeben. Gebaut wird in `godot/`; die Browser-Fassung bleibt.
+1. Vorschaubild (`zeichnen/iso_vorschau_8.js`) – freigegeben
+2. Schräger Boden, Laufen per Klick/WASD, Kamera – fertig
+3. Ninja in 8 Richtungen (Blatt `zeichnen/ninja_schraeg_blatt_8.png` freigegeben, Laufstreifen `zeichnen/schraeg_lauf_9.js`) – fertig, Urteil des Nutzers zum Laufen steht aus
+4. Häuser und Mauern (nicht durchlaufen, Ninja dahinter sichtbar; auch Wasser sperren) – **als Nächstes**
+5. Licht und Dunkelheit · 6. Anzeige mit Kugeln und Gürtel · 7. erste Gegner und Kampf · danach Level-Plan
+- Offen in Godot: weiche Übergänge beim Loslaufen/Anhalten fehlen. Die .exe mit Schritt 2 lief beim Nutzer noch mit dem Stand davor; Schritt 3 ungetestet unter Windows.
+- Prüfen nach Schritt 2/3: nur ein Helfer je Schritt ("sparsam", vom Nutzer so gewählt). Verbrauch früh melden.
+- Der Nutzer möchte als Chef Opus 5.6, die Helfer Sonnet 5.6.
+
+### Godot in einer neuen Sitzung holen
+- Von `https://github.com/godotengine/godot/releases/download/4.8-stable/`: `Godot_v4.8-stable_linux.x86_64.zip`, `Godot_v4.8-stable_export_templates.tpz`, `SHA512-SUMS.txt` (Prüfsummen prüfen). Vorher ggf. `add_repo godotengine/godot` (nur lesen).
+- Aus der .tpz `templates/windows_release_x86_64.exe` und `version.txt` nach `~/.local/share/godot/export_templates/4.8.stable/`.
+- `godot --headless --path godot --import`, Test: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot -s test.gd`, Bauen: `godot --headless --path godot --export-release Windows <ziel>/Ninja-Spiel.exe`, dann als ZIP schicken.
