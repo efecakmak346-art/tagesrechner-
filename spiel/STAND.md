@@ -32,7 +32,7 @@ Branch `spiel-stand` ist gepusht (Stand bis zum Abschlussbericht, neutrale Autor
 
 # Stand (zuerst lesen)
 
-Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kleine Etappen, oft committen (nie pushen), diese Datei aktuell halten.
+Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kleine Etappen, oft committen (Hochladen: siehe `CLAUDE.md`), diese Datei aktuell halten.
 
 ## Aufgaben
 - [x] A: Zwischenbilder (Angriff, Ziehen, Treffer, Tod, Seppuku, Trinken, Kampf-Stehen/-Laufen). `zeichnen/kampf_animation.js`
@@ -47,7 +47,7 @@ Auftrag vom Nutzer (abwesend bis ca. 20 Uhr): selbstständig weiterarbeiten, kle
 Zusatz vom Nutzer: NICHT vor 20:00 aufhören. Nach Teil 2: Liste "Verbesserungen" anlegen (nach Wirkung sortiert, meckernder Spieler), je ein kleiner Punkt: testen, committen, abhaken. Nur Eigenes ändern; an Freigegebenem nur Vorschläge. Messen: Bilder pro Sekunde, Konsole, Speichern/Laden, Alt/Tab/F1-F8, Tod, Trinken im Kampf, Zoom, kleines Fenster.
 
 ## Regeln (vom Nutzer)
-Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Welt). `index.html` der App nicht ändern. Kein Push/PR, nichts bezahlen, keine persönlichen Daten in Dateien/Dienste, nichts installieren außer lokal für Tests. Höchstens 2 andere Versuche, dann weiter und hier notieren. Design-Fragen nur vorschlagen. Sparsam mit dem Nutzungslimit. Alles auf Deutsch, einfache Sprache. `PROMPT_SPIEL.md` gilt weiter.
+Nichts Freigegebenes überschreiben (Design-Blatt, Laufbilder, Aktionsblatt, Welt). `index.html` der App nicht ändern. Commit und Push: siehe `CLAUDE.md`. Kein PR, nichts bezahlen, keine persönlichen Daten in Dateien/Dienste, nichts installieren außer lokal für Tests. Höchstens 2 andere Versuche, dann weiter und hier notieren. Design-Fragen nur vorschlagen. Sparsam mit dem Nutzungslimit. Alles auf Deutsch, einfache Sprache. `PROMPT_SPIEL.md` gilt weiter.
 
 ## Testen
 Alles per Doppelklick; Parameter in der Adresszeile anhängen.
@@ -118,8 +118,8 @@ Vom Nutzer gewünscht und als Plan freigegeben. Gebaut wird in `godot/`; die Bro
 1. Vorschaubild (`zeichnen/iso_vorschau_8.js`) – freigegeben
 2. Schräger Boden, Laufen per Klick/WASD, Kamera – fertig
 3. Ninja in 8 Richtungen (Blatt `zeichnen/ninja_schraeg_blatt_8.png` freigegeben, Laufstreifen `zeichnen/schraeg_lauf_9.js`) – fertig, Urteil des Nutzers zum Laufen steht aus
-4. Häuser und Mauern (nicht durchlaufen, Ninja dahinter sichtbar; auch Wasser sperren) – **als Nächstes**
-5. Licht und Dunkelheit · 6. Anzeige mit Kugeln und Gürtel · 7. erste Gegner und Kampf · danach Level-Plan
+4. Häuser und Mauern – fertig: Welt aus `welt.json` (erzeugt von `zeichnen/godot_welt.js`), Sperren, Durchsichtigkeit, Klick = Wegsuche, Halten = direkt zum Zeiger. Urteil des Nutzers steht aus. Bekannt: selten zuckt der Blick kurz an einer Ecke; Klippe wirkt flach, außerhalb der Karte ist es schwarz
+5. Licht und Dunkelheit – **als Nächstes** · 6. Anzeige mit Kugeln und Gürtel · 7. erste Gegner und Kampf · danach Level-Plan
 - Offen in Godot: weiche Übergänge beim Loslaufen/Anhalten fehlen. Die .exe mit Schritt 2 lief beim Nutzer noch mit dem Stand davor; Schritt 3 ungetestet unter Windows.
 - Ab Schritt 4 wieder alle drei Helfer (`bauer`, `tester`, `pruefer`), siehe `CLAUDE.md`. Verbrauch früh melden.
 

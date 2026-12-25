@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Ninja-Spiel"
 run/main_scene="res://start.tscn"
-config/version="2"
+config/version="3"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
