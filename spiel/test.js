@@ -234,3 +234,5 @@ for (const f of ["engine", "kacheln", "licht", "welt", "pfad", "held", "animdate
   }
 }
 console.log("alle Tests ok");
+// Der Ordner spiel muss allein laufen: alle Gegnerbilder liegen in spiel/grafik
+for (const [, n] of require("fs").readFileSync(__dirname + "/kampf.js", "utf8").matchAll(/bild: "([^"]+)"/g)) require("assert")(require("fs").existsSync(__dirname + "/grafik/gegner_" + n + ".png"), "Gegnerbild fehlt: " + n);

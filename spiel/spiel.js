@@ -8,7 +8,7 @@ UMGEBUNG.schleier = zahl("schleier", 1, 0, 2);
 
 var canvas = document.getElementById("bild");
 canvas.width = BREITE; canvas.height = HOEHE;
-var held = neuerHeld(START.x, START.y), fehlt = null, welt = null, gitter = null, maus = null, neuPlanen = 0;
+var held = neuerHeld(START.x, START.y), welt = null, gitter = null, maus = null, neuPlanen = 0;
 var messung = { backen: 0, bild: 0 };
 var weltB = WELT_B * 48, weltH = WELT_H * 48;
 
@@ -55,12 +55,14 @@ function backe(fertig) {
 }
 
 // ---------- Ninja: jedes Bild einmal mit Randlicht vorbereiten ----------
-var roh = ladeHeld(function (datei) { fehlt = datei; }), heldBilder = {};
+// Ohne alle Bilder startet das Spiel nicht: dann sagen, was fehlt, statt bei 100 % stehen zu bleiben
+function bildFehlt(datei) { document.body.style.color = "#f2e9d8"; document.body.textContent = "Bild fehlt: " + datei + " – bitte die ZIP-Datei ganz entpacken."; }
+var roh = ladeHeld(bildFehlt), heldBilder = {};
 function ninja(b) { // b.blatt: Kampfbild (192 breit), sonst Laufstreifen
   var quelle = b.blatt ? "kampf_" + b.blatt : b.ansicht, k = quelle + b.spalte + "," + b.zeile + (b.spiegel ? "s" : "");
   return heldBilder[k] = heldBilder[k] || heldMitLicht(roh[quelle], b.spalte, b.zeile, b.spiegel, b.blatt ? 192 : 96);
 }
-["unten", "oben", "seite", "seite_links"].forEach(function (n) { roh["kampf_" + n] = new Image(); roh["kampf_" + n].src = "grafik/ninja_kampf_" + n + ".png"; });
+["unten", "oben", "seite", "seite_links"].forEach(function (n) { roh["kampf_" + n] = new Image(); roh["kampf_" + n].onerror = function () { bildFehlt(this.src); }; roh["kampf_" + n].src = "grafik/ninja_kampf_" + n + ".png"; });
 
 // ---------- Kampf ----------
 var klickRing = null, lage, maus_ziel = false, altGedrueckt = false, beuteSchilder = [];
@@ -75,7 +77,7 @@ neuesSpiel();
 (wahl.get("gruppen") === "neu" ? [[23, 15.5, 3, "schleim"], [19, 27, 3, "pilz"], [35, 20.5, 4, "fledermaus"], [20, 11, 2, "geist"]] : [[23, 15.5, 4, "skelett"], [19, 27, 3, "skelett"], [35, 20.5, 5, "skelett"]])
   .forEach(function (p) { neueGruppe(lage, p[3], p[0] * 48, p[1] * 48, p[2], frei); });
 var gegnerRoh = {}, gegnerBilder = {};
-Object.keys(GEGNER_ARTEN).forEach(function (art) { gegnerRoh[art] = new Image(); gegnerRoh[art].src = "../grafik/gegner_" + GEGNER_ARTEN[art].bild + ".png"; });
+Object.keys(GEGNER_ARTEN).forEach(function (art) { gegnerRoh[art] = new Image(); gegnerRoh[art].onerror = function () { bildFehlt(this.src); }; gegnerRoh[art].src = "grafik/gegner_" + GEGNER_ARTEN[art].bild + ".png"; });
 
 function gegnerBild(art) { return gegnerBilder[art] = gegnerBilder[art] || wesenBild(gegnerRoh[art]); }
 // ?gang=wippen|beine|huepfen|schweben und ?tod=fallen|zerfallen|aufloesen überschreiben die Vorgabe je Art
@@ -205,7 +207,6 @@ function anzeige(ctx) {
     schrift(ctx, "Weiter am Startpunkt in " + rest + " …", BREITE / 2, HOEHE / 2 - 90, "#f2e9d8", 16); ctx.textAlign = "left";
   }
   maleFenster(ctx, held, BREITE, HOEHE, zeiger);
-  if (fehlt) { ctx.font = "13px monospace"; ctx.fillStyle = "#f27a5a"; ctx.fillText("Bild fehlt: " + fehlt, 12, 52); }
   if (karteOffen) maleKarte(ctx, held, lage, BREITE, HOEHE);
   if (pause) maleMenue(ctx, BREITE, HOEHE);
   if (pause || karteOffen || offen.inventar || offen.werte || offen.baum) return; // Hilfe nicht über die Fenster schreiben
