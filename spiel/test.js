@@ -44,9 +44,18 @@ assert(!wand.laeuft && heldBild(wand).spalte < 4);
   assert(laufBild(0, "seite") === 0 && laufBild(SCHRITT_PX * 5, "seite") === 1);
   assert(Math.abs(LAUF_GEWICHT.reduce((p, q) => p + q) - 12.6) < 1e-9, "Gewichte passen zu 12.6 in held.js");
   const { lies } = require("./zeichnen/png.js");
-  for (const [n, sp, ze] of [["unten", 16, 6], ["oben", 16, 6], ["seite", 8, 3]]) { const p = lies("grafik/ninja_lauf_" + n + ".png"); assert(p.w === 96 * 2 * sp && p.h === 144 * 2 * ze, "Streifen " + n + " " + p.w + "x" + p.h); }
+  for (const [n, sp, ze] of [["unten", 16, 6], ["oben", 16, 6], ["seite", 8, 3], ["uebergang_unten", 4, 13], ["uebergang_oben", 4, 13], ["uebergang_seite", 4, 5]]) { const p = lies("grafik/ninja_lauf_" + n + ".png"); assert(p.w === 96 * 2 * sp && p.h === 144 * 2 * ze, "Streifen " + n + " " + p.w + "x" + p.h); }
   const h = neuerHeld(100, 100); h.laeuft = true; h.rennt = true; h.strecke = 20; h.blick = "unten";
   assert(heldBild(h).zeile === 3 && heldBild({ ...h, blick: "rechts" }).zeile === 0, "Renn-Zeile nur vorn/hinten");
+  // Anlauf und Auslauf: jedes Bild der Reihe nach, dann Stehen; antippen und kurzes Stocken springen nicht
+  for (const [taste, a, ab] of [["unten", "unten", 7], ["oben", "oben", 13], ["rechts", "seite", 5]]) {
+    const u = neuerHeld(0, 0, () => .5), folge = (ein, n) => { const l = []; for (let i = 0; i < n; i++) { bewegeHeld(u, ein, 1 / 60); const b = heldBild(u), k = b.ansicht + b.zeile + "," + b.spalte; if (k !== l[l.length - 1]) l.push(k); } return l; };
+    const g = { [taste]: true }, ue = "uebergang_" + a;
+    assert.deepStrictEqual(folge(g, 11).slice(0, 5), [0, 1, 2, 3].map(i => ue + "0," + i).concat(a + "0," + ab), "Anlauf " + a);
+    const st = folge({}, 24); assert.deepStrictEqual(st.slice(0, 4).map(k => k.split(",")[1]), ["0", "1", "2", "3"], "Auslauf " + a); assert(st[0].startsWith(ue) && st[4].startsWith(a + "0,"), "nach dem Auslauf stehen");
+    folge(g, 1); assert.strictEqual(folge({}, 1)[0].split(",")[1], "2", "antippen: Fuß war kaum oben");
+    folge({}, 30); folge(g, 20); const vor = u.strecke; folge({}, 1); folge(g, 1); assert(u.strecke > vor && u.strecke < vor + 6, "kurzes Stocken läuft im selben Schritt weiter");
+  }
 }
 
 // Blinzeln: alle 2 bis 5 Sekunden, Ablauf offen-halb-zu-halb-offen

@@ -16,9 +16,14 @@ function laufBild(strecke, ansicht) { // Nummer des Laufbilds (ohne die 4 Stehbi
   return 11;
 }
 
+// Übergänge (zeichnen/start_stopp_blatt_7.js): Zeile 0 = Anlauf nach Weg, Zeile 1 + Laufbild = Auslauf nach Zeit.
+// Der Anlauf endet bei ANLAUF_BIS im Durchschwung; die Strecke fängt deshalb im Minus an.
+var ANLAUF_BIS = 16.8, ANLAUF_PX = 26, AUSLAUF = [.05, .115, .2, .29]; // Ende jedes Auslaufbilds in Sekunden
+function anlaufBild(strecke) { return Math.max(0, Math.floor((strecke - ANLAUF_BIS + ANLAUF_PX) / ANLAUF_PX * 4)); } // ab 4: normales Laufen
+
 function neuerHeld(x, y, zufall) {
   zufall = zufall || Math.random;
-  return { x: x, y: y, blick: "unten", laeuft: false, strecke: 0, zeit: 0, weg: [], rennt: false, rTaste: false, ausdauer: 1, steht: 0, zufall: zufall, blinzelAb: 2 + zufall() * 3 };
+  return { x: x, y: y, blick: "unten", laeuft: false, strecke: 0, auslauf: 0, zeit: 0, weg: [], rennt: false, rTaste: false, ausdauer: 1, steht: 0, zufall: zufall, blinzelAb: 2 + zufall() * 3 };
 }
 
 // Welche Augen-Zeile: 0 offen, 1 halb, 2 zu. Ablauf: halb, zu, halb.
@@ -58,8 +63,16 @@ function bewegeHeld(h, ein, dt, darf) {
     schiebe(h, "y", dy / laenge * weit, darf);
   }
   var gegangen = Math.hypot(h.x - vx, h.y - vy);
+  var lief = h.laeuft;
   h.laeuft = gegangen > .3;
-  h.strecke = h.laeuft ? h.strecke + gegangen : 0;
+  if (h.laeuft) {
+    if (!lief && (!h.strecke || h.auslauf >= AUSLAUF[0])) h.strecke = h.waffe ? 0 : ANLAUF_BIS - ANLAUF_PX; // sonst nur kurz gestockt: im selben Schritt weiter
+    h.strecke += gegangen;
+  } else if (lief) {
+    var n = h.waffe ? 4 : anlaufBild(h.strecke); // nur angetippt: der Fuß ist kaum oben, also weiter hinten im Auslauf einsteigen
+    h.auslauf = n < 2 ? AUSLAUF[1 - n] : 0;
+    if (n < 4) h.strecke = ANLAUF_BIS;
+  } else if (h.strecke && (h.auslauf += dt) >= AUSLAUF[3]) h.strecke = 0;
   h.steht = h.laeuft || !h.weg.length ? 0 : h.steht + dt;
   if (h.steht > .3) h.weg = []; // hängt fest
   if (laenge > 0 && (h.laeuft || tasten)) h.blick = blickNach(h.blick, dx, dy);
@@ -75,10 +88,10 @@ function schiebe(h, achse, weg, darf) {
   }
 }
 
-// Lädt die drei Streifen (links ist die gespiegelte Seite). fehler() meldet eine fehlende Datei.
+// Lädt die Lauf- und Übergangsstreifen (links ist die gespiegelte Seite). fehler() meldet eine fehlende Datei.
 function ladeHeld(fehler) {
   var bilder = {};
-  ["unten", "oben", "seite"].forEach(function (name) {
+  ["unten", "oben", "seite", "uebergang_unten", "uebergang_oben", "uebergang_seite"].forEach(function (name) {
     var img = new Image();
     img.onerror = function () { fehler(img.src); };
     img.src = "grafik/ninja_lauf_" + name + ".png";
@@ -89,11 +102,13 @@ function ladeHeld(fehler) {
 
 // Welches Bild der Streifen gerade dran ist
 function heldBild(h) {
-  var ansicht = h.blick === "links" || h.blick === "rechts" ? "seite" : h.blick;
+  var ansicht = h.blick === "links" || h.blick === "rechts" ? "seite" : h.blick, links = h.blick === "links";
+  if (h.laeuft && anlaufBild(h.strecke) < 4) return { ansicht: "uebergang_" + ansicht, spalte: anlaufBild(h.strecke), zeile: 0, spiegel: links };
+  if (!h.laeuft && h.strecke) return { ansicht: "uebergang_" + ansicht, spalte: Math.max(0, AUSLAUF.findIndex(function (t) { return h.auslauf < t; })), zeile: 1 + laufBild(h.strecke, ansicht), spiegel: links };
   return {
     ansicht: ansicht,
     spalte: h.laeuft ? 4 + laufBild(h.strecke, ansicht) : Math.floor(h.zeit / STEH_BILD) % 4,
-    zeile: augenZeile(h) + (h.laeuft && h.rennt && ansicht !== "seite" ? 3 : 0), spiegel: h.blick === "links"
+    zeile: augenZeile(h) + (h.laeuft && h.rennt && ansicht !== "seite" ? 3 : 0), spiegel: links
   };
 }
 

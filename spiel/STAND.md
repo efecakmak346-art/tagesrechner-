@@ -1,9 +1,14 @@
+# Eingebaut (25.12., Nutzer testet): Blatt 7 – Loslaufen und Anhalten ohne Sprung
+
+Freigegeben mit "Blatt 7 einbauen". Dateien: `zeichnen/start_stopp_blatt_7.js` erzeugt `grafik/ninja_lauf_uebergang_{unten,oben,seite}.png` (4 Spalten; Zeile 0 Anlauf, Zeile 1 + i Auslauf aus Laufbild i), Blatt `ninja_start_stopp_blatt_7.png`, Vorschau `start_stopp_vorschau_7.html`. `held.js`: `anlaufBild`, `AUSLAUF`; die Strecke fängt beim Loslaufen im Minus an, nach dem Anhalten bleibt sie stehen, bis der Auslauf fertig ist. Bestehende Bilder unverändert.
+Nicht gemacht: eigene Übergänge fürs Rennen (nutzt die normalen) und mit Dolchen (springt noch). Kein Blinzeln während der Übergänge. Seite: beim Anhalten im großen Schritt rutscht der vordere Fuß etwas zurück.
+
 # Erledigt (18.12., Nutzer testet): Feedback Punkt 2 – Laufen vorn/hinten
 
 Blatt 6 freigegeben und eingebaut. Dateien: `zeichnen/lauf_blatt_6.js` (Zyklus, 12 Bilder, `laufPose/lauf`), `animation.js` (Streifen unten/oben jetzt 16 Spalten × 6 Zeilen: Stehen 0-3, Laufen 4-15; Zeilen 3-5 = Rennen), `kampf_animation.js` (kampfLauf vorn/hinten 12 Bilder, Seite 4), `held.js` (`laufBild`, `ZYKLUS_PX` = 4×SCHRITT_PX, `LAUF_GEWICHT`; oben ist einen halben Zyklus versetzt, damit die Phase zur Seite passt), `spiel.js` (`schrittStaub`: Körnchen/Halme beim Rennen, Demo `?demo=lauf|rennen&blick=…`). Tests ok, Selbsttest PASS.
 **Gerade Stiefel überall (vorn/hinten):** `GERADE` in `design3.js` (false = alte Stiefel). Das gilt auch fürs Stehbild und alle Kampfbilder; die freigegebenen Blätter (PNG) sind nicht neu erzeugt.
 Nicht gemacht: Fußabdrücke beim Schritt (Wunsch "wenn ohne Ruckeln"), Schatten im Bild, Rennen mit weiterer Schrittlänge (Phase muss zur Seite passen; Rennen = höhere Schritte, Oberkörper 1 px tiefer, größere Armweite).
-Bekannt: Sprung beim Loslaufen/Anhalten (Stehbild → Laufbild 0 und zurück), Becken-Schub biegt Beine leicht.
+Bekannt: Becken-Schub biegt Beine leicht.
 
 # Erledigt: Feedback Punkt 1 (Angriff vorn/hinten in Blickrichtung)
 

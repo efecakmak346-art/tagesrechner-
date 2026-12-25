@@ -26,7 +26,7 @@ Zuerst lesen: diese Datei, dann `STAND.md` (offene Punkte, Testbefehle) und `VOR
 
 ## Offen / bekannte Schwächen
 - Nutzer testet Punkt 1 (Taste G) und Punkt 2 (Laufen) noch im Spiel. Danach kommt vermutlich weiteres Feedback (Punkt 3 …).
-- Beim Loslaufen/Anhalten springt das Bild zwischen Stehbild und Laufbild.
+- Loslaufen/Anhalten ist geglättet (Blatt 7, siehe `STAND.md`); mit Dolchen springt es noch.
 - Becken-Schub biegt die Beine leicht schräg; Schritte nur durch Größe/Höhe der Füße; kein Schatten im Bild; keine Fußabdrücke pro Schritt; Rennen hat keine längeren Schritte (Phase muss zur Seite passen); Staub nur im Standbild nicht gesehen, im Spiel ungeprüft.
 - Aus `STAND.md`: Stadt, Händler, Heilerin, Wegpunkte, Zonen, Bosse (Schritte 6–7), Touch (8), Blockchance/Widerstände, Ausrüstung ändert Aussehen nicht, Ausrüstung bleibt beim Tod nicht am Todesort. Entscheidungen des Nutzers laut `VORSCHLAEGE.md` (Anzeige-Optik, Fenster, Gang/Tod, Biome, neue Effekte, Gürteltasche) stehen noch aus.
 - Die Gürteltasche sitzt in Rückansicht/Profil auf der falschen Seite (nicht geändert).

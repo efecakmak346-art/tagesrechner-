@@ -78,7 +78,7 @@ function lauf(a, i, opt = {}) {
   return o;
 }
 
-module.exports = { lauf, laufPose, BAHN, GEWICHT };
+module.exports = { lauf, laufPose, bein, BAHN, GEWICHT };
 if (require.main !== module) return;
 
 const ANSICHTEN = ["vorn", "hinten"], bilder = ANSICHTEN.map(a => Array.from({ length: 12 }, (_, i) => lauf(a, i)));
