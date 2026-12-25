@@ -21,7 +21,7 @@ function maleKarte(ctx, h, lage, b, hoehe) {
   punkt(h.x, h.y, "#ff7a2a", 8);
   kasten(ctx, b / 2 - 80, y0 - 34, 160, 22); txt(ctx, "Karte   (Tab)", b / 2, y0 - 18, hudStil.titel, 15, true);
 }
-var HILFE = [["Klick", "laufen, angreifen, aufheben"], ["Shift+Klick", "stehen und schlagen"], ["Rechtsklick", "Fertigkeit"], ["1 – 4", "Trank aus dem Gürtel"], ["I  C  T", "Inventar, Werte, Fertigkeiten"], ["F1 – F3", "Fertigkeit wählen"], ["Tab", "Karte"], ["Alt", "alle Namen am Boden"], ["R", "rennen"], ["+  −", "Zoom"], ["M", "Ton an/aus"], ["H K P N", "Test: Treffer, Tod, Abgang, Stufe"], ["G", "Test: Schlag, dreht je 90°"]];
+var HILFE = [["Klick", "laufen, angreifen, aufheben"], ["Shift+Klick", "stehen und schlagen"], ["Rechtsklick", "Fertigkeit"], ["1 – 4", "Trank aus dem Gürtel"], ["I  C  T", "Inventar, Werte, Fertigkeiten"], ["F1 – F3", "Fertigkeit wählen"], ["Tab", "Karte"], ["Alt", "alle Namen am Boden"], ["R", "rennen"], ["Rad  +  −", "Zoom"], ["M", "Ton an/aus"], ["H K P N", "Test: Treffer, Tod, Abgang, Stufe"], ["G", "Test: Schlag, dreht je 90°"]];
 var MENUE = [["weiter", "Weiter"], ["ton", "Ton"], ["neu", "Neu anfangen"]], neuSicher = false;
 function maleMenue(ctx, b, hoehe) {
   ctx.fillStyle = "rgba(10,8,16,.55)"; ctx.fillRect(0, 0, b, hoehe);

@@ -24,6 +24,14 @@ if (new URLSearchParams(location.search).has("selbsttest")) (function pruefe() {
   });
   zoom = 1;
 
+  // Mausrad: hoch = näher, runter = weiter; höchstens eine Stufe je 150 ms, Strg+Rad bleibt dem Browser
+  function rad(dy, strg) { window.dispatchEvent(new WheelEvent("wheel", { deltaY: dy, ctrlKey: !!strg })); return zoom; }
+  zoom = 1; radZeit = -1e9;
+  ok(rad(-100) === 1.25, "Mausrad hoch zoomt näher"); ok(rad(-100) === 1.25, "Mausrad: nur eine Stufe je 150 ms");
+  radZeit = -1e9; ok(rad(100) === 1, "Mausrad runter zoomt weiter");
+  radZeit = -1e9; ok(rad(100, true) === 1, "Strg+Rad lässt den Zoom in Ruhe");
+  zoom = 1;
+
   neu(); klick(700, 250); ok(held.weg.length > 0, "Klick auf den Boden");
   neu(); taste("KeyI"); zeichne(canvas.getContext("2d")); klick(BREITE - 200, 200);
   ok(!held.weg.length, "Klick ins Inventar lässt den Ninja nicht laufen");

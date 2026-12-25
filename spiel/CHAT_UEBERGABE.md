@@ -7,7 +7,7 @@ Zuerst lesen: diese Datei, dann `STAND.md` (offene Punkte, Testbefehle) und `VOR
 - Nichts Freigegebenes überschreiben (Design-Blatt 3, Laufbilder, Aktionsblatt, Welt). Seitenansicht des Ninjas ist "perfekt" und bleibt unverändert.
 - Kein Push, keine Pull Requests, nichts bezahlen, keine persönlichen Daten in Dateien/Dienste. Commits nur auf Aufforderung ("committet es", "speicher alles ein").
 - Der Arbeitsbranch (`claude/sharp-hamilton-i7bhgk`) trägt die private E-Mail in den Commits. Gepusht ist nur der bereinigte Branch `spiel-stand`. Vor jedem Push fragen.
-- Grafik zeichnet Claude selbst (einheitlicher Stil). Bis zu 1 Unteragent erlaubt, nur für Prüfaufgaben (Fehler suchen, Animationen vergleichen, Code durchsuchen), vorher dem Nutzer kurz sagen wofür. Bisher wurde keiner gestartet.
+- Grafik zeichnet Claude selbst (einheitlicher Stil). Helfer (Unteragenten): Regeln in CLAUDE.md, Abschnitt "So arbeitest du als Chef".
 - Ehrlich sagen, wo etwas noch nicht überzeugt. Am Ende Hinweis auf Auslassungen/Risiken.
 - Im Projekt gibt es kein Python. Skripte mit `node`. Headless-Screenshots: Chrome unter `C:\Program Files\Google\Chrome\Application\chrome.exe` mit `--headless --disable-gpu --allow-file-access-from-files --virtual-time-budget=3000 --window-size=1000,600 --screenshot=... "file:///.../spiel/index.html?neu=1&demo=rennen&blick=oben&t=1.5"`.
 

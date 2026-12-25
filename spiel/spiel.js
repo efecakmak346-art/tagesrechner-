@@ -277,9 +277,17 @@ addEventListener("keydown", function (e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Browser-Zoom in Ruhe lassen
   var neu = e.key === "+" ? 1 : e.key === "-" ? -1 : 0;
   if (!neu) return;
+  zoome(neu);
+});
+function zoome(neu) {
   var i = ZOOMS.indexOf(zoom);
   zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, (i < 0 ? 2 : i) + neu))];
-});
+}
+var radZeit = -1e9; // ein Stupser am Touchpad schickt viele Ereignisse: höchstens eine Stufe je 150 ms
+addEventListener("wheel", function (e) {
+  if (e.ctrlKey || !e.deltaY || e.timeStamp - radZeit < 150) return; // Strg+Rad bleibt der Browser-Zoom
+  radZeit = e.timeStamp; zoome(e.deltaY < 0 ? 1 : -1);
+}, { passive: true });
 
 // Gürtel, Fenster und Testtasten
 addEventListener("keyup", function (e) { if (e.key === "Alt") { e.preventDefault(); altGedrueckt = false; } });

@@ -107,3 +107,8 @@ Alles per Doppelklick; Parameter in der Adresszeile anhängen.
 
 ## Verbesserungen (Nachtrag)
 - [x] 28. Rote Schadenszahl des Ninjas seitlich versetzt.
+
+## Godot-Test und Werkzeuge
+- Ziel des Nutzers: ein herunterladbares Spiel. `godot/` ist ein erster Test (Godot 4.8: Ninja läuft über die Wiese, Windows-Export). Ob die .exe unter Windows startet, ist noch offen. Selbsttest: `godot --path godot -s test.gd`.
+- Browser-Zoom auch mit dem Mausrad. `node spiel/zeichnen/eine_datei.js ziel.html` baut die Ein-Datei-Fassung (private Online-Seite), `node spiel/zeichnen/godot_wiese.js` den Wiesenboden für Godot.
+- Arbeitsweise mit Helfern steht in `CLAUDE.md`. Nächster Schritt: Level-Plan.
